@@ -28,30 +28,35 @@ export function bindKeyboard(onAction: (action: Action) => void): () => void {
   return () => window.removeEventListener('keydown', handler);
 }
 
+/** Direction of a swipe, or null while it is shorter than the threshold. */
+export function swipeDirection(dx: number, dy: number, threshold: number): Direction | null {
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < threshold) return null;
+  if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'right' : 'left';
+  return dy > 0 ? 'down' : 'up';
+}
+
 /**
- * One step per swipe. Keep the finger down and keep dragging to take more steps
- * in a row: every 'step' CSS pixels of travel counts as one more step.
+ * Exactly one step per swipe. The step fires as soon as the finger has travelled
+ * 'threshold' CSS pixels, so it feels quick; the rest of the swipe is ignored until
+ * the finger lifts. An extra step could push a crate into a corner and ruin the level.
  */
 export function bindSwipe(
   el: HTMLElement,
   onMove: (dir: Direction) => void,
-  step = 28,
+  threshold = 24,
 ): () => void {
-  let start: { x: number; y: number; id: number } | null = null;
+  let start: { x: number; y: number; id: number; done: boolean } | null = null;
 
   const down = (e: PointerEvent) => {
-    start = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    start = { x: e.clientX, y: e.clientY, id: e.pointerId, done: false };
     el.setPointerCapture(e.pointerId);
   };
   const move = (e: PointerEvent) => {
-    if (!start || e.pointerId !== start.id) return;
-    const dx = e.clientX - start.x;
-    const dy = e.clientY - start.y;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < step) return;
-    const dir: Direction =
-      Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+    if (!start || start.done || e.pointerId !== start.id) return;
+    const dir = swipeDirection(e.clientX - start.x, e.clientY - start.y, threshold);
+    if (!dir) return;
+    start.done = true;
     onMove(dir);
-    start = { ...start, x: e.clientX, y: e.clientY };
   };
   const up = (e: PointerEvent) => {
     if (start && e.pointerId === start.id) start = null;
