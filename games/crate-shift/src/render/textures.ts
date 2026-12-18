@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 
 export const COLORS = {
   floor: 0x3c3489,
-  wall: 0x534ab7,
+  wall: 0x7f77dd,
+  mortar: 0x534ab7,
   goal: 0x5dcaa5,
   crate: 0xed93b1,
   crateEdge: 0x993556,
@@ -55,7 +56,17 @@ export function createTextures(scene: Phaser.Scene, cell: number): void {
   tile(COLORS.floor);
   g.generateTexture(TEXTURE.floor, cell, cell);
 
-  tile(COLORS.wall);
+  // Brick wall: lighter than the floor, with mortar lines so it reads even at a glance.
+  g.clear();
+  g.fillStyle(COLORS.wall);
+  g.fillRoundedRect(u, u, cell - 2 * u, cell - 2 * u, 3 * u);
+  g.lineStyle(1.2 * u, COLORS.mortar);
+  g.lineBetween(u, 7 * u, 19 * u, 7 * u);
+  g.lineBetween(u, 13 * u, 19 * u, 13 * u);
+  g.lineBetween(10 * u, u, 10 * u, 7 * u);
+  g.lineBetween(5 * u, 7 * u, 5 * u, 13 * u);
+  g.lineBetween(15 * u, 7 * u, 15 * u, 13 * u);
+  g.lineBetween(10 * u, 13 * u, 10 * u, 19 * u);
   g.generateTexture(TEXTURE.wall, cell, cell);
 
   g.clear();
