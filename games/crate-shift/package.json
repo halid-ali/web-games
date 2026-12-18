@@ -1,0 +1,9 @@
+{
+  "name": "@web-games/crate-shift",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@web-games/core": "*"
+  }
+}
