@@ -5,16 +5,20 @@ so they can later ship to app stores.
 
 ## Games
 
-| Game                                          | Status                                |
-| --------------------------------------------- | ------------------------------------- |
-| **Crate Shift**: push every crate onto a goal | Logic and levels done, rendering next |
+| Game                                          | Status                                       |
+| --------------------------------------------- | -------------------------------------------- |
+| **Crate Shift**: push every crate onto a goal | Playable: 10 levels, touch and keyboard, PWA |
 
 ## Layout
 
 ```
 packages/core/       shared code: seeded RNG, platform layer (storage, haptics)
-games/crate-shift/   Crate Shift
+games/crate-shift/   Crate Shift (Vite app)
   src/logic/         pure game rules, solver and levels (no rendering)
+  src/render/        Phaser board drawing and animation
+  src/ui/            DOM screens, HUD and input (keyboard, swipe)
+portal/              landing page that links to every game
+scripts/             build helpers (cross-platform Node)
 ```
 
 See [docs/setup.md](docs/setup.md) to get started and [CLAUDE.md](CLAUDE.md) for the

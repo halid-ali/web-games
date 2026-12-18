@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" shape-rendering="crispEdges">
+  <rect width="512" height="512" fill="#26215C"/>
+  <g shape-rendering="geometricPrecision">
+    <rect x="268" y="196" width="168" height="168" rx="20" fill="#ED93B1" stroke="#993556" stroke-width="16"/>
+    <rect x="298" y="226" width="108" height="108" fill="none" stroke="#993556" stroke-width="13"/>
+    <path d="M298 226L406 334M406 226L298 334" stroke="#993556" stroke-width="15"/>
+  </g>
+  <g fill="#9FE1CB">
+    <rect x="108" y="148" width="64" height="16"/><rect x="92" y="164" width="96" height="16"/>
+    <rect x="92" y="180" width="16" height="16"/><rect x="124" y="180" width="32" height="16"/><rect x="172" y="180" width="16" height="16"/>
+    <rect x="108" y="196" width="64" height="16"/>
+    <rect x="76" y="212" width="32" height="16"/><rect x="172" y="212" width="32" height="16"/>
+    <rect x="76" y="228" width="16" height="16"/><rect x="188" y="228" width="16" height="16"/>
+  </g>
+  <g fill="#04342C"><rect x="108" y="180" width="16" height="16"/><rect x="156" y="180" width="16" height="16"/></g>
+  <g fill="#5DCAA5">
+    <rect x="108" y="212" width="64" height="48"/>
+    <rect x="108" y="260" width="16" height="16"/><rect x="156" y="260" width="16" height="16"/>
+    <rect x="92" y="276" width="32" height="16"/><rect x="156" y="276" width="32" height="16"/>
+  </g>
+</svg>
