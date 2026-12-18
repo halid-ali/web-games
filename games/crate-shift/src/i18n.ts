@@ -1,18 +1,20 @@
 const en = {
+  games: 'Games',
   levels: 'Levels',
-  solvedCount: (solved: number, total: number) => `${solved} / ${total} levels solved`,
+  solvedCount: (solved: number, total: number) => `${solved} of ${total} levels solved`,
   level: (n: number) => `Level ${n}`,
   moves: 'Moves',
   pushes: 'Pushes',
+  score: (moves: number, pushes: number) =>
+    `${moves} ${moves === 1 ? 'move' : 'moves'} · ${pushes} ${pushes === 1 ? 'push' : 'pushes'}`,
   undo: 'Undo',
   restart: 'Restart',
-  back: 'Back to levels',
   locked: 'Locked',
-  solvedMark: 'Solved',
   hintTouch: 'Swipe to move',
   hintKeys: 'Arrow keys or WASD · Z undo · R restart',
   solved: 'Level solved',
   best: 'Best',
+  newBest: 'New best',
   next: 'Next level',
   allDone: 'You solved every level',
 };
@@ -20,20 +22,21 @@ const en = {
 export type Strings = typeof en;
 
 const tr: Strings = {
+  games: 'Oyunlar',
   levels: 'Bölümler',
-  solvedCount: (solved, total) => `${solved} / ${total} bölüm tamam`,
+  solvedCount: (solved, total) => `${total} bölümden ${solved} tanesi tamam`,
   level: (n) => `Bölüm ${n}`,
   moves: 'Hamle',
   pushes: 'İtme',
+  score: (moves, pushes) => `${moves} hamle · ${pushes} itme`,
   undo: 'Geri al',
   restart: 'Baştan',
-  back: 'Bölümlere dön',
   locked: 'Kilitli',
-  solvedMark: 'Tamamlandı',
   hintTouch: 'Kaydırarak hareket et',
   hintKeys: 'Ok tuşları veya WASD · Z geri al · R baştan',
   solved: 'Bölüm tamam',
   best: 'En iyi',
+  newBest: 'Yeni rekor',
   next: 'Sonraki bölüm',
   allDone: 'Bütün bölümleri bitirdin',
 };

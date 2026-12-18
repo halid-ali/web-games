@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { GameState } from '../logic/index.ts';
+import { playableCells, visibleWalls, type GameState } from '../logic/index.ts';
 import { createTextures, TEXTURE } from './textures.ts';
 
 const MOVE_MS = 90;
@@ -85,7 +85,7 @@ class BoardScene extends Phaser.Scene {
     const state = this.state;
     if (!state) return;
 
-    const { width, height, walls, goals } = state.level;
+    const { width, height, goals } = state.level;
     const viewW = this.scale.width;
     const viewH = this.scale.height;
     const dpr = window.devicePixelRatio || 1;
@@ -104,14 +104,9 @@ class BoardScene extends Phaser.Scene {
       return img;
     };
 
-    const inside = playableCells(state);
-    for (let i = 0; i < walls.length; i++) {
-      if (walls[i]) {
-        if (touchesPlayable(i, width, height, inside)) add(TEXTURE.wall, i);
-      } else if (inside.has(i)) {
-        add(TEXTURE.floor, i);
-      }
-    }
+    const inside = playableCells(state.level);
+    for (const i of visibleWalls(state.level, inside)) add(TEXTURE.wall, i);
+    for (const i of inside) add(TEXTURE.floor, i);
     for (const g of goals) add(TEXTURE.goal, g);
     for (const at of state.position.crates) {
       const sprite = add(goals.includes(at) ? TEXTURE.crateDone : TEXTURE.crate, at);
@@ -119,38 +114,6 @@ class BoardScene extends Phaser.Scene {
     }
     this.player = add(TEXTURE.player, state.position.player);
   }
-}
-
-/** Floor cells the player can reach when crates are ignored. */
-function playableCells(state: GameState): Set<number> {
-  const { width, walls } = state.level;
-  const seen = new Set([state.level.player]);
-  const stack = [state.level.player];
-  while (stack.length) {
-    const i = stack.pop()!;
-    for (const n of [i - 1, i + 1, i - width, i + width]) {
-      if (!walls[n] && !seen.has(n)) {
-        seen.add(n);
-        stack.push(n);
-      }
-    }
-  }
-  return seen;
-}
-
-/** Only draw walls next to the playable area (including diagonals), not the empty outside. */
-function touchesPlayable(i: number, width: number, height: number, inside: Set<number>): boolean {
-  const x = i % width;
-  const y = (i - x) / width;
-  for (let dy = -1; dy <= 1; dy++) {
-    for (let dx = -1; dx <= 1; dx++) {
-      const nx = x + dx;
-      const ny = y + dy;
-      if (nx >= 0 && ny >= 0 && nx < width && ny < height && inside.has(ny * width + nx))
-        return true;
-    }
-  }
-  return false;
 }
 
 /**
