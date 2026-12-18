@@ -79,3 +79,41 @@ function assertEnclosed(level: Level): void {
     if (!seen.has(c)) throw new LevelError('A crate or goal is outside the playable area');
   }
 }
+
+/** Floor cells the player can reach when crates are ignored. */
+export function playableCells(level: Level): Set<number> {
+  const { width, walls } = level;
+  const seen = new Set([level.player]);
+  const stack = [level.player];
+  while (stack.length) {
+    const i = stack.pop()!;
+    for (const n of [i - 1, i + 1, i - width, i + width]) {
+      if (!walls[n] && !seen.has(n)) {
+        seen.add(n);
+        stack.push(n);
+      }
+    }
+  }
+  return seen;
+}
+
+/** Walls worth drawing: those next to the playable area, diagonals included. */
+export function visibleWalls(level: Level, playable: ReadonlySet<number>): number[] {
+  const { width, height, walls } = level;
+  const result: number[] = [];
+  for (let i = 0; i < walls.length; i++) {
+    if (!walls[i]) continue;
+    const x = i % width;
+    const y = (i - x) / width;
+    let near = false;
+    for (let dy = -1; dy <= 1 && !near; dy++) {
+      for (let dx = -1; dx <= 1 && !near; dx++) {
+        const nx = x + dx;
+        const ny = y + dy;
+        near = nx >= 0 && ny >= 0 && nx < width && ny < height && playable.has(ny * width + nx);
+      }
+    }
+    if (near) result.push(i);
+  }
+  return result;
+}

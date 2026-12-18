@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LevelError, parseLevel } from './level.ts';
+import { LevelError, parseLevel, playableCells, visibleWalls } from './level.ts';
 
 describe('parseLevel', () => {
   it('reads walls, goals, crates and the player', () => {
@@ -35,5 +35,27 @@ describe('parseLevel', () => {
     ['an unknown character', '#####\n#@$x#\n#####'],
   ])('rejects a level with %s', (_, map) => {
     expect(() => parseLevel(map)).toThrow(LevelError);
+  });
+});
+
+describe('playableCells and visibleWalls', () => {
+  const level = parseLevel(`
+  ####
+###  #
+#@$. #
+######`);
+
+  it('finds the floor the player can reach', () => {
+    const cells = playableCells(level);
+    expect(cells.has(level.player)).toBe(true);
+    expect(cells.has(0)).toBe(false);
+    expect(cells.size).toBe(6);
+  });
+
+  it('keeps only walls next to the playable area', () => {
+    const walls = visibleWalls(level, playableCells(level));
+    expect(walls).not.toContain(0); // outside corner, not a wall at all
+    expect(walls).toContain(2); // top wall above the room
+    expect(walls.every((i) => level.walls[i])).toBe(true);
   });
 });

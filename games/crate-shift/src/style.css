@@ -6,7 +6,9 @@
   --text-soft: #cecbf6;
   --text-muted: #afa9ec;
   --accent: #5dcaa5;
+  --accent-soft: #9fe1cb;
   --accent-text: #04342c;
+  --accent-text-soft: #085041;
   --locked: #312a73;
   --locked-text: #7f77dd;
   color-scheme: dark;
@@ -36,21 +38,22 @@ body {
 
 #app {
   height: 100dvh;
-  max-width: 560px;
-  margin: 0 auto;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
 }
 
 .screen {
   height: 100%;
+  width: 100%;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   position: relative;
 }
 
 .screen[hidden],
-.overlay[hidden] {
+.overlay[hidden],
+.best-chip[hidden] {
   display: none;
 }
 
@@ -62,14 +65,45 @@ button {
   touch-action: manipulation;
 }
 
-button:focus-visible {
+button:focus-visible,
+a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
+svg {
+  flex: none;
+}
+
 /* Level select */
+.levels {
+  max-width: 1100px;
+  overflow-y: auto;
+}
+
 .levels-head {
-  padding: 28px 20px 8px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 20px 8px;
+}
+
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 0 2px -4px;
+  padding: 4px;
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.home-link svg {
+  width: 16px;
+  height: 16px;
 }
 
 .levels-head h1 {
@@ -78,71 +112,160 @@ button:focus-visible {
   font-weight: 600;
 }
 
-.levels-head p {
-  margin: 4px 0 0;
+.progress {
+  text-align: right;
+  font-size: 14px;
   color: var(--text-muted);
-  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-bar {
+  width: 96px;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 3px;
+  background: var(--panel);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
 }
 
 .level-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  padding: 16px 20px 24px;
-  overflow-y: auto;
+  padding: 12px 20px 24px;
 }
 
-.tile {
-  aspect-ratio: 1;
-  border-radius: 16px;
-  background: var(--panel);
-  font-size: 22px;
-  font-weight: 600;
+@media (min-width: 600px) {
+  .level-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 820px) {
+  .level-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  .level-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.card {
   display: flex;
   flex-direction: column;
+  gap: 6px;
+  padding: 8px 8px 10px;
+  border-radius: 16px;
+  background: var(--panel);
+  text-align: left;
+  transition: transform 0.12s ease;
+}
+
+@media (hover: hover) {
+  .card:not(:disabled):hover {
+    transform: translateY(-2px);
+  }
+}
+
+.thumb {
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+  padding: 8px;
+}
+
+.thumb svg {
+  width: 100%;
+  height: 100%;
+}
+
+.locked .thumb svg {
+  width: 24px;
+  height: 24px;
+}
+
+.card-title {
+  padding: 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-best {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
+  gap: 4px;
+  padding: 0 4px;
+  font-size: 13px;
+  color: var(--accent-soft);
 }
 
-.tile .mark svg {
-  width: 16px;
-  height: 16px;
+.card-best svg,
+.best-chip svg {
+  width: 15px;
+  height: 15px;
 }
 
-.tile.current {
+.card.current {
   background: var(--accent);
   color: var(--accent-text);
 }
 
-.tile.locked {
+.card.current .thumb {
+  background: var(--accent-text);
+}
+
+.card.locked {
   background: var(--locked);
   color: var(--locked-text);
   cursor: default;
 }
 
 /* Game */
+.game {
+  max-width: 720px;
+}
+
 .game-head {
   display: flex;
   align-items: center;
-  padding: 12px 12px 4px;
+  padding: 10px 12px 4px;
 }
 
-.icon-btn {
-  width: 44px;
-  height: 44px;
+.side {
+  flex: 1;
+  min-width: 0;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 0 10px 0 4px;
   border-radius: 12px;
   background: transparent;
-  display: grid;
-  place-items: center;
+  font-size: 15px;
 }
 
-.spacer {
-  width: 44px;
+.back-btn:hover {
+  background: var(--panel);
 }
 
 .title {
-  flex: 1;
   text-align: center;
 }
 
@@ -154,16 +277,30 @@ button:focus-visible {
 .level-name {
   font-size: 17px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .stats {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 20px;
+  align-items: center;
+  gap: 6px 16px;
   font-size: 14px;
   color: var(--text-soft);
-  padding: 2px 0 8px;
+  padding: 4px 12px 8px;
   font-variant-numeric: tabular-nums;
+}
+
+.best-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent-soft);
+  font-size: 13px;
 }
 
 .board {
@@ -190,6 +327,12 @@ button:focus-visible {
   display: flex;
   gap: 10px;
   padding: 12px 16px 16px;
+}
+
+.game > .actions {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
 }
 
 .btn {
@@ -242,6 +385,11 @@ button:focus-visible {
 
 .panel .muted {
   color: var(--text-muted);
+}
+
+.panel .highlight {
+  color: var(--accent-soft);
+  font-weight: 600;
 }
 
 .panel .actions {
