@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+import { isSolved, newGame, reduce } from './game.ts';
+import { LEVELS } from './levels.ts';
+import { solve } from './solver.ts';
+
+describe('LEVELS', () => {
+  it('has unique ids, names and maps', () => {
+    expect(new Set(LEVELS.map((l) => l.id)).size).toBe(LEVELS.length);
+    expect(new Set(LEVELS.map((l) => l.name)).size).toBe(LEVELS.length);
+    expect(new Set(LEVELS.map((l) => JSON.stringify(l.level))).size).toBe(LEVELS.length);
+  });
+
+  it('does not start already solved', () => {
+    for (const { level } of LEVELS) expect(isSolved(level, newGame(level).position)).toBe(false);
+  });
+
+  it.each(LEVELS.map((l) => [l.id, l] as const))('%s is solvable', (_, { level }) => {
+    const solution = solve(level);
+    expect(solution).not.toBeNull();
+    const end = solution!.moves.reduce(
+      (s, dir) => reduce(s, { type: 'move', dir }),
+      newGame(level),
+    );
+    expect(isSolved(level, end.position)).toBe(true);
+  });
+
+  it('is ordered from fewest to most pushes', () => {
+    const pushes = LEVELS.map((l) => solve(l.level)!.pushes);
+    expect(pushes).toEqual([...pushes].sort((a, b) => a - b));
+  });
+});

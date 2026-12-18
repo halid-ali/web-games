@@ -1,0 +1,34 @@
+# web-games
+
+Small browser games that also play well on phones. Each game ships as a PWA and is
+designed so it can later be wrapped with Capacitor for the App Store and Play Store.
+
+## Architecture rules
+
+- **Logic is pure.** `games/<game>/src/logic/` holds state and rules as plain TypeScript:
+  `(state, action) => state`. No Phaser, Three.js, DOM or browser globals there (ESLint
+  enforces this). State must stay JSON-serializable. This lets the same logic run on a
+  multiplayer server later.
+- **Render only draws.** `games/<game>/src/render/` reads state and turns input into actions.
+- **Platform differences go through `@web-games/core`'s `Platform`** (storage, haptics).
+  Games never call `localStorage` or `navigator` directly, so a native platform can be
+  swapped in later.
+- Randomness uses the seeded `createRng` from core, never `Math.random()` in logic.
+- Each game is its own app and must build on its own (separate store app later).
+- Bundle every asset; no CDN loads, relative asset paths only.
+
+## Content rules
+
+- All game names, levels, art and sound are original. Do not copy levels, names or assets
+  from existing games or public level collections.
+- Every Crate Shift level must pass the solver test in `levels.test.ts`.
+
+## Commands
+
+- `npm run check` runs lint, format check, typecheck and tests (same as CI).
+- `npm test` / `npm run test:watch` for tests only.
+
+## Git
+
+- Work on a branch and open a pull request. Never push to `main` directly.
+- Commit messages, code comments and file names in English.
