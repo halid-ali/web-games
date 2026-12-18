@@ -1,0 +1,148 @@
+# Sorunlar
+
+Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo geneli sorunlar için: [Sorunlar](/issues).
+
+<StatGrid :items="[
+  { label: 'Açık', value: 2, icon: 'alert-circle', tone: 'warning' },
+  { label: 'Çözüldü', value: 9, icon: 'circle-check', tone: 'tip' },
+]" />
+
+| No | Sorun | Kaynak | Önem | Durum |
+| --- | --- | --- | --- | --- |
+| [C11](#c11) | Renkler üç ayrı dosyada tekrar ediyor | Kod incelemesi | Düşük | <Badge type="warning">Açık</Badge> |
+| [C10](#c10) | Offline ve ana ekrana ekleme doğrulanmadı | Test | Orta | <Badge type="warning">Doğrulama bekliyor</Badge> |
+| [C9](#c9) | Bölüm sonu panelinde odak yanlış butonda | Tarayıcı testi | Düşük | <Badge type="tip">Çözüldü</Badge> PR #4 |
+| [C8](#c8) | Önceki skorlar görünmüyor | Kullanıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #4 |
+| [C7](#c7) | Ana ekrana geri dönülemiyor | Kullanıcı | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #4 |
+| [C6](#c6) | Masaüstünde bölüm seçimi kaydırma istiyor | Kullanıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #4 |
+| [C5](#c5) | Zemin ve duvar zor ayırt ediliyor | Kullanıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #3 |
+| [C4](#c4) | Uzun kaydırma birden fazla adım attırıyor | Kullanıcı (iPhone) | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #3 |
+| [C3](#c3) | Test haritasında kutu ve hedef sayısı tutmuyordu | Test | Düşük | <Badge type="tip">Çözüldü</Badge> PR #1 |
+| [C2](#c2) | İki bölüm baştan çözülemezdi | Çözücü | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #1 |
+| [C1](#c1) | Bir bölümde oyuncu yoktu | Ayrıştırıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #1 |
+
+## C11 · Renkler üç ayrı dosyada tekrar ediyor {#c11}
+
+**Tarih:** 18 Aralık 2026 · **Önem:** Düşük · **Durum:** Açık
+
+**Belirti:** Aynı renkler `render/textures.ts` (Phaser), `ui/thumbnail.ts` (kart önizlemeleri) ve `style.css` (arayüz) içinde ayrı ayrı yazılı.
+
+**Kök neden:** Önizlemeler sonradan eklendi ve renkler kopyalandı.
+
+**Çözüm:** Yeni renk teması yapılırken renkler tek bir tema dosyasında toplanacak. Üç yer de oradan okuyacak.
+
+## C10 · Offline ve ana ekrana ekleme doğrulanmadı {#c10}
+
+**Tarih:** 18 Aralık 2026 · **Önem:** Orta · **Durum:** Doğrulama bekliyor
+
+**Belirti:** Service worker, test için kullanılan uygulama içi tarayıcıda kaydolmuyor. Bu yüzden offline çalışma test edilemedi.
+
+**Kök neden:** Tarayıcı panelinin bir sınırı, kodla ilgili değil. Ayrıntı: [Sorunlar R2](/issues#r2).
+
+**Çözüm:** iPhone'da Safari → Paylaş → Ana Ekrana Ekle, sonra uçak modunda açarak doğrulanacak.
+
+## C9 · Bölüm sonu panelinde odak yanlış butonda {#c9}
+
+**Tarih:** 18 Aralık 2026 · **Önem:** Düşük · **Durum:** Çözüldü (PR #4)
+
+**Belirti:** Bölüm bitince klavye odağı "Sonraki bölüm" yerine "Bölümler" butonuna gidiyordu. Klavyeyle oynayan biri Enter'a basınca listeye dönüyordu.
+
+**Kök neden:** `querySelector('.primary, .btn')` belgedeki **ilk eşleşen** öğeyi döndürür, seçicideki sıraya bakmaz. "Bölümler" butonu önce geldiği için o seçildi.
+
+**Çözüm:** Önce `.primary` aranıyor, yoksa "Bölümler" butonu odaklanıyor.
+
+> [!IMPORTANT]
+> **Ders:** Virgülle ayrılmış seçicilerde öncelik sırası yoktur, belge sırası geçerlidir.
+
+## C8 · Önceki skorlar görünmüyor {#c8}
+
+**Tarih:** 18 Aralık 2026 · **Önem:** Orta · **Durum:** Çözüldü (PR #4)
+
+**Belirti:** Bitirilmiş bir bölüme dönünce önceki en iyi skor hiçbir yerde görünmüyordu. Skor sadece bölüm sonu panelinde çıkıyordu.
+
+**Çözüm:** Oyun ekranında sayaçların yanına "En iyi: 23 hamle · 4 itme" rozeti ve bölüm kartlarına en iyi skor eklendi. Rekor kırılınca panelde "Yeni rekor" yazıyor.
+
+> [!NOTE]
+> İlk taslakta kartlarda "23 · 4" yazıyordu ve ne anlama geldiği anlaşılmadı. Skor yazıyla gösterilmeye karar verildi.
+
+## C7 · Ana ekrana geri dönülemiyor {#c7}
+
+**Tarih:** 18 Aralık 2026 · **Önem:** Yüksek · **Durum:** Çözüldü (PR #4)
+
+**Belirti:** Oyuna girdikten sonra ana ekrana dönülemiyordu.
+
+**Kök neden:** İki ayrı eksik vardı:
+
+1. Oyun ekranındaki geri butonu sadece "‹" işaretiydi ve fark edilmiyordu.
+2. Bölüm listesinden bütün oyunların listelendiği portala giden bir yol yoktu. Telefonun geri tuşu da uygulamadan çıkıyordu.
+
+**Çözüm:**
+
+- Yazılı "‹ Bölümler" butonu.
+- Bölüm açılırken tarayıcı geçmişine bir kayıt ekleniyor (`history.pushState`). Geri tuşu bölüm listesine döndürüyor.
+- Bölüm listesinde "‹ Oyunlar" bağlantısı. Kurulu uygulamada gizli, çünkü portal uygulamanın dışında kalıyor ve Safari'yi açardı.
+
+## C6 · Masaüstünde bölüm seçimi kaydırma istiyor {#c6}
+
+**Tarih:** 18 Aralık 2026 · **Önem:** Orta · **Durum:** Çözüldü (PR #4)
+
+**Belirti:** Masaüstünde bölüm seçimi telefon ekranı gibi görünüyordu ve dikey kaydırma çıkıyordu.
+
+**Kök neden:** Kartlar her ekranda 3 sütun ve kareydi. Geniş ekranda kartlar dev boyuta çıkıyordu.
+
+**Çözüm:** Haritalı kartlar ve ekran genişliğine göre 2 / 3 / 4 / 5 sütun. 1280×800 ekranda içerik yüksekliği ekran yüksekliğine eşit, kaydırma yok (ölçülerek doğrulandı).
+
+## C5 · Zemin ve duvar zor ayırt ediliyor {#c5}
+
+**Tarih:** 18 Aralık 2026 · **Önem:** Orta · **Durum:** Çözüldü (PR #3)
+
+**Belirti:** Zemin `#3C3489`, duvar `#534AB7`. İki mor tonu birbirine çok yakındı.
+
+**Çözüm:** Altı seçenek gösterildi, tuğla duvar seçildi: daha açık mor (`#7F77DD`) ve harç çizgileri. Desen, renk farkı az olsa bile duvarı belli ediyor.
+
+## C4 · Uzun kaydırma birden fazla adım attırıyor {#c4}
+
+**Tarih:** 18 Aralık 2026 · **Önem:** Yüksek · **Durum:** Çözüldü (PR #3)
+
+**Belirti:** iPhone'da uzun kaydırınca adam birden fazla kare ilerliyordu.
+
+**Kök neden:** Hata değil, yanlış bir tasarım kararıydı: Parmak kalkmadan sürüklemeye devam edilirse her 28 pikselde bir adım daha atılıyordu. Bulmacada fazladan bir adım kutuyu köşeye itip bölümü kilitleyebilir.
+
+**Çözüm:** Bir kaydırma = bir adım. Adım 24 pikselde hemen atılıyor, parmak kalkana kadar gerisi yok sayılıyor. Uzun bir koridorda uzun kaydırmayla test edildi: tek adım.
+
+> [!IMPORTANT]
+> **Ders:** Bulmaca oyunlarında girdi kesin olmalı. "Kolaylık" diye eklenen otomatik tekrarlar geri alınamayan hatalara yol açabilir.
+
+## C3 · Test haritasında kutu ve hedef sayısı tutmuyordu {#c3}
+
+**Tarih:** 18 Aralık 2026 · **Önem:** Düşük · **Durum:** Çözüldü (PR #1)
+
+**Belirti:** "Hedefteki oyuncu ve kutu" testi `Level has 2 crates but 3 goals` hatasıyla düştü.
+
+**Kök neden:** Hata testteki haritadaydı, kodda değil. Ayrıştırıcı haritayı doğru reddetti.
+
+**Çözüm:** Test haritası düzeltildi.
+
+## C2 · İki bölüm baştan çözülemezdi {#c2}
+
+**Tarih:** 18 Aralık 2026 · **Önem:** Yüksek · **Durum:** Çözüldü (PR #1)
+
+**Belirti:** Çözücü, taslaktaki 8. ve 9. bölüm için anında "çözüm yok" dedi.
+
+**Kök neden:** İki bölümde de bir kutu baştan "ölü karede" duruyordu:
+
+- **Two Halls:** Kutu sağ duvarın dibindeydi. Sola itmek için oyuncunun duvarın içinde durması gerekirdi.
+- **Inner Court:** Hedeflere yukarıdan kutu itmek için oyuncunun duvarda durması gerekirdi.
+
+**Çözüm:** Kutu bir kare içeri alındı, üstteki duvar açıldı. Çözücü ikisini de çözdü. Bundan sonra her bölüm testte çözücüyle doğrulanıyor, çözülemeyen bölüm CI'dan geçemez.
+
+> [!TIP]
+> Bölüm tasarlarken önce çözücüyü çalıştırın: `levels.test.ts` her bölümü çözüp çözümü oynatarak bitirdiğini kontrol eder.
+
+## C1 · Bir bölümde oyuncu yoktu {#c1}
+
+**Tarih:** 18 Aralık 2026 · **Önem:** Orta · **Durum:** Çözüldü (PR #1)
+
+**Belirti:** Bölümler yüklenirken `Level has no player` hatası. Hangi bölüm olduğu yazmıyordu.
+
+**Çözüm:** Hata mesajına bölüm kimliği eklendi (`Level cs-04: …`), sonra Split Room'a oyuncu eklendi.

@@ -24,6 +24,16 @@ designed so it can later be wrapped with Capacitor for the App Store and Play St
   from existing games or public level collections.
 - Every Crate Shift level must pass the solver test in `levels.test.ts`.
 
+## Documentation
+
+- Docs live next to what they describe: `docs/` for the repo, `games/<game>/docs/` for each game.
+  They are written in Turkish (file names in English) and published with VitePress at `/web-games/docs/`.
+- Every PR adds an entry to the matching `changelog.md`. If a problem came up, add it to `issues.md`
+  (symptom, root cause, fix, lesson). New trade-offs get a decision record. Update `roadmap.md` when
+  plans change. Rules and templates: `docs/conventions.md`.
+- Use GitHub alert syntax (`> [!TIP]`) and ```mermaid blocks so pages also read well on GitHub.
+- `npm run docs:dev` previews the docs site.
+
 ## Commands
 
 - `npm run check` runs lint, format check, typecheck and tests (same as CI).

@@ -1,0 +1,339 @@
+/* Neutral grey surfaces, blue accent. Light first, then dark. */
+:root {
+  --vp-c-bg: #f6f6f7;
+  --vp-c-bg-alt: #efeff1;
+  --vp-c-bg-elv: #ffffff;
+  --vp-c-bg-soft: #ebebee;
+  --vp-c-divider: #e3e3e6;
+  --vp-c-gutter: #e3e3e6;
+  --vp-c-border: #d4d4d8;
+  --vp-c-text-1: #1c1c1f;
+  --vp-c-text-2: #45454b;
+  --vp-c-text-3: #76767d;
+
+  --vp-c-brand-1: #185fa5;
+  --vp-c-brand-2: #1d6fc0;
+  --vp-c-brand-3: #378add;
+  --vp-c-brand-soft: rgb(24 95 165 / 10%);
+
+  --vp-c-tip-1: #0f6e56;
+  --vp-c-tip-2: #1d9e75;
+  --vp-c-tip-3: #1d9e75;
+  --vp-c-tip-soft: rgb(29 158 117 / 12%);
+  --vp-c-note-1: #185fa5;
+  --vp-c-note-soft: rgb(55 138 221 / 11%);
+  --vp-c-important-1: #534ab7;
+  --vp-c-important-soft: rgb(83 74 183 / 11%);
+  --vp-c-warning-1: #854f0b;
+  --vp-c-warning-2: #ba7517;
+  --vp-c-warning-3: #ba7517;
+  --vp-c-warning-soft: rgb(239 159 39 / 16%);
+  --vp-c-danger-1: #a32d2d;
+  --vp-c-danger-2: #e24b4a;
+  --vp-c-danger-3: #e24b4a;
+  --vp-c-danger-soft: rgb(226 75 74 / 12%);
+
+  --vp-nav-bg-color: var(--vp-c-bg);
+  --vp-sidebar-bg-color: var(--vp-c-bg-alt);
+  --vp-code-block-bg: #ffffff;
+  --vp-custom-block-info-bg: var(--vp-c-note-soft);
+  --vp-custom-block-info-text: var(--vp-c-text-1);
+  --vp-home-hero-name-color: var(--vp-c-brand-1);
+
+  --card-bg: #ffffff;
+  --cb-icon-info: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%20%3E%20%3Cpath%20d%3D%22M3%2012a9%209%200%201%200%2018%200a9%209%200%200%200%20-18%200%22%20%2F%3E%20%3Cpath%20d%3D%22M12%209h.01%22%20%2F%3E%20%3Cpath%20d%3D%22M11%2012h1v4h1%22%20%2F%3E%20%3C%2Fsvg%3E');
+  --cb-icon-tip: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%20%3E%20%3Cpath%20d%3D%22M3%2012h1m8%20-9v1m8%208h1m-15.4%20-6.4l.7%20.7m12.1%20-.7l-.7%20.7%22%20%2F%3E%20%3Cpath%20d%3D%22M9%2016a5%205%200%201%201%206%200a3.5%203.5%200%200%200%20-1%203a2%202%200%200%201%20-4%200a3.5%203.5%200%200%200%20-1%20-3%22%20%2F%3E%20%3Cpath%20d%3D%22M9.7%2017l4.6%200%22%20%2F%3E%20%3C%2Fsvg%3E');
+  --cb-icon-important: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%20%3E%20%3Cpath%20d%3D%22M12%2017.75l-6.172%203.245l1.179%20-6.873l-5%20-4.867l6.9%20-1l3.086%20-6.253l3.086%206.253l6.9%201l-5%204.867l1.179%206.873l-6.158%20-3.245%22%20%2F%3E%20%3C%2Fsvg%3E');
+  --cb-icon-warning: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%20%3E%20%3Cpath%20d%3D%22M12%209v4%22%20%2F%3E%20%3Cpath%20d%3D%22M10.363%203.591l-8.106%2013.534a1.914%201.914%200%200%200%201.636%202.871h16.214a1.914%201.914%200%200%200%201.636%20-2.87l-8.106%20-13.536a1.914%201.914%200%200%200%20-3.274%200%22%20%2F%3E%20%3Cpath%20d%3D%22M12%2016h.01%22%20%2F%3E%20%3C%2Fsvg%3E');
+  --cb-icon-danger: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%20%3E%20%3Cpath%20d%3D%22M12%2010.941c2.333%20-3.308%20.167%20-7.823%20-1%20-8.941c0%203.395%20-2.235%205.299%20-3.667%206.706c-1.43%201.408%20-2.333%203.294%20-2.333%205.588c0%203.704%203.134%206.706%207%206.706c3.866%200%207%20-3.002%207%20-6.706c0%20-1.712%20-1.232%20-4.403%20-2.333%20-5.588c-2.084%203.353%20-3.257%203.353%20-4.667%202.235%22%20%2F%3E%20%3C%2Fsvg%3E');
+  --cb-icon-details: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%20%3E%20%3Cpath%20d%3D%22M9%206l6%206l-6%206%22%20%2F%3E%20%3C%2Fsvg%3E');
+}
+
+.dark {
+  --vp-c-bg: #161618;
+  --vp-c-bg-alt: #1b1b1e;
+  --vp-c-bg-elv: #202024;
+  --vp-c-bg-soft: #202024;
+  --vp-c-divider: #2c2c31;
+  --vp-c-gutter: #0f0f11;
+  --vp-c-border: #3a3a40;
+  --vp-c-text-1: #ececee;
+  --vp-c-text-2: #c4c4c9;
+  --vp-c-text-3: #8e8e95;
+
+  --vp-c-brand-1: #85b7eb;
+  --vp-c-brand-2: #a3c9f0;
+  --vp-c-brand-3: #378add;
+  --vp-c-brand-soft: rgb(133 183 235 / 14%);
+
+  --vp-c-tip-1: #5dcaa5;
+  --vp-c-tip-soft: rgb(93 202 165 / 13%);
+  --vp-c-note-1: #85b7eb;
+  --vp-c-note-soft: rgb(133 183 235 / 13%);
+  --vp-c-important-1: #afa9ec;
+  --vp-c-important-soft: rgb(175 169 236 / 13%);
+  --vp-c-warning-1: #fac775;
+  --vp-c-warning-soft: rgb(239 159 39 / 15%);
+  --vp-c-danger-1: #f09595;
+  --vp-c-danger-soft: rgb(226 75 74 / 15%);
+
+  --vp-code-block-bg: #1b1b1e;
+  --card-bg: #202024;
+}
+
+/* Menu icons */
+.nav-icon {
+  flex: none;
+  vertical-align: -3px;
+  margin-right: 8px;
+  opacity: 0.85;
+}
+
+.VPSidebarItem .text {
+  display: flex;
+  align-items: center;
+}
+
+/* Callouts: coloured left border and an icon before the title */
+.vp-doc .custom-block {
+  border: none;
+  border-left: 4px solid var(--cb-color, var(--vp-c-border));
+  border-radius: 8px;
+}
+
+.vp-doc .custom-block.info {
+  --cb-color: var(--vp-c-note-1);
+  --cb-icon: var(--cb-icon-info);
+}
+.vp-doc .custom-block.tip {
+  --cb-color: var(--vp-c-tip-1);
+  --cb-icon: var(--cb-icon-tip);
+}
+.vp-doc .custom-block.important {
+  --cb-color: var(--vp-c-important-1);
+  --cb-icon: var(--cb-icon-important);
+}
+.vp-doc .custom-block.warning {
+  --cb-color: var(--vp-c-warning-1);
+  --cb-icon: var(--cb-icon-warning);
+}
+.vp-doc .custom-block.danger,
+.vp-doc .custom-block.caution {
+  --cb-color: var(--vp-c-danger-1);
+  --cb-icon: var(--cb-icon-danger);
+}
+
+.vp-doc .custom-block .custom-block-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cb-color);
+}
+
+.vp-doc .custom-block .custom-block-title::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: var(--cb-icon) center / contain no-repeat;
+  mask: var(--cb-icon) center / contain no-repeat;
+}
+
+.vp-doc .custom-block.details .custom-block-title::before {
+  display: none;
+}
+
+/* Tables: zebra rows. Full width on wide screens; on phones VitePress scrolls them sideways. */
+@media (min-width: 768px) {
+  .vp-doc table {
+    display: table;
+    width: 100%;
+  }
+}
+
+.vp-doc tr:nth-child(2n) {
+  background: var(--vp-c-bg-alt);
+}
+
+/* Badges inside tables stay on one line */
+.vp-doc td .VPBadge {
+  white-space: nowrap;
+  margin-left: 0;
+}
+
+/* Colour swatches in design docs: <span class="swatch" style="--c:#123456"></span> */
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  vertical-align: -2px;
+  margin-right: 6px;
+  background: var(--c);
+  border: 1px solid var(--vp-c-border);
+}
+
+/* Mermaid */
+.mermaid-box {
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--vp-c-bg-alt);
+  border: 1px solid var(--vp-c-divider);
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+}
+
+/* Full width wrapper: otherwise the SVG's 100% width resolves against a shrink-wrapped box (300px). */
+.mermaid-box > div {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.mermaid-box svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Doc paragraph styles must not leak into diagram labels, or text overflows the boxes Mermaid measured. */
+.vp-doc .mermaid-box p,
+.vp-doc .mermaid-box span {
+  margin: 0;
+  line-height: 1.5;
+  font-size: inherit;
+}
+
+.mermaid-error {
+  color: var(--vp-c-text-3);
+  margin: 0;
+}
+
+/* Stat cards */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.stat {
+  --tone: var(--vp-c-text-3);
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--card-bg);
+  border: 1px solid var(--vp-c-divider);
+}
+
+.stat.tip {
+  --tone: var(--vp-c-tip-1);
+}
+.stat.warning {
+  --tone: var(--vp-c-warning-1);
+}
+.stat.danger {
+  --tone: var(--vp-c-danger-1);
+}
+.stat.brand {
+  --tone: var(--vp-c-brand-1);
+}
+
+.stat-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+}
+
+.stat-icon,
+.link-card-icon {
+  display: inline-flex;
+  color: var(--tone, var(--vp-c-brand-1));
+}
+
+.stat-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--vp-c-text-1);
+}
+
+/* Link cards */
+.link-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.vp-doc a.link-card,
+.link-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--card-bg);
+  border: 1px solid var(--vp-c-divider);
+  color: var(--vp-c-text-1);
+  text-decoration: none;
+  transition: border-color 0.2s;
+}
+
+.link-card:hover {
+  border-color: var(--vp-c-brand-1);
+}
+
+.link-card-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.link-card-title {
+  font-weight: 600;
+}
+
+.link-card-text {
+  font-size: 14px;
+  color: var(--vp-c-text-2);
+  line-height: 1.5;
+}
+
+/* Changelog pages (frontmatter pageClass: timeline) draw each h3 as a point on a timeline */
+.timeline .vp-doc h3 {
+  position: relative;
+  margin-top: 0;
+  padding: 24px 0 0 28px;
+  border-left: 2px solid var(--vp-c-divider);
+}
+
+.timeline .vp-doc h3::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 30px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--vp-c-brand-1);
+  box-shadow: 0 0 0 4px var(--vp-c-bg);
+}
+
+.timeline .vp-doc h3 ~ ul,
+.timeline .vp-doc h3 ~ p {
+  margin: 0;
+  padding: 8px 0 8px 48px;
+  border-left: 2px solid var(--vp-c-divider);
+}
+
+.timeline .vp-doc h3 ~ p {
+  padding-left: 28px;
+}

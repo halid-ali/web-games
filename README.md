@@ -18,8 +18,10 @@ games/crate-shift/   Crate Shift (Vite app)
   src/render/        Phaser board drawing and animation
   src/ui/            DOM screens, HUD and input (keyboard, swipe)
 portal/              landing page that links to every game
+docs/                repo-wide docs (VitePress site config in .vitepress/)
 scripts/             build helpers (cross-platform Node)
 ```
 
-See [docs/setup.md](docs/setup.md) to get started and [CLAUDE.md](CLAUDE.md) for the
+Documentation (Turkish): https://halid-ali.github.io/web-games/docs/ (sources in `docs/` and
+`games/*/docs/`). See [docs/setup.md](docs/setup.md) to get started and [CLAUDE.md](CLAUDE.md) for the
 architecture rules.

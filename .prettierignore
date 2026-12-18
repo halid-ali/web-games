@@ -3,3 +3,8 @@ coverage
 package-lock.json
 site
 dev-dist
+.vitepress/cache
+.vitepress/dist
+# Docs keep their hand-written layout (Vue components, aligned tables).
+docs/**/*.md
+games/*/docs/**/*.md

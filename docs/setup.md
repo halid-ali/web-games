@@ -1,25 +1,47 @@
-# Setup
+# Kurulum
 
-## Requirements
+## Gereksinimler
 
-- Node.js 22 or newer (CI uses the version in `.nvmrc`). npm comes with Node.
+- Node.js 22 veya üstü. CI, `.nvmrc` dosyasındaki sürümü kullanır. npm, Node ile birlikte gelir.
 
-## Install
+## Kurulum
 
 ```bash
 npm install
 ```
 
-## Everyday commands
+Her şey repo içine kurulur (`node_modules/`), sisteme bir şey yüklenmez.
 
-| Command              | What it does                                         |
-| -------------------- | ---------------------------------------------------- |
-| `npm run check`      | Lint, format check, typecheck and tests (same as CI) |
-| `npm test`           | Run tests once                                       |
-| `npm run test:watch` | Run tests on every change                            |
-| `npm run format`     | Format all files with Prettier                       |
+## Günlük komutlar
 
-## Removal
+| Komut | Ne yapar |
+| --- | --- |
+| `npm run check` | Lint, format kontrolü, typecheck ve testler (CI ile aynı) |
+| `npm test` | Testleri bir kez çalıştırır |
+| `npm run test:watch` | Her değişiklikte testleri çalıştırır |
+| `npm run format` | Bütün dosyaları Prettier ile biçimlendirir |
+| `npm run dev:crate-shift` | Crate Shift'i anlık yenilemeyle açar |
+| `npm run docs:dev` | Doküman sitesini anlık yenilemeyle açar |
+| `npm run build` | Oyunları ve doküman sitesini build eder, `site/` altında birleştirir |
 
-Delete the repository folder. Nothing is installed outside it (dependencies live in
-`node_modules/` inside the repo).
+## Telefonda denemek
+
+```bash
+npm run dev:crate-shift -- --host
+```
+
+Çıktıdaki ağ adresini aynı Wi-Fi'daki telefonda açın. Ana ekrana ekleme ve offline çalışma HTTPS istediği için bunları yayındaki sitede test edin.
+
+> [!WARNING]
+> Claude uygulamasının içindeki tarayıcı paneli service worker'a izin vermiyor. Offline ve kurulum testlerini gerçek bir tarayıcıda ya da telefonda yapın. Ayrıntı: [Sorunlar R2](/issues#r2).
+
+## Yayın (GitHub Pages)
+
+`.github/workflows/deploy.yml`, `main`'e her merge'de `site/` klasörünü build edip yayınlar.
+
+- **Bir kerelik ayar:** GitHub'da repo → Settings → Pages → Source: **GitHub Actions**. Bu ayar 18 Aralık 2026'da yapıldı.
+- **Kaldırmak için:** Pages kaynağını "None" yapın ve `deploy.yml` dosyasını silin.
+
+## Kaldırma
+
+Repo klasörünü silmek yeterli. Repo dışında hiçbir şey kurulmuyor.
