@@ -1,0 +1,54 @@
+# Crate Shift
+
+Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **iter**, çekemez. Bütün kutular hedeflere oturunca bölüm biter. Mekanik türün genel kuralı. İsim, bölümler, görseller ve kod tamamen bu projeye ait.
+
+<Badge type="tip">Oynanabilir</Badge> <Badge type="info">10 bölüm</Badge> <Badge type="info">PWA</Badge>
+
+[Oyunu aç →](https://halid-ali.github.io/web-games/crate-shift/)
+
+<StatGrid :items="[
+  { label: 'Bölüm', value: 10, icon: 'grid-dots', tone: 'brand' },
+  { label: 'Test', value: 50, icon: 'flask', tone: 'tip' },
+  { label: 'Çözülen sorun', value: 9, icon: 'circle-check', tone: 'tip' },
+  { label: 'Açık sorun', value: 2, icon: 'alert-circle', tone: 'warning' },
+]" />
+
+## Dokümanlar
+
+<LinkCards :items="[
+  { title: 'Yol haritası', text: 'Sıradaki işler: yeni renk teması, cihaz testleri, yeni bölümler.', link: '/crate-shift/roadmap', icon: 'map' },
+  { title: 'Değişiklikler', text: 'PR #1 ile #5 arasında oyuna neler eklendi.', link: '/crate-shift/changelog', icon: 'history' },
+  { title: 'Sorunlar', text: 'Kaydırma, kontrast, navigasyon ve diğerleri: neden ve çözüm.', link: '/crate-shift/issues', icon: 'bug' },
+  { title: 'Tasarım', text: 'Renkler, piksel adam, kasa, tuğla duvar ve seçilen taslaklar.', link: '/crate-shift/design', icon: 'palette' },
+  { title: 'Teknik yapı', text: 'Katmanlar, veri akışı, çözücü, çizim ve kayıt.', link: '/crate-shift/technical', icon: 'cpu' },
+  { title: 'Bölümler', text: '10 bölümün listesi, zorluk sırası ve tasarım kuralları.', link: '/crate-shift/levels', icon: 'grid-dots' },
+]" />
+
+## Nasıl oynanır
+
+| Eylem | Telefon | Klavye |
+| --- | --- | --- |
+| Yürü / kutu it | Kaydır (her kaydırma bir adım) | Ok tuşları veya WASD |
+| Geri al | "Geri al" butonu | Z, U veya Backspace |
+| Baştan başla | "Baştan" butonu | R |
+| Bölümlere dön | "‹ Bölümler" veya cihazın geri tuşu | Tarayıcının geri tuşu |
+
+## Özellikler
+
+- 10 özgün bölüm. Bir bölüm, öncekini bitirince açılır.
+- Her bölüm için en iyi skor: önce daha az hamle, eşitlikte daha az itme. Hem bölüm kartında hem oyun ekranında görünür.
+- Hamle animasyonları. Hedefe oturan kutu yeşile döner.
+- Telefonda 2, masaüstünde 5 sütunlu, haritalı bölüm kartları.
+- Türkçe ve İngilizce arayüz (cihazın diline göre).
+- PWA: ana ekrana eklenebilir, offline çalışacak şekilde hazırlandı (gerçek cihazda doğrulama bekliyor, [C10](/crate-shift/issues#c10)).
+
+## Durum
+
+| Alan | Durum |
+| --- | --- |
+| Oyun mantığı ve çözücü | <Badge type="tip">Tamam</Badge> |
+| Çizim, kontroller, kayıt | <Badge type="tip">Tamam</Badge> |
+| Duyarlı arayüz | <Badge type="tip">Tamam</Badge> |
+| Renk teması | <Badge type="warning">Yenilenecek</Badge> |
+| Ses | <Badge type="info">Yok</Badge> |
+| Mağaza | <Badge type="info">İleride</Badge> |

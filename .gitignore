@@ -6,3 +6,5 @@ coverage/
 *.log
 site/
 dev-dist/
+.vitepress/cache/
+.vitepress/dist/

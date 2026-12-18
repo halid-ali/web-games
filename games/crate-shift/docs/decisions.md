@@ -1,0 +1,19 @@
+# Kararlar
+
+Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/).
+
+| Karar | Düşünülen seçenekler | Seçilen ve neden | PR |
+| --- | --- | --- | --- |
+| Oyunun adı ve içeriği | Orijinal oyunun adı ve bölümleri | **Crate Shift**, özgün bölümler. Mekanik bir tür, ama ad tescilli ve bölümler başkasının eseri | #1 |
+| Çizim ve arayüz ayrımı | Her şeyi Phaser'da çizmek | **Phaser sadece tahta, arayüz DOM.** Keskin yazı, erişilebilirlik, kolay yerleşim | #2 |
+| Phaser sürümü | Phaser 3 | **Phaser 4** (en güncel sürüm 4.3) | #2 |
+| Ses | Platform katmanında ses servisi | **Phaser'ın ses yöneticisi.** iOS'ta ilk dokunuşta sesi açma sorununu çözüyor, Capacitor'da da çalışıyor | #2 |
+| Piksel figürün keskinliği | Serbest ölçek | **Kare boyutu 10'un katı**, en yakın komşu filtresi | #2 |
+| En iyi skor | Sadece hamle, sadece itme | **Önce hamle, eşitlikte itme** | #2 |
+| Bölüm kilitleri | Hepsi açık | **Sırayla açılır.** Zorluk sırasını korur | #2 |
+| Dil | Sadece Türkçe | **Cihazın diline göre Türkçe veya İngilizce** | #2 |
+| Kaydırma davranışı | Sürüklemeye devam ettikçe adım | **Bir kaydırma = bir adım** ([C4](/crate-shift/issues#c4)) | #3 |
+| Duvar görünümü | 6 seçenek | **Tuğla** ([C5](/crate-shift/issues#c5)) | #3 |
+| Bölüm seçimi düzeni | Kart ızgarası, liste ve önizleme, haritalı kartlar | **Haritalı kartlar.** Bölüm, haritasından tanınıyor | #4 |
+| Skor gösterimi | "23 · 4" | **"23 hamle · 4 itme".** Etiketsiz sayılar anlaşılmadı | #4 |
+| Ana sayfa bağlantısı | Her zaman göstermek | **Kurulu uygulamada gizli.** Portal uygulamanın dışında kalıyor | #4 |
