@@ -8,6 +8,11 @@ Repo genelindeki değişiklikler, yeniden eskiye. Oyunlara özel değişiklikler
 
 ## Aralık 2026
 
+### 18 Aralık · PR #6 · Doküman sitesi düzeltmeleri
+
+- "Son güncelleme" tarihi her tarayıcıda Türkçe yazılıyor ("18 Ara 2026").
+- Sayfa altındaki "Önceki / Sonraki" kartlarında ikon, sayfa adıyla aynı satırda ([R7](/issues#r7)).
+
 ### 18 Aralık · PR #5 · Doküman sitesi
 
 - VitePress ile doküman sitesi kuruldu: arama, açık ve koyu tema, Mermaid diyagramları, renkli uyarı kutuları.

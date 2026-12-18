@@ -94,6 +94,16 @@
   align-items: center;
 }
 
+/* The prev/next cards reuse the sidebar labels; keep their icon on the same line as the text. */
+.VPDocFooter .pager-link .title {
+  display: flex;
+  align-items: center;
+}
+
+.VPDocFooter .pager-link.next .title {
+  justify-content: flex-end;
+}
+
 /* Callouts: coloured left border and an icon before the title */
 .vp-doc .custom-block {
   border: none;

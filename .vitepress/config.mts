@@ -157,7 +157,11 @@ export default defineConfig({
     },
     socialLinks: [{ icon: 'github', link: REPO }],
     editLink: { pattern: `${REPO}/edit/main/:path`, text: "Bu sayfayı GitHub'da düzenle" },
-    lastUpdated: { text: 'Son güncelleme', formatOptions: { dateStyle: 'medium' } },
+    // forceLocale: show dates in Turkish whatever the visitor's browser language is.
+    lastUpdated: {
+      text: 'Son güncelleme',
+      formatOptions: { dateStyle: 'medium', forceLocale: true },
+    },
     docFooter: { prev: 'Önceki', next: 'Sonraki' },
     darkModeSwitchLabel: 'Görünüm',
     lightModeSwitchTitle: 'Açık temaya geç',

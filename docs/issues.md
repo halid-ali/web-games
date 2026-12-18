@@ -4,17 +4,37 @@ Repo genelinde çıkan sorunlar: belirti, kök neden, çözüm ve ders. Oyunlara
 
 <StatGrid :items="[
   { label: 'Açık', value: 2, icon: 'alert-circle', tone: 'warning' },
-  { label: 'Çözüldü', value: 4, icon: 'circle-check', tone: 'tip' },
+  { label: 'Çözüldü', value: 5, icon: 'circle-check', tone: 'tip' },
 ]" />
 
 | No | Sorun | Önem | Durum | Çözüm |
 | --- | --- | --- | --- | --- |
+| [R7](#r7) | Doküman sitesinde tarih İngilizce, sayfa altı kartlarında ikon kayık | Düşük | <Badge type="tip">Çözüldü</Badge> | PR #6 |
 | [R1](#r1) | Art arda bağlı PR, merge sırasında kapandı | Yüksek | <Badge type="tip">Çözüldü</Badge> | Branch geri açıldı, PR `main`'e yönlendirildi |
 | [R2](#r2) | Uygulama içi tarayıcıda service worker kaydolmuyor | Orta | <Badge type="warning">Doğrulama bekliyor</Badge> | Gerçek cihazda test edilecek |
 | [R3](#r3) | Deploy sonrası eski sürüm görünüyor | Düşük | <Badge type="info">Bilinen davranış</Badge> | Yenileme yeterli |
 | [R4](#r4) | GitHub Actions Node 20 uyarıları | Düşük | <Badge type="tip">Çözüldü</Badge> | PR #3 |
 | [R5](#r5) | ESLint, Node script'inde `URL` tanımıyor | Düşük | <Badge type="tip">Çözüldü</Badge> | PR #2 |
 | [R6](#r6) | `npm ci` eski paket uyarıları | Düşük | <Badge type="warning">Açık</Badge> | Dış kaynaklı, izleniyor |
+
+## R7 · Doküman sitesinde iki görsel kusur {#r7}
+
+**Tarih:** 18 Aralık 2026 · **Önem:** Düşük · **Durum:** Çözüldü (PR #6)
+
+**Belirti:**
+
+1. "Son güncelleme" tarihinde ay İngilizce çıkıyordu: "18 Dec 2026".
+2. Sayfa altındaki "Önceki / Sonraki" kartlarında menü ikonu, sayfa adının üstünde ayrı bir satırdaydı.
+
+**Kök neden:**
+
+1. VitePress tarihi varsayılan olarak ziyaretçinin tarayıcı dilinde yazar. Site dili Türkçe olsa da test tarayıcısı İngilizceydi.
+2. Kartlar menüdeki etiketleri (ikon + metin) aynen kullanıyor. VitePress SVG'leri blok öğe olarak gösterdiği için ikon kendi satırına düşüyordu.
+
+**Çözüm:** `lastUpdated.formatOptions.forceLocale: true` ile tarih her zaman site dilinde yazılıyor. Kart başlığı flex yapıldı, ikon metinle aynı satırda.
+
+> [!NOTE]
+> İkisi de sadece yayındaki sitede fark edildi: Yerel testte tarih yoktu (git geçmişi gerekiyor) ve sayfa altı kartlarına bakılmamıştı. Görsel testlere sayfa altını da ekleyin.
 
 ## R1 · Art arda bağlı PR merge sırasında kapandı {#r1}
 
