@@ -4,11 +4,12 @@ Repo genelinde çıkan sorunlar: belirti, kök neden, çözüm ve ders. Oyunlara
 
 <StatGrid :items="[
   { label: 'Açık', value: 2, icon: 'alert-circle', tone: 'warning' },
-  { label: 'Çözüldü', value: 5, icon: 'circle-check', tone: 'tip' },
+  { label: 'Çözüldü', value: 6, icon: 'circle-check', tone: 'tip' },
 ]" />
 
 | No | Sorun | Önem | Durum | Çözüm |
 | --- | --- | --- | --- | --- |
+| [R8](#r8) | Vitest'te CSS dosyası `?raw` ile boş geliyor | Orta | <Badge type="tip">Çözüldü</Badge> | PR #7 |
 | [R7](#r7) | Doküman sitesinde tarih İngilizce, sayfa altı kartlarında ikon kayık | Düşük | <Badge type="tip">Çözüldü</Badge> | PR #6 |
 | [R1](#r1) | Art arda bağlı PR, merge sırasında kapandı | Yüksek | <Badge type="tip">Çözüldü</Badge> | Branch geri açıldı, PR `main`'e yönlendirildi |
 | [R2](#r2) | Uygulama içi tarayıcıda service worker kaydolmuyor | Orta | <Badge type="warning">Doğrulama bekliyor</Badge> | Gerçek cihazda test edilecek |
@@ -16,6 +17,19 @@ Repo genelinde çıkan sorunlar: belirti, kök neden, çözüm ve ders. Oyunlara
 | [R4](#r4) | GitHub Actions Node 20 uyarıları | Düşük | <Badge type="tip">Çözüldü</Badge> | PR #3 |
 | [R5](#r5) | ESLint, Node script'inde `URL` tanımıyor | Düşük | <Badge type="tip">Çözüldü</Badge> | PR #2 |
 | [R6](#r6) | `npm ci` eski paket uyarıları | Düşük | <Badge type="warning">Açık</Badge> | Dış kaynaklı, izleniyor |
+
+## R8 · Vitest'te CSS dosyası `?raw` ile boş geliyor {#r8}
+
+**Tarih:** 19 Aralık 2026 · **Önem:** Orta · **Durum:** Çözüldü (PR #7)
+
+**Belirti:** Crate Shift'in tema testi `style.css` içinde renk kodu arıyordu. Dosyada renk olsa da test geçiyordu. Sebebi, okunan içeriğin boş string olmasıydı.
+
+**Kök neden:** Vitest varsayılan olarak CSS dosyalarını işlemez ve boş string döndürür. Bu, `?raw` sorgusuyla yapılan importlarda da böyle. Vite'ta aynı import dosyanın içeriğini verir.
+
+**Çözüm:** `vitest.config.ts` içine `css: { include: [/\.css(?:\?|$)/] }` eklendi. Desen modül kimliğindeki `?raw` sorgusunu da kapsıyor, sadece `/\.css$/` yetmedi. Test ayrıca dosyanın gerçekten okunduğunu kontrol ediyor: en az bir `var(--...)` bulunmalı.
+
+> [!NOTE]
+> **Ders:** "Hiçbir şey bulunamadı" diye geçen bir test, baktığı şeyin gerçekten orada olduğunu da kontrol etmeli. Yoksa boş girdiyle de yeşil yanar.
 
 ## R7 · Doküman sitesinde iki görsel kusur {#r7}
 

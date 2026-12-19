@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS, parseLevel } from '../logic/index.ts';
+import { THEME } from '../theme.ts';
 import { levelThumbnail } from './thumbnail.ts';
 
 describe('levelThumbnail', () => {
@@ -11,7 +12,7 @@ describe('levelThumbnail', () => {
     const svg = levelThumbnail(level);
     expect(svg).toContain('viewBox="0 0 60 30"');
     expect(svg.match(/<circle/g)).toHaveLength(1);
-    expect(svg.match(/#ED93B1/g)).toHaveLength(1);
+    expect(svg.split(`fill="${THEME.board.crate}"`)).toHaveLength(2);
   });
 
   it('works for every level', () => {

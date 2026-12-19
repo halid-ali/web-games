@@ -8,9 +8,9 @@ Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **i
 
 <StatGrid :items="[
   { label: 'Bölüm', value: 10, icon: 'grid-dots', tone: 'brand' },
-  { label: 'Test', value: 50, icon: 'flask', tone: 'tip' },
+  { label: 'Test', value: 54, icon: 'flask', tone: 'tip' },
   { label: 'Çözülen sorun', value: 9, icon: 'circle-check', tone: 'tip' },
-  { label: 'Açık sorun', value: 2, icon: 'alert-circle', tone: 'warning' },
+  { label: 'Açık sorun', value: 1, icon: 'alert-circle', tone: 'warning' },
 ]" />
 
 ## Dokümanlar

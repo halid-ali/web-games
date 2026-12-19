@@ -1,15 +1,7 @@
 import { playableCells, visibleWalls, type Level } from '../logic/index.ts';
+import { THEME } from '../theme.ts';
 
-const C = {
-  wall: '#7F77DD',
-  floor: '#3C3489',
-  goal: '#5DCAA5',
-  crate: '#ED93B1',
-  crateEdge: '#993556',
-  done: '#5DCAA5',
-  doneEdge: '#085041',
-  player: '#9FE1CB',
-};
+const C = THEME.board;
 
 /**
  * A small SVG map of a level's start position for the level cards.
@@ -45,12 +37,12 @@ export function levelThumbnail(level: Level): string {
     const [x, y] = xy(i);
     const onGoal = goals.includes(i);
     parts.push(
-      `<rect x="${x + 1.5}" y="${y + 1.5}" width="7" height="7" rx="1" fill="${onGoal ? C.done : C.crate}" stroke="${onGoal ? C.doneEdge : C.crateEdge}" stroke-width="1"/>`,
+      `<rect x="${x + 1.5}" y="${y + 1.5}" width="7" height="7" rx="1" fill="${onGoal ? C.crateDone : C.crate}" stroke="${onGoal ? C.crateDoneEdge : C.crateEdge}" stroke-width="1"/>`,
     );
   }
   const [px, py] = xy(player);
   parts.push(
-    `<rect x="${px + 3}" y="${py + 1.5}" width="4" height="7" rx="1.2" fill="${C.player}"/>`,
+    `<rect x="${px + 3}" y="${py + 1.5}" width="4" height="7" rx="1.2" fill="${C.playerSkin}"/>`,
   );
   return `<svg viewBox="0 0 ${width * 10} ${height * 10}" role="presentation" aria-hidden="true">${parts.join('')}</svg>`;
 }

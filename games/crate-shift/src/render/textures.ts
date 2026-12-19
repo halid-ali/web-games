@@ -1,18 +1,14 @@
 import Phaser from 'phaser';
+import { THEME } from '../theme.ts';
 
-export const COLORS = {
-  floor: 0x3c3489,
-  wall: 0x7f77dd,
-  mortar: 0x534ab7,
-  goal: 0x5dcaa5,
-  crate: 0xed93b1,
-  crateEdge: 0x993556,
-  crateDone: 0x5dcaa5,
-  crateDoneEdge: 0x085041,
-  skin: 0x9fe1cb,
-  shirt: 0x5dcaa5,
-  eye: 0x04342c,
-};
+/** `'#rrggbb'` -> `0xrrggbb`, the number form Phaser's Graphics API takes. */
+export function toPhaserColor(hex: string): number {
+  return Number.parseInt(hex.slice(1), 16);
+}
+
+const COLORS = Object.fromEntries(
+  Object.entries(THEME.board).map(([key, hex]) => [key, toPhaserColor(hex)]),
+) as Record<keyof typeof THEME.board, number>;
 
 export const TEXTURE = {
   floor: 'floor',
@@ -94,7 +90,11 @@ export function createTextures(scene: Phaser.Scene, cell: number): void {
   const p = Math.max(1, Math.floor(cell / 10));
   const ox = Math.floor((cell - 8 * p) / 2);
   const oy = Math.floor((cell - 9 * p) / 2);
-  const colors: Record<string, number> = { X: COLORS.skin, o: COLORS.eye, B: COLORS.shirt };
+  const colors: Record<string, number> = {
+    X: COLORS.playerSkin,
+    o: COLORS.playerEye,
+    B: COLORS.playerShirt,
+  };
   g.clear();
   PLAYER_PIXELS.forEach((row, y) => {
     [...row].forEach((ch, x) => {
