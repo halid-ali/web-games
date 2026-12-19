@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { playableCells, visibleWalls, type GameState } from '../logic/index.ts';
+import type { StyleId } from '../sprites.ts';
 import type { BoardColors } from '../theme.ts';
 import { createTextures, TEXTURE } from './textures.ts';
 
@@ -16,13 +17,17 @@ class BoardScene extends Phaser.Scene {
   private crates: { sprite: Phaser.GameObjects.Image; at: number }[] = [];
   private shown: Phaser.GameObjects.GameObject[] = [];
 
-  constructor(private colors: BoardColors) {
+  constructor(
+    private colors: BoardColors,
+    private style: StyleId,
+  ) {
     super('board');
   }
 
-  /** Redraws every tile in new colors, keeping the current position. */
-  setColors(colors: BoardColors): void {
+  /** Redraws every tile in new colors or a new style, keeping the current position. */
+  setLook(colors: BoardColors, style: StyleId): void {
     this.colors = colors;
+    this.style = style;
     if (this.ready) this.rebuild();
   }
 
@@ -102,7 +107,7 @@ class BoardScene extends Phaser.Scene {
     this.cell = Math.max(cell, 4);
     this.originX = Math.floor((viewW - width * this.cell) / 2);
     this.originY = Math.floor((viewH - height * this.cell) / 2);
-    createTextures(this, this.cell, this.colors);
+    createTextures(this, this.cell, this.colors, this.style);
 
     const add = (key: string, index: number) => {
       const { x, y } = this.toScreen(index);
@@ -132,8 +137,8 @@ export class BoardView {
   private readonly scene: BoardScene;
   private readonly observer: ResizeObserver;
 
-  constructor(parent: HTMLElement, colors: BoardColors) {
-    this.scene = new BoardScene(colors);
+  constructor(parent: HTMLElement, colors: BoardColors, style: StyleId) {
+    this.scene = new BoardScene(colors, style);
     const dpr = window.devicePixelRatio || 1;
     const size = () => ({
       w: Math.max(1, Math.round(parent.clientWidth * dpr)),
@@ -166,7 +171,7 @@ export class BoardView {
     this.scene.sync(state);
   }
 
-  setColors(colors: BoardColors): void {
-    this.scene.setColors(colors);
+  setLook(colors: BoardColors, style: StyleId): void {
+    this.scene.setLook(colors, style);
   }
 }

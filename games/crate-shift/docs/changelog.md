@@ -8,6 +8,15 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 19 Aralık · PR #9 · Seçilebilir çizim stili
+
+- Tema panelinde yeni bir "Stil" bölümü: **Vektör** (varsayılan) ve **Yarı piksel**. Stil renkten bağımsız, dört rengin her biri iki stille kullanılabiliyor.
+- Vektör stilinde oyuncu artık yumuşak hatlı bir figür: piksel adamın silüeti, kollar ve bacaklarla. Karolar aynı kaldı.
+- Yarı piksel stilinde karolar keskin köşeli, çizgiler bir piksel kalınlığında, hedef kare çerçeve. Oyuncu piksel adam.
+- Bütün şekiller `src/sprites.ts` içinde veri olarak tanımlı. Phaser tahtayı, seçici önizlemeleri bu verilerle çiziyor, ikisi hep aynı görünüyor.
+- Bölüm kartlarındaki haritalar seçilen stile uyuyor. Tema paneli kısa ekranlarda kaydırılabiliyor.
+- Kayıtlı ayara `style` alanı eklendi. Eski kayıtlar renk seçimini koruyor, stil olarak varsayılanı alıyor.
+
 ### 19 Aralık · PR #8 · Seçilebilir renk temaları
 
 - Dört renk teması: **Gece** (varsayılan), **Depo**, **Gündüz** ve **Orman**. Mor tema kaldırıldı ([C12](/crate-shift/issues#c12)).

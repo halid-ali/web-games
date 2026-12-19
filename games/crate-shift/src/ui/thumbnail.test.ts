@@ -15,6 +15,16 @@ describe('levelThumbnail', () => {
     expect(svg.split(`fill="${THEMES.day.board.crate}"`)).toHaveLength(2);
   });
 
+  it('uses square corners and a square goal in the half-pixel style', () => {
+    const level = parseLevel(`
+######
+#@$. #
+######`);
+    const svg = levelThumbnail(level, THEMES.day.board, 'halfPixel');
+    expect(svg).not.toContain('<circle');
+    expect(svg).not.toMatch(/rx="[1-9]/);
+  });
+
   it('works for every level', () => {
     for (const { level } of LEVELS)
       expect(levelThumbnail(level, THEMES.night.board)).toMatch(/^<svg[\s\S]*<\/svg>$/);

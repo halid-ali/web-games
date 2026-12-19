@@ -21,4 +21,7 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | Varsayılan tema | Depo, Gündüz, Orman | **Gece.** Kasa ve hedefteki kasa hem ton hem açıklıkla ayrışıyor (turuncu ve buz mavisi), renk körlüğünde en güvenli ikili | #8 |
 | Tema seçici | Ayarlar ekranı, oyun ekranında buton | **Bölüm listesinde palet butonu ve yerleşik `<dialog>`.** Tek ayar için ayrı ekran gereksiz. `<dialog>` odak yönetimini ve Escape'i kendisi yapıyor | #8 |
 | Seçilen temanın kaydı | İlerleme kaydının içinde | **Ayrı `settings.v1` anahtarı.** Ayarlar ve ilerleme birbirinden bağımsız değişebilir | #8 |
+| Çizim stilleri | Tek stil seçmek; hepsi piksel | **Vektör ve yarı piksel, oyuncu seçer.** İkisi de beğenildi. Şekiller veri olduğu için ikinci stil sadece yeni bir şekil listesi | #9 |
+| Varsayılan stil | Yarı piksel | **Vektör.** Karolar ve oyuncu aynı tekniği kullanıyor, karışık görünüm sorununu tamamen çözüyor. Mevcut oyuncular için de en az değişiklik | #9 |
+| Şekillerin kaynağı | Phaser ve SVG için ayrı çizim kodu | **`sprites.ts` içinde saf veri, iki çizici.** Seçicideki önizleme ile tahta hep aynı. Dosya Phaser'a bağlı değil, testle sınırları denetleniyor | #9 |
 | Renklerin kaynağı | CSS değişkenleri kaynak olsun, JS onları okusun; değişkenler çalışma anında JS ile eklensin | **`theme.ts` kaynak, CSS değişkenleri build sırasında yazılır.** Testler ve Vite ayarları da okuyabiliyor, ilk açılışta renksiz ekran yok | #7 |

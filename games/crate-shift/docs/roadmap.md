@@ -4,19 +4,18 @@
 
 | Sıra | İş | Durum | Not |
 | --- | --- | --- | --- |
-| 1 | Piksel adam ve kasa / duvar stil uyumu | <Badge type="info">Planlandı</Badge> | Temalar seçildi (PR #8). Sıradaki görsel iş bu |
-| 2 | Gerçek cihazda doğrulama | <Badge type="warning">Bekliyor</Badge> | Offline, ana ekrana ekleme, Türkçe metinler, "Oyunlar" bağlantısının gizlenmesi |
-| 3 | Zorluk ayarı | <Badge type="info">Planlandı</Badge> | Bölümler şu an kolay tarafta. Oynanarak ayarlanacak |
-| 4 | Yeni bölümler | <Badge type="info">Planlandı</Badge> | Çözücü her yeni bölümü testte doğruluyor |
-| 5 | Ses efektleri | <Badge type="info">Fikir</Badge> | Adım, itme, bölüm sonu |
+| 1 | Gerçek cihazda doğrulama | <Badge type="warning">Bekliyor</Badge> | Offline, ana ekrana ekleme, Türkçe metinler, "Oyunlar" bağlantısının gizlenmesi |
+| 2 | Zorluk ayarı | <Badge type="info">Planlandı</Badge> | Bölümler şu an kolay tarafta. Oynanarak ayarlanacak |
+| 3 | Yeni bölümler | <Badge type="info">Planlandı</Badge> | Çözücü her yeni bölümü testte doğruluyor |
+| 4 | Ses efektleri | <Badge type="info">Fikir</Badge> | Adım, itme, bölüm sonu |
 
-## Renk teması {#renk-temasi}
+## Renk teması ve stil {#renk-temasi}
 
 Mor tema ilk taslaklardan seçilmişti (B stili). Oynandıktan sonra beğenilmedi.
 
 1. ~~Renkler tek bir yerde toplanacak~~ Yapıldı (PR #7): bütün renkler `src/theme.ts` içinde ([C11](/crate-shift/issues#c11)).
 2. ~~3–4 renk teması taslağı~~ Yapıldı: dört taslak hazırlandı, dördü de beğenildi. Oyuncu seçiyor, varsayılan Gece (PR #8).
-3. Kasa ve duvar stilinin piksel adamla uyumu gözden geçirilecek. Şu an adam piksel çizim, kasa ve duvar vektör. Her değişiklik dört temada denenmeli.
+3. ~~Kasa ve duvar stilinin piksel adamla uyumu~~ Yapıldı (PR #9): iki çizim stili, Vektör (varsayılan) ve Yarı piksel. Oyuncu seçiyor.
 
 ## Fikirler
 

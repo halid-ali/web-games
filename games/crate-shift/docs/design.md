@@ -20,9 +20,16 @@ Her tema `theme.test.ts` içindeki kontrast kontrollerinden geçmek zorunda: met
 
 ## Karakterler ve karolar
 
-Bütün şekiller 20×20 birimlik bir ızgarada tasarlanıyor ve kare boyutuna ölçekleniyor.
+Oyuncu iki stil arasından seçer: **Vektör** (varsayılan) ve **Yarı piksel**. Stil renk temasından bağımsız, yani dört rengin her biri iki stille kullanılabilir. Bütün şekiller `src/sprites.ts` içinde, 20×20 birimlik bir ızgarada tanımlanır ve kare boyutuna ölçeklenir.
 
-### Oyuncu: piksel adam
+| | Vektör | Yarı piksel |
+| --- | --- | --- |
+| Zemin ve duvar | Yuvarlak köşeli karo, ince harç çizgileri | Keskin köşeli karo, bir piksel kalınlığında harç |
+| Hedef | Halka | Kare çerçeve |
+| Kasa | Yuvarlak köşe, iç çerçeve ve çapraz "X" | Keskin köşe, kalın kenar ve çapraz "X" |
+| Oyuncu | Yumuşak piksel adam | Piksel adam |
+
+### Oyuncu: piksel adam (Yarı piksel)
 
 8×9 piksellik bir figür. `X` ten, `o` göz, `B` gömlek:
 
@@ -40,13 +47,17 @@ X.BBBB.X
 
 Keskin görünmesi için kare boyutu 10'un katına yuvarlanıyor. Böylece her figür pikseli tam sayıda ekran pikseline denk geliyor. Doku "en yakın komşu" filtresiyle çiziliyor.
 
+### Oyuncu: yumuşak piksel adam (Vektör)
+
+Piksel adamın aynı silüeti, yuvarlatılmış parçalarla: geniş kafa ve iki göz, gömlek, yanlarda kollar, ayakkabılı iki bacak. Stil değiştiren oyuncu aynı karakteri tanır. 20 piksellik karede de kafa, kollar ve bacaklar seçiliyor.
+
 ### Kasa: çapraz takviyeli
 
-Yuvarlatılmış kare, iç çerçeve ve köşeden köşeye "X". 24 piksel gibi küçük bir boyutta bile kasa olarak okunuyor. Hedefe oturunca yeşile dönüyor.
+Çerçeve ve köşeden köşeye "X". 20 piksel gibi küçük bir boyutta bile kasa olarak okunuyor. Hedefe oturunca rengi değişiyor. Bu iki renk arasında hem ton hem açıklık farkı var.
 
 ### Duvar: tuğla
 
-Açık mor zemin üzerinde iki yatay ve dört dikey harç çizgisi. Desen, renk farkı az olsa bile duvarı zeminden ayırıyor.
+Zemin üzerinde iki yatay ve dört dikey harç çizgisi. Desen, renk farkı az olsa bile duvarı zeminden ayırıyor.
 
 ## Ekranlar
 
@@ -69,6 +80,8 @@ Her tasarım kararı taslaklarla verildi. İlk genel stil tam ekran taslaklarla,
 | Bölüm seçimi | A: kart ızgarası, B: liste ve önizleme, C: haritalı kartlar | **C** | 18 Aralık 2026 |
 | Skor etiketi | "23 · 4", "23 hamle · 4 itme", sadece "23 hamle" | **"23 hamle · 4 itme"** | 18 Aralık 2026 |
 | Renk teması | Mor (eski), Depo, Gece, Gündüz, Orman | **Dördü de, oyuncu seçer.** Varsayılan Gece. Mor kontrast kontrollerinden kaldı ([C12](/crate-shift/issues#c12)) | 19 Aralık 2026 |
+| Stil uyumu | A: hepsi piksel, B: yarı piksel, C: hepsi vektör | **B ve C, oyuncu seçer.** Varsayılan C (Vektör). Şimdiki karışık görünüm kalktı | 19 Aralık 2026 |
+| Vektör oyuncu | Yumuşak piksel, kapsül, depocu, çizgili | **Yumuşak piksel.** İlk vektör figürün kolları ve bacakları yoktu, piksel adama benzemiyordu | 19 Aralık 2026 |
 
 > [!NOTE]
-> Piksel adam ile vektör kasa ve duvar arasında bir stil farkı var. Temalar seçildi, bu fark sırada ([Yol haritası](/crate-shift/roadmap#renk-temasi)).
+> İlk sürümde piksel adam vektör karoların yanında duruyordu ve iki stil birbirine uymuyordu. Artık her stil kendi içinde tutarlı (PR #9).
