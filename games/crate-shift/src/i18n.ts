@@ -1,3 +1,4 @@
+import type { StyleId } from './sprites.ts';
 import type { ThemeId } from './theme.ts';
 
 const en = {
@@ -26,6 +27,9 @@ const en = {
     day: 'Day',
     forest: 'Forest',
   } satisfies Record<ThemeId, string>,
+  color: 'Color',
+  style: 'Style',
+  styleNames: { vector: 'Smooth', halfPixel: 'Blocky' } satisfies Record<StyleId, string>,
   close: 'Close',
 };
 
@@ -51,6 +55,9 @@ const tr: Strings = {
   allDone: 'Bütün bölümleri bitirdin',
   theme: 'Tema',
   themeNames: { night: 'Gece', warehouse: 'Depo', day: 'Gündüz', forest: 'Orman' },
+  color: 'Renk',
+  style: 'Stil',
+  styleNames: { vector: 'Vektör', halfPixel: 'Yarı piksel' },
   close: 'Kapat',
 };
 

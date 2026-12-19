@@ -12,12 +12,19 @@ import {
 } from '../progress.ts';
 import { BoardView } from '../render/board-view.ts';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from '../settings.ts';
+import { STYLE_IDS, sprite, type StyleId } from '../sprites.ts';
 import { THEMES, THEME_IDS, cssVariableName, type ThemeId } from '../theme.ts';
 import { bindKeyboard, bindSwipe } from './input.ts';
 import { ICONS } from './icons.ts';
+import { spritesSvg } from './sprite-svg.ts';
 import { levelThumbnail } from './thumbnail.ts';
 
 const IDS = LEVELS.map((l) => l.id);
+
+interface PickerOption {
+  readonly button: HTMLButtonElement;
+  readonly preview: HTMLElement;
+}
 
 /** Switches the CSS theme and the browser's toolbar color. */
 function applyTheme(id: ThemeId): void {
@@ -77,7 +84,8 @@ export class App {
   private readonly boardEl = h('div', { class: 'board' });
   private readonly overlay = h('div', { class: 'overlay' });
   private readonly themeDialog = h('dialog', { class: 'theme-dialog' });
-  private readonly themeOptions = new Map<ThemeId, HTMLButtonElement>();
+  private readonly themeOptions = new Map<ThemeId, PickerOption>();
+  private readonly styleOptions = new Map<StyleId, PickerOption>();
   private themeButton: HTMLButtonElement | null = null;
 
   constructor(
@@ -106,8 +114,23 @@ export class App {
   }
 
   private makeThumbnails(): string[] {
-    const colors = THEMES[this.settings.theme].board;
-    return LEVELS.map((l) => levelThumbnail(l.level, colors));
+    const { theme, style } = this.settings;
+    return LEVELS.map((l) => levelThumbnail(l.level, THEMES[theme].board, style));
+  }
+
+  /** A picker option: a preview, a name and a check mark when it is the current choice. */
+  private pickerOption(name: string, onPick: () => void): PickerOption {
+    const preview = h('span', { class: 'thumb' });
+    const button = h(
+      'button',
+      { class: 'theme-option' },
+      preview,
+      h('span', { class: 'theme-name', text: name }),
+      h('span', { class: 'theme-check', html: ICONS.check }),
+    );
+    button.type = 'button';
+    button.addEventListener('click', onPick);
+    return { button, preview };
   }
 
   private buildThemeDialog(): void {
@@ -117,52 +140,80 @@ export class App {
     const title = h('h2', { text: t.theme });
     title.id = 'theme-title';
 
-    const list = h('div', { class: 'theme-list' });
-    const preview = LEVELS[0]!.level;
+    const colorList = h('div', { class: 'theme-list' });
     for (const id of THEME_IDS) {
-      const theme = THEMES[id];
-      const option = h(
-        'button',
-        { class: 'theme-option' },
-        h('span', { class: 'thumb', html: levelThumbnail(preview, theme.board) }),
-        h('span', { class: 'theme-name', text: t.themeNames[id] }),
-        h('span', { class: 'theme-check', html: ICONS.check }),
-      );
-      option.type = 'button';
-      // Each option is drawn in its own theme's colors, so it previews the whole look.
-      for (const [key, value] of Object.entries(theme.ui)) {
-        option.style.setProperty(cssVariableName(key), value);
+      const option = this.pickerOption(t.themeNames[id], () => void this.setLook({ theme: id }));
+      // Each color option is drawn in its own theme's colors, so it previews the whole look.
+      for (const [key, value] of Object.entries(THEMES[id].ui)) {
+        option.button.style.setProperty(cssVariableName(key), value);
       }
-      option.addEventListener('click', () => void this.setTheme(id));
       this.themeOptions.set(id, option);
-      list.append(option);
+      colorList.append(option.button);
     }
+
+    const styleList = h('div', { class: 'theme-list' });
+    for (const id of STYLE_IDS) {
+      const option = this.pickerOption(t.styleNames[id], () => void this.setLook({ style: id }));
+      this.styleOptions.set(id, option);
+      styleList.append(option.button);
+    }
+
+    const section = (id: string, label: string, list: HTMLElement) => {
+      const heading = h('h3', { class: 'picker-label', text: label });
+      heading.id = id;
+      list.setAttribute('aria-labelledby', heading.id);
+      list.setAttribute('role', 'group');
+      return h('div', { class: 'picker-section' }, heading, list);
+    };
 
     const close = button('btn', ICONS.close, t.close);
     close.addEventListener('click', () => dialog.close());
-    dialog.append(h('div', { class: 'panel' }, title, list, h('div', { class: 'actions' }, close)));
+    dialog.append(
+      h(
+        'div',
+        { class: 'panel' },
+        title,
+        section('picker-color', t.color, colorList),
+        section('picker-style', t.style, styleList),
+        h('div', { class: 'actions' }, close),
+      ),
+    );
     // A click outside the panel lands on the dialog itself.
     dialog.addEventListener('click', (e) => {
       if (e.target === dialog) dialog.close();
     });
-    // The level list is redrawn on a theme change, so focus the new theme button.
+    // The level list is redrawn on a change, so focus the new theme button.
     dialog.addEventListener('close', () => this.themeButton?.focus());
-    this.markTheme();
+    this.updatePicker();
   }
 
-  private markTheme(): void {
-    for (const [id, option] of this.themeOptions) {
-      option.setAttribute('aria-pressed', String(id === this.settings.theme));
+  /** Marks the current choices and redraws previews: colors show the current style and back. */
+  private updatePicker(): void {
+    const { theme, style } = this.settings;
+    const level = LEVELS[0]!.level;
+    for (const [id, { button, preview }] of this.themeOptions) {
+      button.setAttribute('aria-pressed', String(id === theme));
+      preview.innerHTML = levelThumbnail(level, THEMES[id].board, style);
+    }
+    const cells = (s: StyleId) => [
+      [...sprite(s, 'floor'), ...sprite(s, 'player')],
+      [...sprite(s, 'floor'), ...sprite(s, 'crate')],
+      [...sprite(s, 'floor'), ...sprite(s, 'goal')],
+    ];
+    for (const [id, { button, preview }] of this.styleOptions) {
+      button.setAttribute('aria-pressed', String(id === style));
+      preview.innerHTML = spritesSvg(cells(id), THEMES[theme].board);
     }
   }
 
-  private async setTheme(id: ThemeId): Promise<void> {
-    if (id === this.settings.theme) return;
-    this.settings = { ...this.settings, theme: id };
-    applyTheme(id);
-    this.markTheme();
+  private async setLook(change: Partial<Settings>): Promise<void> {
+    const next = { ...this.settings, ...change };
+    if (next.theme === this.settings.theme && next.style === this.settings.style) return;
+    this.settings = next;
+    applyTheme(next.theme);
+    this.updatePicker();
     this.thumbnails = this.makeThumbnails();
-    this.board?.setColors(THEMES[id].board);
+    this.board?.setLook(THEMES[next.theme].board, next.style);
     if (!this.levelsScreen.hidden) this.showLevels();
     await saveSettings(this.platform.storage, this.settings);
   }
@@ -303,7 +354,11 @@ export class App {
     this.levelsScreen.hidden = true;
     this.gameScreen.hidden = false;
     // The board needs its final size before Phaser starts, so create it after showing.
-    this.board ??= new BoardView(this.boardEl, THEMES[this.settings.theme].board);
+    this.board ??= new BoardView(
+      this.boardEl,
+      THEMES[this.settings.theme].board,
+      this.settings.style,
+    );
     this.board.show(this.game);
     this.updateStats();
   }

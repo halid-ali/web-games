@@ -16,10 +16,9 @@ Repo geneli için durum, sıradaki işler ve açık kararlar. Oyunlara özel iş
 
 ## Sıradaki işler
 
-1. **Crate Shift görsel uyum:** Dört renk teması geldi (PR #8). Sırada piksel adam ile kasa ve duvar stilinin uyumu var. Ayrıntı: [Crate Shift yol haritası](/crate-shift/roadmap).
-2. **Gerçek cihaz kontrolü:** iPhone'da ana ekrana ekleme, uçak modunda açılma, Türkçe metinler ve kurulu uygulamada "Oyunlar" bağlantısının gizlenmesi.
-3. **İkinci oyun:** Tür ve fikir henüz seçilmedi. Bulmaca ya da aksiyon, tek oyunculu başlayıp ileride çok oyunculuya açılabilecek bir oyun.
-4. **Ortak kodu büyütmek:** İkinci oyunda gerçekten tekrar eden parçalar (ekran ölçekleme, ses, ilerleme kaydı) `packages/core` altına alınacak. İlk oyunda erken soyutlama yapılmadı.
+1. **Gerçek cihaz kontrolü:** iPhone'da ana ekrana ekleme, uçak modunda açılma, Türkçe metinler ve kurulu uygulamada "Oyunlar" bağlantısının gizlenmesi.
+2. **İkinci oyun:** Tür ve fikir henüz seçilmedi. Bulmaca ya da aksiyon, tek oyunculu başlayıp ileride çok oyunculuya açılabilecek bir oyun.
+3. **Ortak kodu büyütmek:** İkinci oyunda gerçekten tekrar eden parçalar (ekran ölçekleme, ses, ilerleme kaydı) `packages/core` altına alınacak. İlk oyunda erken soyutlama yapılmadı.
 
 ## Açık kararlar
 

@@ -10,7 +10,8 @@ games/crate-shift/
    ├─ main.ts                      dil seçimi, platform, App başlatma
    ├─ i18n.ts                      Türkçe ve İngilizce metinler
    ├─ progress.ts                  en iyi skorlar, kilitler, kayıt
-   ├─ settings.ts                  oyuncu ayarları (seçilen tema)
+   ├─ settings.ts                  oyuncu ayarları (renk teması ve stil)
+   ├─ sprites.ts                   karo ve oyuncu şekilleri, iki stil için veri
    ├─ theme.ts                     dört tema, kontrast hesabı
    ├─ logic/                       SAF: çizim ve tarayıcı yok
    │  ├─ level.ts                  bölüm formatı, oyun alanı, görünür duvarlar
@@ -19,11 +20,12 @@ games/crate-shift/
    │  └─ levels.ts                 10 bölüm
    ├─ render/
    │  ├─ board-view.ts             Phaser sahnesi, animasyon
-   │  └─ textures.ts               karoları çalışma anında çizer
+   │  └─ textures.ts               sprites.ts şekillerini Phaser ile çizer
    └─ ui/
       ├─ app.ts                    ekranlar, durum, navigasyon
       ├─ input.ts                  klavye ve kaydırma
       ├─ thumbnail.ts              kartlardaki SVG harita
+      ├─ sprite-svg.ts             sprites.ts şekillerini SVG'ye çevirir (seçici)
       └─ icons.ts                  satır içi ikonlar
 ```
 
@@ -144,7 +146,7 @@ Kayıt `Platform.storage` üzerinden yapılır. `localStorage` çalışmazsa (ö
 - Phaser paketi büyük olduğu için önbellek sınırı 5 MB.
 - Manifest: `display: standalone`, `orientation: portrait`, tema rengi varsayılan temanın `ui.bg` rengi. Manifest tek renk taşıyabildiği için açılış ekranı her zaman varsayılan temada.
 
-## Renkler
+## Renkler ve stiller
 
 Bütün renkler `src/theme.ts` içinde. Dört tema var: `night` (varsayılan), `warehouse`, `day`, `forest`. Her temada `colorScheme` (açık / koyu), `board` (tahta ve önizlemeler) ve `ui` (arayüz) renkleri bulunur.
 
@@ -154,6 +156,8 @@ flowchart LR
   V --> H["index.html<br/>:root[data-theme=...]"]
   T --> X[render/textures.ts<br/>Phaser karoları]
   T --> N[ui/thumbnail.ts<br/>kart haritaları]
+  P[sprites.ts<br/>şekiller] --> X
+  P --> G[ui/sprite-svg.ts<br/>seçici önizlemeleri]
   S[settings.ts<br/>settings.v1] --> A[ui/app.ts<br/>applyTheme]
   A --> H
   A --> X
@@ -162,10 +166,12 @@ flowchart LR
 
 - Build sırasında `themeStyles` plugin'i her tema için bir CSS bloğu yazar: `:root` varsayılan temayı, `:root[data-theme='day']` gibi bloklar diğerlerini tanımlar (`panelStrong` → `--panel-strong`). `style.css` sadece `var(...)` kullanır.
 - Tema değiştirmek `<html>` etiketindeki `data-theme` değerini değiştirmektir. `applyTheme` ayrıca `theme-color` meta etiketini günceller.
-- `render/textures.ts` hex değerleri Phaser'ın istediği sayıya çevirir (`toPhaserColor`). Tema değişince `BoardView.setColors` karoları yeniden çizer, oyuncunun konumu korunur.
-- `ui/thumbnail.ts` kart haritalarını seçilen temanın renkleriyle üretir.
+- `sprites.ts` her stil (`vector`, `halfPixel`) için her karonun ve oyuncunun şekillerini veri olarak tutar: `rect`, `circle`, `line` ve `pixels`. Şekiller 20×20 birimlik karede, renkleri tema anahtarı (`floor`, `crateEdge`...) olarak verilir.
+- `render/textures.ts` bu şekilleri Phaser Graphics ile çizer, hex değerleri Phaser'ın istediği sayıya çevirir (`toPhaserColor`). `pixels` şekli tam ekran pikseline yuvarlanır. Renk ya da stil değişince `BoardView.setLook` karoları yeniden çizer, oyuncunun konumu korunur.
+- `ui/sprite-svg.ts` aynı şekilleri SVG'ye çevirir. Seçicideki stil önizlemeleri (adam, kasa, hedef) bununla çizilir, tahtayla hep aynı görünür.
+- `ui/thumbnail.ts` kart haritalarını seçilen renk ve stille üretir (yarı pikselde keskin köşe ve kare hedef).
 - Seçicideki her seçenek kendi temasının CSS değişkenlerini satır içi taşır. Bu sayede panel, her temayı kendi renkleriyle gösterir.
-- Seçilen tema `settings.ts` ile platform katmanı üzerinden `settings.v1` anahtarında saklanır. Bilinmeyen ya da bozuk değer varsayılana döner.
+- Seçilen renk teması ve stil `settings.ts` ile platform katmanı üzerinden `settings.v1` anahtarında saklanır. Her alan ayrı denetlenir: bilinmeyen, bozuk ya da eksik değer varsayılana döner. Stil eklenmeden önceki kayıtlar renk seçimini korur.
 
 > [!TIP]
 > Yeni bir tema eklemek için `theme.ts`'e bir giriş ve `i18n.ts`'e adını eklemek yeter. `theme.test.ts` her temayı 12 kontrast kontrolünden geçirir ve başka bir dosyada renk kodu bulursa testi kırar.
@@ -185,4 +191,6 @@ flowchart LR
 | `ui/input.test.ts` | Kaydırma yönü ve eşik |
 | `ui/thumbnail.test.ts` | Önizleme SVG'si |
 | `theme.test.ts` | Her temanın kontrastı, renk biçimi, CSS blokları, renklerin tek dosyada kalması |
-| `settings.test.ts` | Tema kaydı, bilinmeyen tema ve bozuk veri |
+| `settings.test.ts` | Tema ve stil kaydı, eski kayıtlar, bilinmeyen değer ve bozuk veri |
+| `sprites.test.ts` | Her stilde bütün şekiller, karenin içinde kalma, geçerli renk anahtarları |
+| `ui/sprite-svg.test.ts` | Şekillerin SVG'ye çevrilmesi |
