@@ -1,53 +1,219 @@
 /**
- * The single source of every color in Crate Shift.
+ * The single source of every color in Crate Shift. The player picks one of these themes.
  *
  * - `board` colors are drawn by Phaser (render/textures.ts) and by the level card
  *   previews (ui/thumbnail.ts).
  * - `ui` colors become CSS custom properties (`--bg`, `--panel-strong`, ...). A Vite
- *   plugin writes them into index.html at build time, so style.css only uses `var(...)`.
- * - `ui.bg` is also the PWA theme and background color in the manifest.
+ *   plugin writes one block per theme into index.html at build time, so style.css only
+ *   uses `var(...)`. The chosen theme is the `data-theme` attribute on `<html>`.
+ * - The default theme's `ui.bg` is also the PWA theme and background color in the manifest.
  *
- * A new theme only changes this file. Values are 6-digit hex strings.
+ * Values are 6-digit hex strings. Every theme must pass the contrast checks in theme.test.ts.
  */
-export const THEME = {
-  board: {
-    floor: '#3c3489',
-    wall: '#7f77dd',
-    mortar: '#534ab7',
-    goal: '#5dcaa5',
-    crate: '#ed93b1',
-    crateEdge: '#993556',
-    crateDone: '#5dcaa5',
-    crateDoneEdge: '#085041',
-    playerSkin: '#9fe1cb',
-    playerShirt: '#5dcaa5',
-    playerEye: '#04342c',
-  },
-  ui: {
-    bg: '#26215c',
-    panel: '#3c3489',
-    panelStrong: '#534ab7',
-    text: '#eeedfe',
-    textSoft: '#cecbf6',
-    textMuted: '#afa9ec',
-    accent: '#5dcaa5',
-    accentSoft: '#9fe1cb',
-    accentText: '#04342c',
-    accentTextSoft: '#085041',
-    locked: '#312a73',
-    lockedText: '#7f77dd',
-  },
-} as const;
 
-export type Theme = typeof THEME;
+export interface BoardColors {
+  readonly floor: string;
+  readonly wall: string;
+  readonly mortar: string;
+  readonly goal: string;
+  readonly crate: string;
+  readonly crateEdge: string;
+  readonly crateDone: string;
+  readonly crateDoneEdge: string;
+  readonly playerSkin: string;
+  readonly playerShirt: string;
+  readonly playerEye: string;
+}
+
+export interface UiColors {
+  readonly bg: string;
+  readonly panel: string;
+  readonly panelStrong: string;
+  readonly text: string;
+  readonly textSoft: string;
+  readonly textMuted: string;
+  readonly accent: string;
+  readonly accentSoft: string;
+  readonly accentText: string;
+  readonly accentTextSoft: string;
+  readonly locked: string;
+  readonly lockedText: string;
+}
+
+export interface Theme {
+  /** Tells the browser how to draw scrollbars and form controls. */
+  readonly colorScheme: 'dark' | 'light';
+  readonly board: BoardColors;
+  readonly ui: UiColors;
+}
+
+export const THEMES = {
+  night: {
+    colorScheme: 'dark',
+    board: {
+      floor: '#252b34',
+      wall: '#4d5868',
+      mortar: '#39424f',
+      goal: '#3fd0e0',
+      crate: '#ff9f43',
+      crateEdge: '#8a4a0a',
+      crateDone: '#a6f0f7',
+      crateDoneEdge: '#0f6a75',
+      playerSkin: '#f5f7fa',
+      playerShirt: '#3fd0e0',
+      playerEye: '#15181d',
+    },
+    ui: {
+      bg: '#15181d',
+      panel: '#222730',
+      panelStrong: '#303744',
+      text: '#eef1f5',
+      textSoft: '#c9d0db',
+      textMuted: '#9aa4b3',
+      accent: '#ff9f43',
+      accentSoft: '#ffc48a',
+      accentText: '#2b1600',
+      accentTextSoft: '#5c3300',
+      locked: '#1b1f26',
+      lockedText: '#8792a2',
+    },
+  },
+  warehouse: {
+    colorScheme: 'dark',
+    board: {
+      floor: '#3a2c23',
+      wall: '#b8684c',
+      mortar: '#8c4a33',
+      goal: '#5cc8b8',
+      crate: '#d9963f',
+      crateEdge: '#6b3f12',
+      crateDone: '#8fe0d2',
+      crateDoneEdge: '#1e5c53',
+      playerSkin: '#f0cfa8',
+      playerShirt: '#5cc8b8',
+      playerEye: '#231a15',
+    },
+    ui: {
+      bg: '#231a15',
+      panel: '#35281f',
+      panelStrong: '#4a382c',
+      text: '#f7eee6',
+      textSoft: '#e3d3c4',
+      textMuted: '#c2ab97',
+      accent: '#e8a33d',
+      accentSoft: '#f3c77f',
+      accentText: '#2a1804',
+      accentTextSoft: '#5a3a0c',
+      locked: '#2c211a',
+      lockedText: '#a08672',
+    },
+  },
+  day: {
+    colorScheme: 'light',
+    board: {
+      floor: '#e8dfd0',
+      wall: '#8f8578',
+      mortar: '#736a5f',
+      goal: '#237558',
+      crate: '#ef7d5f',
+      crateEdge: '#9c3b22',
+      crateDone: '#237558',
+      crateDoneEdge: '#0f3d2d',
+      playerSkin: '#2d4b73',
+      playerShirt: '#237558',
+      playerEye: '#f4efe6',
+    },
+    ui: {
+      bg: '#f4efe6',
+      panel: '#fffaf2',
+      panelStrong: '#e6dccb',
+      text: '#2a2520',
+      textSoft: '#4a423a',
+      textMuted: '#6e6458',
+      accent: '#237558',
+      accentSoft: '#1d6149',
+      accentText: '#ffffff',
+      accentTextSoft: '#d6f2e6',
+      locked: '#ebe3d6',
+      lockedText: '#6e6458',
+    },
+  },
+  forest: {
+    colorScheme: 'dark',
+    board: {
+      floor: '#234038',
+      wall: '#8c9a8f',
+      mortar: '#6b7a70',
+      goal: '#e6c35c',
+      crate: '#c98b5a',
+      crateEdge: '#5e3a1c',
+      crateDone: '#e6c35c',
+      crateDoneEdge: '#6b5410',
+      playerSkin: '#f2e8d5',
+      playerShirt: '#d96c4f',
+      playerEye: '#142420',
+    },
+    ui: {
+      bg: '#142420',
+      panel: '#1e3530',
+      panelStrong: '#2b4a43',
+      text: '#eef5ef',
+      textSoft: '#cfe0d5',
+      textMuted: '#9fbcae',
+      accent: '#e6c35c',
+      accentSoft: '#f2dc98',
+      accentText: '#2a2205',
+      accentTextSoft: '#5a4a10',
+      locked: '#182c27',
+      lockedText: '#7f9e91',
+    },
+  },
+} as const satisfies Record<string, Theme>;
+
+export type ThemeId = keyof typeof THEMES;
+
+/** Picker order. */
+export const THEME_IDS = Object.keys(THEMES) as ThemeId[];
+
+export const DEFAULT_THEME: ThemeId = 'night';
+
+export function isThemeId(value: unknown): value is ThemeId {
+  return typeof value === 'string' && Object.hasOwn(THEMES, value);
+}
 
 /** `panelStrong` -> `--panel-strong` */
 export function cssVariableName(key: string): string {
   return `--${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
 }
 
-/** A `:root { ... }` rule that declares every UI color as a CSS custom property. */
-export function cssVariables(theme: Theme = THEME): string {
-  const lines = Object.entries(theme.ui).map(([k, v]) => `  ${cssVariableName(k)}: ${v};`);
-  return `:root {\n${lines.join('\n')}\n}`;
+function declarations(theme: Theme): string {
+  const vars = Object.entries(theme.ui).map(([k, v]) => `  ${cssVariableName(k)}: ${v};`);
+  return [`  color-scheme: ${theme.colorScheme};`, ...vars].join('\n');
+}
+
+/**
+ * CSS for every theme: `:root` holds the default, `:root[data-theme="<id>"]` each theme.
+ * The attribute selector is more specific, so the chosen theme wins.
+ */
+export function themeCss(): string {
+  const rules = [`:root {\n${declarations(THEMES[DEFAULT_THEME])}\n}`];
+  for (const id of THEME_IDS) {
+    rules.push(`:root[data-theme='${id}'] {\n${declarations(THEMES[id])}\n}`);
+  }
+  return rules.join('\n');
+}
+
+/** WCAG relative luminance of a `#rrggbb` color. */
+export function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG contrast ratio, from 1 (same) to 21 (black on white). */
+export function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
 }

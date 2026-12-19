@@ -10,7 +10,8 @@ games/crate-shift/
    ├─ main.ts                      dil seçimi, platform, App başlatma
    ├─ i18n.ts                      Türkçe ve İngilizce metinler
    ├─ progress.ts                  en iyi skorlar, kilitler, kayıt
-   ├─ theme.ts                     bütün renkler (tahta ve arayüz)
+   ├─ settings.ts                  oyuncu ayarları (seçilen tema)
+   ├─ theme.ts                     dört tema, kontrast hesabı
    ├─ logic/                       SAF: çizim ve tarayıcı yok
    │  ├─ level.ts                  bölüm formatı, oyun alanı, görünür duvarlar
    │  ├─ game.ts                   state, action, reduce
@@ -141,18 +142,36 @@ Kayıt `Platform.storage` üzerinden yapılır. `localStorage` çalışmazsa (ö
 - `vite-plugin-pwa`, `registerType: 'autoUpdate'`. Yeni sürüm arka planda indirilir.
 - İkonlar `public/icon.svg`'den üretilir: 64, 192, 512, maskable 512, Apple 180.
 - Phaser paketi büyük olduğu için önbellek sınırı 5 MB.
-- Manifest: `display: standalone`, `orientation: portrait`, tema rengi `theme.ts`'teki `ui.bg`.
+- Manifest: `display: standalone`, `orientation: portrait`, tema rengi varsayılan temanın `ui.bg` rengi. Manifest tek renk taşıyabildiği için açılış ekranı her zaman varsayılan temada.
 
 ## Renkler
 
-Bütün renkler `src/theme.ts` içinde, iki grup halinde: `board` (tahta ve önizlemeler) ve `ui` (arayüz).
+Bütün renkler `src/theme.ts` içinde. Dört tema var: `night` (varsayılan), `warehouse`, `day`, `forest`. Her temada `colorScheme` (açık / koyu), `board` (tahta ve önizlemeler) ve `ui` (arayüz) renkleri bulunur.
 
-- `render/textures.ts` hex değerleri Phaser'ın istediği sayıya çevirir (`toPhaserColor`).
-- `ui/thumbnail.ts` değerleri SVG'de doğrudan kullanır.
-- `vite.config.ts` içindeki `themeCss` plugin'i `ui` renklerini `:root` altında CSS değişkeni olarak `index.html`'e yazar (`panelStrong` → `--panel-strong`). `style.css` sadece `var(...)` kullanır.
+```mermaid
+flowchart LR
+  T[theme.ts] --> V[vite.config.ts<br/>themeStyles plugin]
+  V --> H["index.html<br/>:root[data-theme=...]"]
+  T --> X[render/textures.ts<br/>Phaser karoları]
+  T --> N[ui/thumbnail.ts<br/>kart haritaları]
+  S[settings.ts<br/>settings.v1] --> A[ui/app.ts<br/>applyTheme]
+  A --> H
+  A --> X
+  A --> N
+```
+
+- Build sırasında `themeStyles` plugin'i her tema için bir CSS bloğu yazar: `:root` varsayılan temayı, `:root[data-theme='day']` gibi bloklar diğerlerini tanımlar (`panelStrong` → `--panel-strong`). `style.css` sadece `var(...)` kullanır.
+- Tema değiştirmek `<html>` etiketindeki `data-theme` değerini değiştirmektir. `applyTheme` ayrıca `theme-color` meta etiketini günceller.
+- `render/textures.ts` hex değerleri Phaser'ın istediği sayıya çevirir (`toPhaserColor`). Tema değişince `BoardView.setColors` karoları yeniden çizer, oyuncunun konumu korunur.
+- `ui/thumbnail.ts` kart haritalarını seçilen temanın renkleriyle üretir.
+- Seçicideki her seçenek kendi temasının CSS değişkenlerini satır içi taşır. Bu sayede panel, her temayı kendi renkleriyle gösterir.
+- Seçilen tema `settings.ts` ile platform katmanı üzerinden `settings.v1` anahtarında saklanır. Bilinmeyen ya da bozuk değer varsayılana döner.
 
 > [!TIP]
-> Yeni bir tema için sadece `theme.ts` değişir. `theme.test.ts` başka bir dosyada renk kodu bulursa testi kırar.
+> Yeni bir tema eklemek için `theme.ts`'e bir giriş ve `i18n.ts`'e adını eklemek yeter. `theme.test.ts` her temayı 12 kontrast kontrolünden geçirir ve başka bir dosyada renk kodu bulursa testi kırar.
+
+> [!NOTE]
+> Kayıtlı tema platform katmanından okunduğu için sayfa açılırken bir an varsayılan tema görünebilir. Capacitor'daki depolama da asenkron olduğu için bu bilerek kabul edildi.
 
 ## Testler
 
@@ -165,4 +184,5 @@ Bütün renkler `src/theme.ts` içinde, iki grup halinde: `board` (tahta ve öni
 | `progress.test.ts` | Daha iyi skor, kilitler, kaydet / yükle, bozuk veri |
 | `ui/input.test.ts` | Kaydırma yönü ve eşik |
 | `ui/thumbnail.test.ts` | Önizleme SVG'si |
-| `theme.test.ts` | Renk biçimi, CSS değişken adları, renklerin tek dosyada kalması |
+| `theme.test.ts` | Her temanın kontrastı, renk biçimi, CSS blokları, renklerin tek dosyada kalması |
+| `settings.test.ts` | Tema kaydı, bilinmeyen tema ve bozuk veri |

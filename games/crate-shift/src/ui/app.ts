@@ -11,12 +11,25 @@ import {
   type Score,
 } from '../progress.ts';
 import { BoardView } from '../render/board-view.ts';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from '../settings.ts';
+import { THEMES, THEME_IDS, cssVariableName, type ThemeId } from '../theme.ts';
 import { bindKeyboard, bindSwipe } from './input.ts';
 import { ICONS } from './icons.ts';
 import { levelThumbnail } from './thumbnail.ts';
 
 const IDS = LEVELS.map((l) => l.id);
-const THUMBNAILS = LEVELS.map((l) => levelThumbnail(l.level));
+
+/** Switches the CSS theme and the browser's toolbar color. */
+function applyTheme(id: ThemeId): void {
+  document.documentElement.dataset.theme = id;
+  let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (!meta) {
+    meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    document.head.append(meta);
+  }
+  meta.content = THEMES[id].ui.bg;
+}
 
 function h<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -48,6 +61,8 @@ function isInstalled(): boolean {
 
 export class App {
   private progress: Progress = { best: {} };
+  private settings: Settings = DEFAULT_SETTINGS;
+  private thumbnails: string[] = [];
   private levelIndex = 0;
   private game: GameState | null = null;
   private board: BoardView | null = null;
@@ -61,6 +76,9 @@ export class App {
   private readonly bestChip = h('span', { class: 'best-chip' });
   private readonly boardEl = h('div', { class: 'board' });
   private readonly overlay = h('div', { class: 'overlay' });
+  private readonly themeDialog = h('dialog', { class: 'theme-dialog' });
+  private readonly themeOptions = new Map<ThemeId, HTMLButtonElement>();
+  private themeButton: HTMLButtonElement | null = null;
 
   constructor(
     private readonly root: HTMLElement,
@@ -69,9 +87,15 @@ export class App {
   ) {}
 
   async start(): Promise<void> {
-    this.progress = await loadProgress(this.platform.storage);
+    [this.progress, this.settings] = await Promise.all([
+      loadProgress(this.platform.storage),
+      loadSettings(this.platform.storage),
+    ]);
+    applyTheme(this.settings.theme);
+    this.thumbnails = this.makeThumbnails();
     this.buildGameScreen();
-    this.root.append(this.levelsScreen, this.gameScreen);
+    this.buildThemeDialog();
+    this.root.append(this.levelsScreen, this.gameScreen, this.themeDialog);
     bindKeyboard((a) => this.dispatch(a));
     bindSwipe(this.boardEl, (dir) => this.dispatch({ type: 'move', dir }));
     // Browser and Android back button: from a level, go back to the level list.
@@ -79,6 +103,68 @@ export class App {
       if (!this.gameScreen.hidden) this.showLevels();
     });
     this.showLevels();
+  }
+
+  private makeThumbnails(): string[] {
+    const colors = THEMES[this.settings.theme].board;
+    return LEVELS.map((l) => levelThumbnail(l.level, colors));
+  }
+
+  private buildThemeDialog(): void {
+    const { t } = this;
+    const dialog = this.themeDialog;
+    dialog.setAttribute('aria-labelledby', 'theme-title');
+    const title = h('h2', { text: t.theme });
+    title.id = 'theme-title';
+
+    const list = h('div', { class: 'theme-list' });
+    const preview = LEVELS[0]!.level;
+    for (const id of THEME_IDS) {
+      const theme = THEMES[id];
+      const option = h(
+        'button',
+        { class: 'theme-option' },
+        h('span', { class: 'thumb', html: levelThumbnail(preview, theme.board) }),
+        h('span', { class: 'theme-name', text: t.themeNames[id] }),
+        h('span', { class: 'theme-check', html: ICONS.check }),
+      );
+      option.type = 'button';
+      // Each option is drawn in its own theme's colors, so it previews the whole look.
+      for (const [key, value] of Object.entries(theme.ui)) {
+        option.style.setProperty(cssVariableName(key), value);
+      }
+      option.addEventListener('click', () => void this.setTheme(id));
+      this.themeOptions.set(id, option);
+      list.append(option);
+    }
+
+    const close = button('btn', ICONS.close, t.close);
+    close.addEventListener('click', () => dialog.close());
+    dialog.append(h('div', { class: 'panel' }, title, list, h('div', { class: 'actions' }, close)));
+    // A click outside the panel lands on the dialog itself.
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    // The level list is redrawn on a theme change, so focus the new theme button.
+    dialog.addEventListener('close', () => this.themeButton?.focus());
+    this.markTheme();
+  }
+
+  private markTheme(): void {
+    for (const [id, option] of this.themeOptions) {
+      option.setAttribute('aria-pressed', String(id === this.settings.theme));
+    }
+  }
+
+  private async setTheme(id: ThemeId): Promise<void> {
+    if (id === this.settings.theme) return;
+    this.settings = { ...this.settings, theme: id };
+    applyTheme(id);
+    this.markTheme();
+    this.thumbnails = this.makeThumbnails();
+    this.board?.setColors(THEMES[id].board);
+    if (!this.levelsScreen.hidden) this.showLevels();
+    await saveSettings(this.platform.storage, this.settings);
   }
 
   private scoreText(score: Score): string {
@@ -108,7 +194,7 @@ export class App {
         card.append(h('span', { class: 'thumb', html: ICONS.lock }), title);
         card.setAttribute('aria-label', `${t.level(i + 1)}: ${level.name}, ${t.locked}`);
       } else {
-        card.append(h('span', { class: 'thumb', html: THUMBNAILS[i]! }), title);
+        card.append(h('span', { class: 'thumb', html: this.thumbnails[i]! }), title);
         if (best) {
           card.classList.add('solved');
           card.append(
@@ -149,8 +235,19 @@ export class App {
     progress.setAttribute('aria-label', t.solvedCount(solved, IDS.length));
     progress.setAttribute('role', 'img');
 
+    const themeButton = h('button', { class: 'icon-btn', html: ICONS.palette, label: t.theme });
+    themeButton.type = 'button';
+    themeButton.setAttribute('aria-haspopup', 'dialog');
+    themeButton.addEventListener('click', () => this.themeDialog.showModal());
+    this.themeButton = themeButton;
+
     this.levelsScreen.replaceChildren(
-      h('header', { class: 'levels-head' }, titleBlock, progress),
+      h(
+        'header',
+        { class: 'levels-head' },
+        titleBlock,
+        h('div', { class: 'head-tools' }, progress, themeButton),
+      ),
       grid,
     );
     this.levelsScreen.hidden = false;
@@ -206,7 +303,7 @@ export class App {
     this.levelsScreen.hidden = true;
     this.gameScreen.hidden = false;
     // The board needs its final size before Phaser starts, so create it after showing.
-    this.board ??= new BoardView(this.boardEl);
+    this.board ??= new BoardView(this.boardEl, THEMES[this.settings.theme].board);
     this.board.show(this.game);
     this.updateStats();
   }

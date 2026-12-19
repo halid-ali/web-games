@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { playableCells, visibleWalls, type GameState } from '../logic/index.ts';
+import type { BoardColors } from '../theme.ts';
 import { createTextures, TEXTURE } from './textures.ts';
 
 const MOVE_MS = 90;
@@ -15,8 +16,14 @@ class BoardScene extends Phaser.Scene {
   private crates: { sprite: Phaser.GameObjects.Image; at: number }[] = [];
   private shown: Phaser.GameObjects.GameObject[] = [];
 
-  constructor() {
+  constructor(private colors: BoardColors) {
     super('board');
+  }
+
+  /** Redraws every tile in new colors, keeping the current position. */
+  setColors(colors: BoardColors): void {
+    this.colors = colors;
+    if (this.ready) this.rebuild();
   }
 
   create(): void {
@@ -95,7 +102,7 @@ class BoardScene extends Phaser.Scene {
     this.cell = Math.max(cell, 4);
     this.originX = Math.floor((viewW - width * this.cell) / 2);
     this.originY = Math.floor((viewH - height * this.cell) / 2);
-    createTextures(this, this.cell);
+    createTextures(this, this.cell, this.colors);
 
     const add = (key: string, index: number) => {
       const { x, y } = this.toScreen(index);
@@ -122,10 +129,11 @@ class BoardScene extends Phaser.Scene {
  */
 export class BoardView {
   private readonly game: Phaser.Game;
-  private readonly scene = new BoardScene();
+  private readonly scene: BoardScene;
   private readonly observer: ResizeObserver;
 
-  constructor(parent: HTMLElement) {
+  constructor(parent: HTMLElement, colors: BoardColors) {
+    this.scene = new BoardScene(colors);
     const dpr = window.devicePixelRatio || 1;
     const size = () => ({
       w: Math.max(1, Math.round(parent.clientWidth * dpr)),
@@ -156,5 +164,9 @@ export class BoardView {
 
   sync(state: GameState): void {
     this.scene.sync(state);
+  }
+
+  setColors(colors: BoardColors): void {
+    this.scene.setColors(colors);
   }
 }
