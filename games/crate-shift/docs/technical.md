@@ -10,6 +10,7 @@ games/crate-shift/
    ├─ main.ts                      dil seçimi, platform, App başlatma
    ├─ i18n.ts                      Türkçe ve İngilizce metinler
    ├─ progress.ts                  en iyi skorlar, kilitler, kayıt
+   ├─ theme.ts                     bütün renkler (tahta ve arayüz)
    ├─ logic/                       SAF: çizim ve tarayıcı yok
    │  ├─ level.ts                  bölüm formatı, oyun alanı, görünür duvarlar
    │  ├─ game.ts                   state, action, reduce
@@ -140,7 +141,18 @@ Kayıt `Platform.storage` üzerinden yapılır. `localStorage` çalışmazsa (ö
 - `vite-plugin-pwa`, `registerType: 'autoUpdate'`. Yeni sürüm arka planda indirilir.
 - İkonlar `public/icon.svg`'den üretilir: 64, 192, 512, maskable 512, Apple 180.
 - Phaser paketi büyük olduğu için önbellek sınırı 5 MB.
-- Manifest: `display: standalone`, `orientation: portrait`, tema rengi `#26215C`.
+- Manifest: `display: standalone`, `orientation: portrait`, tema rengi `theme.ts`'teki `ui.bg`.
+
+## Renkler
+
+Bütün renkler `src/theme.ts` içinde, iki grup halinde: `board` (tahta ve önizlemeler) ve `ui` (arayüz).
+
+- `render/textures.ts` hex değerleri Phaser'ın istediği sayıya çevirir (`toPhaserColor`).
+- `ui/thumbnail.ts` değerleri SVG'de doğrudan kullanır.
+- `vite.config.ts` içindeki `themeCss` plugin'i `ui` renklerini `:root` altında CSS değişkeni olarak `index.html`'e yazar (`panelStrong` → `--panel-strong`). `style.css` sadece `var(...)` kullanır.
+
+> [!TIP]
+> Yeni bir tema için sadece `theme.ts` değişir. `theme.test.ts` başka bir dosyada renk kodu bulursa testi kırar.
 
 ## Testler
 
@@ -153,3 +165,4 @@ Kayıt `Platform.storage` üzerinden yapılır. `localStorage` çalışmazsa (ö
 | `progress.test.ts` | Daha iyi skor, kilitler, kaydet / yükle, bozuk veri |
 | `ui/input.test.ts` | Kaydırma yönü ve eşik |
 | `ui/thumbnail.test.ts` | Önizleme SVG'si |
+| `theme.test.ts` | Renk biçimi, CSS değişken adları, renklerin tek dosyada kalması |

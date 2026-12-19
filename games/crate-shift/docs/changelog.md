@@ -8,6 +8,14 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 19 Aralık · PR #7 · Renkler tek dosyada
+
+- Bütün renkler `src/theme.ts` dosyasında: tahta renkleri (`board`) ve arayüz renkleri (`ui`). Yeni tema için sadece bu dosya değişiyor ([C11](/crate-shift/issues#c11)).
+- Phaser karoları, kart önizlemeleri, CSS ve PWA manifest'i renkleri buradan okuyor.
+- CSS değişkenleri build sırasında küçük bir Vite plugin'iyle `index.html`'e yazılıyor. İlk açılışta renkler doğru.
+- Yeni test: `theme.ts` dışında hiçbir kaynak dosyada renk kodu olmamalı. `style.css`'in kullandığı her değişken temada tanımlı olmalı.
+- Görünüm değişmedi. Önce ve sonra hesaplanan renkler karşılaştırıldı.
+
 ### 18 Aralık · PR #5 · Dokümanlar
 
 - Oyunun bütün süreç ve teknik dokümanları yazıldı: genel bakış, yol haritası, değişiklikler, sorunlar, tasarım, teknik yapı, bölümler ve kararlar.

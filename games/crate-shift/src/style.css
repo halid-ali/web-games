@@ -1,16 +1,5 @@
 :root {
-  --bg: #26215c;
-  --panel: #3c3489;
-  --panel-strong: #534ab7;
-  --text: #eeedfe;
-  --text-soft: #cecbf6;
-  --text-muted: #afa9ec;
-  --accent: #5dcaa5;
-  --accent-soft: #9fe1cb;
-  --accent-text: #04342c;
-  --accent-text-soft: #085041;
-  --locked: #312a73;
-  --locked-text: #7f77dd;
+  /* Colors come from src/theme.ts; a Vite plugin declares them as custom properties. */
   color-scheme: dark;
 }
 
@@ -356,7 +345,7 @@ svg {
 .overlay {
   position: absolute;
   inset: 0;
-  background: rgb(38 33 92 / 85%);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;

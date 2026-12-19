@@ -17,3 +17,4 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | Bölüm seçimi düzeni | Kart ızgarası, liste ve önizleme, haritalı kartlar | **Haritalı kartlar.** Bölüm, haritasından tanınıyor | #4 |
 | Skor gösterimi | "23 · 4" | **"23 hamle · 4 itme".** Etiketsiz sayılar anlaşılmadı | #4 |
 | Ana sayfa bağlantısı | Her zaman göstermek | **Kurulu uygulamada gizli.** Portal uygulamanın dışında kalıyor | #4 |
+| Renklerin kaynağı | CSS değişkenleri kaynak olsun, JS onları okusun; değişkenler çalışma anında JS ile eklensin | **`theme.ts` kaynak, CSS değişkenleri build sırasında yazılır.** Testler ve Vite ayarları da okuyabiliyor, ilk açılışta renksiz ekran yok | #7 |

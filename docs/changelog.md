@@ -8,6 +8,10 @@ Repo genelindeki değişiklikler, yeniden eskiye. Oyunlara özel değişiklikler
 
 ## Aralık 2026
 
+### 19 Aralık · PR #7 · Vitest CSS dosyalarını okuyor
+
+- Vitest artık `.css` dosyalarını işliyor. `?raw` ile import edilen bir CSS dosyası boş değil, içeriğiyle geliyor ([R8](/issues#r8)).
+
 ### 18 Aralık · PR #6 · Doküman sitesi düzeltmeleri
 
 - "Son güncelleme" tarihi her tarayıcıda Türkçe yazılıyor ("18 Ara 2026").

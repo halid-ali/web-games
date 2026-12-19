@@ -3,13 +3,13 @@
 Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo geneli sorunlar için: [Sorunlar](/issues).
 
 <StatGrid :items="[
-  { label: 'Açık', value: 2, icon: 'alert-circle', tone: 'warning' },
-  { label: 'Çözüldü', value: 9, icon: 'circle-check', tone: 'tip' },
+  { label: 'Açık', value: 1, icon: 'alert-circle', tone: 'warning' },
+  { label: 'Çözüldü', value: 10, icon: 'circle-check', tone: 'tip' },
 ]" />
 
 | No | Sorun | Kaynak | Önem | Durum |
 | --- | --- | --- | --- | --- |
-| [C11](#c11) | Renkler üç ayrı dosyada tekrar ediyor | Kod incelemesi | Düşük | <Badge type="warning">Açık</Badge> |
+| [C11](#c11) | Renkler üç ayrı dosyada tekrar ediyor | Kod incelemesi | Düşük | <Badge type="tip">Çözüldü</Badge> PR #7 |
 | [C10](#c10) | Offline ve ana ekrana ekleme doğrulanmadı | Test | Orta | <Badge type="warning">Doğrulama bekliyor</Badge> |
 | [C9](#c9) | Bölüm sonu panelinde odak yanlış butonda | Tarayıcı testi | Düşük | <Badge type="tip">Çözüldü</Badge> PR #4 |
 | [C8](#c8) | Önceki skorlar görünmüyor | Kullanıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #4 |
@@ -23,13 +23,16 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 
 ## C11 · Renkler üç ayrı dosyada tekrar ediyor {#c11}
 
-**Tarih:** 18 Aralık 2026 · **Önem:** Düşük · **Durum:** Açık
+**Tarih:** 18 Aralık 2026 · **Önem:** Düşük · **Durum:** Çözüldü (PR #7)
 
 **Belirti:** Aynı renkler `render/textures.ts` (Phaser), `ui/thumbnail.ts` (kart önizlemeleri) ve `style.css` (arayüz) içinde ayrı ayrı yazılı.
 
 **Kök neden:** Önizlemeler sonradan eklendi ve renkler kopyalandı.
 
-**Çözüm:** Yeni renk teması yapılırken renkler tek bir tema dosyasında toplanacak. Üç yer de oradan okuyacak.
+**Çözüm:** Renkler `src/theme.ts` dosyasında toplandı. Phaser karoları ve önizlemeler bu dosyayı import ediyor. CSS değişkenleri build sırasında bir Vite plugin'iyle `index.html`'e yazılıyor. Manifest rengi de `vite.config.ts` içinde aynı dosyadan okunuyor. Bulunan dördüncü kopya buydu. `theme.test.ts`, başka bir dosyaya renk kodu yazılırsa testi kırıyor.
+
+> [!NOTE]
+> **Ders:** Aynı değer ikinci bir yere kopyalandığı anda tek kaynağa taşımak en ucuz yoldur. Bir test de tekrar dağılmasını engeller.
 
 ## C10 · Offline ve ana ekrana ekleme doğrulanmadı {#c10}
 

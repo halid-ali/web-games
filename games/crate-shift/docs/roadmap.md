@@ -16,7 +16,7 @@ Mor tema ilk taslaklardan seçilmişti (B stili). Oynandıktan sonra beğenilmed
 
 1. Bütün oyunu kapsayan 3–4 renk teması taslağı: zemin, duvar, kasa, oyuncu, hedef ve arayüz birlikte.
 2. Tema seçildikten sonra kasa ve duvar stilinin piksel adamla uyumu da gözden geçirilecek. Şu an adam piksel çizim, kasa ve duvar vektör.
-3. Renkler tek bir yerde toplanacak. Şu an `render/textures.ts`, `ui/thumbnail.ts` ve `style.css` içinde ayrı ayrı duruyor ([C11](/crate-shift/issues#c11)).
+3. ~~Renkler tek bir yerde toplanacak~~ Yapıldı (PR #7): bütün renkler `src/theme.ts` içinde. Her taslak artık sadece bu dosyayı değiştiriyor ([C11](/crate-shift/issues#c11)).
 
 ## Fikirler
 

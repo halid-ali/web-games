@@ -5,6 +5,8 @@
 
 ## Renkler
 
+Kaynak: `src/theme.ts`. Bu tablo oradaki değerleri gösterir.
+
 | Rol | Renk | Kod | Nerede |
 | --- | --- | --- | --- |
 | Arka plan | <span class="swatch" style="--c:#26215C"></span> | `#26215C` | Sayfa, kart önizleme zemini |
