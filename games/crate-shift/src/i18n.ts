@@ -1,3 +1,5 @@
+import type { ThemeId } from './theme.ts';
+
 const en = {
   games: 'Games',
   levels: 'Levels',
@@ -17,6 +19,14 @@ const en = {
   newBest: 'New best',
   next: 'Next level',
   allDone: 'You solved every level',
+  theme: 'Theme',
+  themeNames: {
+    night: 'Night',
+    warehouse: 'Warehouse',
+    day: 'Day',
+    forest: 'Forest',
+  } satisfies Record<ThemeId, string>,
+  close: 'Close',
 };
 
 export type Strings = typeof en;
@@ -39,6 +49,9 @@ const tr: Strings = {
   newBest: 'Yeni rekor',
   next: 'Sonraki bölüm',
   allDone: 'Bütün bölümleri bitirdin',
+  theme: 'Tema',
+  themeNames: { night: 'Gece', warehouse: 'Depo', day: 'Gündüz', forest: 'Orman' },
+  close: 'Kapat',
 };
 
 export function pickStrings(language: string): { lang: string; t: Strings } {

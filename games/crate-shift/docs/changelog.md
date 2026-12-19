@@ -8,6 +8,14 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 19 Aralık · PR #8 · Seçilebilir renk temaları
+
+- Dört renk teması: **Gece** (varsayılan), **Depo**, **Gündüz** ve **Orman**. Mor tema kaldırıldı ([C12](/crate-shift/issues#c12)).
+- Bölüm listesinin sağ üstünde palet butonu. Açılan panelde her tema kendi renkleriyle küçük bir haritayla gösteriliyor, dokununca hemen uygulanıyor.
+- Seçilen tema cihazda ayrı bir ayar olarak saklanıyor (`settings.v1`). İlerleme kaydına dokunulmadı.
+- Tema değişince tahta, kart önizlemeleri ve tarayıcı çubuğunun rengi de değişiyor.
+- Her tema kontrast testinden geçmek zorunda: metin, tahta öğeleri ve hedefteki kasa ayrımı için 12 kontrol.
+
 ### 19 Aralık · PR #7 · Renkler tek dosyada
 
 - Bütün renkler `src/theme.ts` dosyasında: tahta renkleri (`board`) ve arayüz renkleri (`ui`). Yeni tema için sadece bu dosya değişiyor ([C11](/crate-shift/issues#c11)).

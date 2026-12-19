@@ -8,6 +8,10 @@ export const ICONS = {
   restart: icon('<path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/>'),
   lock: icon('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>'),
   check: icon('<path d="M5 12l5 5L20 7"/>'),
+  palette: icon(
+    '<path d="M12 3a9 9 0 100 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 005-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+  ),
+  close: icon('<path d="M6 6l12 12M18 6L6 18"/>'),
   trophy: icon(
     '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M17 6h2.5a1.5 1.5 0 010 3H17M7 6H4.5a1.5 1.5 0 000 3H7"/>',
   ),

@@ -16,7 +16,7 @@ Repo geneli için durum, sıradaki işler ve açık kararlar. Oyunlara özel iş
 
 ## Sıradaki işler
 
-1. **Crate Shift renk teması:** Mevcut mor tema beğenilmedi. Yeni tema için taslaklar hazırlanacak. Ayrıntı: [Crate Shift yol haritası](/crate-shift/roadmap).
+1. **Crate Shift görsel uyum:** Dört renk teması geldi (PR #8). Sırada piksel adam ile kasa ve duvar stilinin uyumu var. Ayrıntı: [Crate Shift yol haritası](/crate-shift/roadmap).
 2. **Gerçek cihaz kontrolü:** iPhone'da ana ekrana ekleme, uçak modunda açılma, Türkçe metinler ve kurulu uygulamada "Oyunlar" bağlantısının gizlenmesi.
 3. **İkinci oyun:** Tür ve fikir henüz seçilmedi. Bulmaca ya da aksiyon, tek oyunculu başlayıp ileride çok oyunculuya açılabilecek bir oyun.
 4. **Ortak kodu büyütmek:** İkinci oyunda gerçekten tekrar eden parçalar (ekran ölçekleme, ses, ilerleme kaydı) `packages/core` altına alınacak. İlk oyunda erken soyutlama yapılmadı.
@@ -25,7 +25,6 @@ Repo geneli için durum, sıradaki işler ve açık kararlar. Oyunlara özel iş
 
 | Konu | Seçenekler | Not |
 | --- | --- | --- |
-| Crate Shift yeni renk teması | Taslaklarla seçilecek | Oyunun tema seçimi doküman sitesinden bağımsız |
 | İkinci oyunun türü | Bulmaca, aksiyon, hafif 3D | 3D gerekiyorsa Three.js |
 | Ses efektleri | Phaser ses yöneticisi | iOS'ta ilk dokunuşta ses açma sorununu Phaser çözüyor |
 

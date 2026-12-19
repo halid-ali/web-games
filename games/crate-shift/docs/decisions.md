@@ -17,4 +17,8 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | Bölüm seçimi düzeni | Kart ızgarası, liste ve önizleme, haritalı kartlar | **Haritalı kartlar.** Bölüm, haritasından tanınıyor | #4 |
 | Skor gösterimi | "23 · 4" | **"23 hamle · 4 itme".** Etiketsiz sayılar anlaşılmadı | #4 |
 | Ana sayfa bağlantısı | Her zaman göstermek | **Kurulu uygulamada gizli.** Portal uygulamanın dışında kalıyor | #4 |
+| Renk temaları | Tek tema seçmek | **Dört tema, oyuncu seçer.** Hepsi beğenildi. Renkler tek dosyada olduğu için maliyeti küçük, kontrast testi her temayı koruyor | #8 |
+| Varsayılan tema | Depo, Gündüz, Orman | **Gece.** Kasa ve hedefteki kasa hem ton hem açıklıkla ayrışıyor (turuncu ve buz mavisi), renk körlüğünde en güvenli ikili | #8 |
+| Tema seçici | Ayarlar ekranı, oyun ekranında buton | **Bölüm listesinde palet butonu ve yerleşik `<dialog>`.** Tek ayar için ayrı ekran gereksiz. `<dialog>` odak yönetimini ve Escape'i kendisi yapıyor | #8 |
+| Seçilen temanın kaydı | İlerleme kaydının içinde | **Ayrı `settings.v1` anahtarı.** Ayarlar ve ilerleme birbirinden bağımsız değişebilir | #8 |
 | Renklerin kaynağı | CSS değişkenleri kaynak olsun, JS onları okusun; değişkenler çalışma anında JS ile eklensin | **`theme.ts` kaynak, CSS değişkenleri build sırasında yazılır.** Testler ve Vite ayarları da okuyabiliyor, ilk açılışta renksiz ekran yok | #7 |

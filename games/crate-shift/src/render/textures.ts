@@ -1,14 +1,10 @@
 import Phaser from 'phaser';
-import { THEME } from '../theme.ts';
+import type { BoardColors } from '../theme.ts';
 
 /** `'#rrggbb'` -> `0xrrggbb`, the number form Phaser's Graphics API takes. */
 export function toPhaserColor(hex: string): number {
   return Number.parseInt(hex.slice(1), 16);
 }
-
-const COLORS = Object.fromEntries(
-  Object.entries(THEME.board).map(([key, hex]) => [key, toPhaserColor(hex)]),
-) as Record<keyof typeof THEME.board, number>;
 
 export const TEXTURE = {
   floor: 'floor',
@@ -34,9 +30,12 @@ const PLAYER_PIXELS = [
 
 /**
  * Draws every tile for the given cell size in device pixels. Shapes are designed
- * on a 20 x 20 grid and scaled by u. Called again whenever the cell size changes.
+ * on a 20 x 20 grid and scaled by u. Called again whenever the cell size or the theme changes.
  */
-export function createTextures(scene: Phaser.Scene, cell: number): void {
+export function createTextures(scene: Phaser.Scene, cell: number, colors: BoardColors): void {
+  const COLORS = Object.fromEntries(
+    Object.entries(colors).map(([key, hex]) => [key, toPhaserColor(hex)]),
+  ) as Record<keyof BoardColors, number>;
   for (const key of Object.values(TEXTURE)) {
     if (scene.textures.exists(key)) scene.textures.remove(key);
   }
@@ -90,7 +89,7 @@ export function createTextures(scene: Phaser.Scene, cell: number): void {
   const p = Math.max(1, Math.floor(cell / 10));
   const ox = Math.floor((cell - 8 * p) / 2);
   const oy = Math.floor((cell - 9 * p) / 2);
-  const colors: Record<string, number> = {
+  const pixelColors: Record<string, number> = {
     X: COLORS.playerSkin,
     o: COLORS.playerEye,
     B: COLORS.playerShirt,
@@ -98,7 +97,7 @@ export function createTextures(scene: Phaser.Scene, cell: number): void {
   g.clear();
   PLAYER_PIXELS.forEach((row, y) => {
     [...row].forEach((ch, x) => {
-      const color = colors[ch];
+      const color = pixelColors[ch];
       if (color === undefined) return;
       g.fillStyle(color);
       g.fillRect(ox + x * p, oy + y * p, p, p);

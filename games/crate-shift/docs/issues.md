@@ -4,11 +4,12 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 
 <StatGrid :items="[
   { label: 'Açık', value: 1, icon: 'alert-circle', tone: 'warning' },
-  { label: 'Çözüldü', value: 10, icon: 'circle-check', tone: 'tip' },
+  { label: 'Çözüldü', value: 11, icon: 'circle-check', tone: 'tip' },
 ]" />
 
 | No | Sorun | Kaynak | Önem | Durum |
 | --- | --- | --- | --- | --- |
+| [C12](#c12) | Mor temada kilitli kart yazısı ve hedefteki kasa zor seçiliyor | Kontrast ölçümü | Orta | <Badge type="tip">Çözüldü</Badge> PR #8 |
 | [C11](#c11) | Renkler üç ayrı dosyada tekrar ediyor | Kod incelemesi | Düşük | <Badge type="tip">Çözüldü</Badge> PR #7 |
 | [C10](#c10) | Offline ve ana ekrana ekleme doğrulanmadı | Test | Orta | <Badge type="warning">Doğrulama bekliyor</Badge> |
 | [C9](#c9) | Bölüm sonu panelinde odak yanlış butonda | Tarayıcı testi | Düşük | <Badge type="tip">Çözüldü</Badge> PR #4 |
@@ -20,6 +21,19 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 | [C3](#c3) | Test haritasında kutu ve hedef sayısı tutmuyordu | Test | Düşük | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C2](#c2) | İki bölüm baştan çözülemezdi | Çözücü | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C1](#c1) | Bir bölümde oyuncu yoktu | Ayrıştırıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #1 |
+
+## C12 · Mor temada kilitli kart yazısı ve hedefteki kasa zor seçiliyor {#c12}
+
+**Tarih:** 19 Aralık 2026 · **Önem:** Orta · **Durum:** Çözüldü (PR #8)
+
+**Belirti:** Yeni tema taslakları hazırlanırken şimdiki mor tema da aynı kontrollerden geçirildi ve iki kontrolden kaldı. Kilitli kartlardaki bölüm adlarının kontrastı 3.3:1'di, metin için en az 4.5:1 gerekir. Kasa ile hedefteki kasa arasındaki açıklık farkı ise sadece 1.1:1'di.
+
+**Kök neden:** Renkler göz kararıyla seçilmişti, ölçülmemişti. Hedefteki kasa sadece tonla ayrılıyordu: pembeden yeşile. Renk körlüğü olan bir oyuncu, kasanın hedefe oturduğunu bu yüzden zor fark eder.
+
+**Çözüm:** Mor tema kaldırıldı. Yerine gelen dört tema bu ölçümlerden geçerek seçildi. Ölçümler `theme.test.ts` içinde otomatik test oldu, yeni bir tema da onlardan geçmek zorunda.
+
+> [!NOTE]
+> **Ders:** Renk seçimi de ölçülebilir. Kontrastı test etmek, "beğenilmedi" gibi belirsiz bir geri bildirimin arkasındaki somut nedeni bulmayı kolaylaştırır.
 
 ## C11 · Renkler üç ayrı dosyada tekrar ediyor {#c11}
 

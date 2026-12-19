@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { THEME, cssVariableName, cssVariables } from './theme.ts';
+import {
+  DEFAULT_THEME,
+  THEMES,
+  THEME_IDS,
+  contrast,
+  cssVariableName,
+  isThemeId,
+  themeCss,
+  type Theme,
+} from './theme.ts';
 
 const sources = import.meta.glob(['./**/*.{ts,css}', '../vite.config.ts', '!./theme.ts'], {
   query: '?raw',
@@ -10,25 +19,81 @@ const sources = import.meta.glob(['./**/*.{ts,css}', '../vite.config.ts', '!./th
 /** Hex (#3c3489), Phaser numbers (0x3c3489) and rgb()/hsl() color functions. */
 const COLOR_LITERAL = /#[0-9a-f]{3,8}\b|0x[0-9a-f]{6}\b|\b(?:rgba?|hsla?)\(/gi;
 
-describe('theme', () => {
+/**
+ * Color pairs that must stay readable or distinguishable in every theme:
+ * WCAG AA (4.5:1) for text, lower minimums for board shapes.
+ */
+const CHECKS: [string, (t: Theme) => [string, string], number][] = [
+  ['text on background', (t) => [t.ui.text, t.ui.bg], 4.5],
+  ['text on panel button', (t) => [t.ui.text, t.ui.panelStrong], 4.5],
+  ['muted text on panel', (t) => [t.ui.textMuted, t.ui.panel], 4.5],
+  ['muted text on background', (t) => [t.ui.textMuted, t.ui.bg], 4.5],
+  ['soft accent on panel', (t) => [t.ui.accentSoft, t.ui.panel], 4.5],
+  ['button text on accent', (t) => [t.ui.accentText, t.ui.accent], 4.5],
+  ['locked card text', (t) => [t.ui.lockedText, t.ui.locked], 4.5],
+  ['wall on floor', (t) => [t.board.wall, t.board.floor], 1.8],
+  ['goal on floor', (t) => [t.board.goal, t.board.floor], 3],
+  ['crate on floor', (t) => [t.board.crate, t.board.floor], 2],
+  ['player on floor', (t) => [t.board.playerSkin, t.board.floor], 3],
+  // Colorblind players tell a crate on a goal apart by lightness, not hue.
+  ['crate vs crate on goal', (t) => [t.board.crate, t.board.crateDone], 1.5],
+];
+
+describe('themes', () => {
+  it('has a default theme and recognizes theme ids', () => {
+    expect(THEME_IDS).toContain(DEFAULT_THEME);
+    expect(isThemeId('day')).toBe(true);
+    expect(isThemeId('purple')).toBe(false);
+    expect(isThemeId('toString')).toBe(false);
+    expect(isThemeId(undefined)).toBe(false);
+  });
+
   it('uses 6-digit hex colors', () => {
-    for (const group of Object.values(THEME)) {
-      for (const color of Object.values(group)) expect(color).toMatch(/^#[0-9a-f]{6}$/);
+    for (const id of THEME_IDS) {
+      const { board, ui } = THEMES[id];
+      for (const color of [...Object.values(board), ...Object.values(ui)]) {
+        expect(color, id).toMatch(/^#[0-9a-f]{6}$/);
+      }
     }
   });
 
+  it.each(THEME_IDS)('%s passes the contrast checks', (id) => {
+    for (const [name, pair, min] of CHECKS) {
+      const ratio = contrast(...pair(THEMES[id]));
+      expect(ratio, `${id}: ${name}`).toBeGreaterThanOrEqual(min);
+    }
+  });
+
+  it('computes WCAG contrast', () => {
+    expect(contrast('#000000', '#ffffff')).toBeCloseTo(21);
+    expect(contrast('#777777', '#777777')).toBe(1);
+  });
+});
+
+describe('theme CSS', () => {
   it('turns UI keys into CSS custom properties', () => {
     expect(cssVariableName('bg')).toBe('--bg');
     expect(cssVariableName('accentTextSoft')).toBe('--accent-text-soft');
-    expect(cssVariables()).toContain(`--panel-strong: ${THEME.ui.panelStrong};`);
+  });
+
+  it('declares the default theme on :root and every theme by attribute', () => {
+    const css = themeCss();
+    expect(
+      css.startsWith(`:root {\n  color-scheme: dark;\n  --bg: ${THEMES[DEFAULT_THEME].ui.bg};`),
+    ).toBe(true);
+    for (const id of THEME_IDS) {
+      expect(css).toContain(`:root[data-theme='${id}'] {`);
+      expect(css).toContain(`--panel-strong: ${THEMES[id].ui.panelStrong};`);
+      expect(css).toContain(`color-scheme: ${THEMES[id].colorScheme};`);
+    }
   });
 
   it('declares every CSS variable that style.css uses', () => {
     const css = sources['./style.css'] ?? '';
     const used = new Set(css.match(/var\(--[a-z-]+/g)?.map((v) => v.slice(4)));
-    const declared = cssVariables();
+    const declared = new Set(Object.keys(THEMES[DEFAULT_THEME].ui).map(cssVariableName));
     expect(used.size).toBeGreaterThan(0);
-    for (const name of used) expect(declared).toContain(`${name}:`);
+    for (const name of used) expect(declared, name).toContain(name);
   });
 
   it('is the only place colors are written', () => {
