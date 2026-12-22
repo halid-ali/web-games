@@ -8,6 +8,8 @@ export interface Settings {
   readonly theme: ThemeId;
   readonly style: StyleId;
   readonly sound: boolean;
+  /** Only heard while `sound` is on. */
+  readonly music: boolean;
   readonly soundSet: SoundSetId;
 }
 
@@ -15,6 +17,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: DEFAULT_THEME,
   style: DEFAULT_STYLE,
   sound: true,
+  music: true,
   soundSet: DEFAULT_SOUND_SET,
 };
 const STORAGE_KEY = 'settings.v1';
@@ -31,12 +34,14 @@ export async function loadSettings(storage: KeyValueStorage): Promise<Settings> 
       theme?: unknown;
       style?: unknown;
       sound?: unknown;
+      music?: unknown;
       soundSet?: unknown;
     } | null;
     return {
       theme: isThemeId(parsed?.theme) ? parsed.theme : DEFAULT_SETTINGS.theme,
       style: parseStyle(parsed?.style),
       sound: typeof parsed?.sound === 'boolean' ? parsed.sound : DEFAULT_SETTINGS.sound,
+      music: typeof parsed?.music === 'boolean' ? parsed.music : DEFAULT_SETTINGS.music,
       soundSet: isSoundSetId(parsed?.soundSet) ? parsed.soundSet : DEFAULT_SETTINGS.soundSet,
     };
   } catch {

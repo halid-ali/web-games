@@ -18,11 +18,20 @@ export interface AudioOutput {
   load(clips: Readonly<Record<string, SoundClip>>): void;
   /** Does nothing for an unknown id, while disabled or where audio is unsupported. */
   play(id: string, options?: PlayOptions): void;
+  /** Turns everything on or off, music included. */
   setEnabled(enabled: boolean): void;
+  /**
+   * Repeats a clip in the background, fading over from the one before; null stops it.
+   * Starts as soon as the clip is loaded and the browser allows sound.
+   */
+  setMusic(id: string | null, volume?: number): void;
 }
 
 /** A sound that could not start within this time would no longer match what it belongs to. */
 const MAX_LATE_MS = 250;
+/** Seconds. */
+const MUSIC_FADE_IN = 1.5;
+const MUSIC_FADE_OUT = 0.5;
 
 /**
  * Web Audio output. Browsers only allow sound after a user gesture, so the context is
@@ -34,6 +43,8 @@ export function createWebAudio(): AudioOutput {
   let enabled = true;
   let context: AudioContext | null = null;
   let output: AudioNode | null = null;
+  let wanted: { readonly id: string; readonly volume: number } | null = null;
+  let music: { source: AudioBufferSourceNode; gain: GainNode; buffer: AudioBuffer } | null = null;
 
   const open = (): AudioContext | null => {
     if (context) return context;
@@ -51,11 +62,38 @@ export function createWebAudio(): AudioOutput {
       limiter.release.value = 0.12;
       limiter.connect(context.destination);
       output = limiter;
+      updateMusic();
     } catch {
       context = null;
     }
     return context;
   };
+
+  /** Brings the music that plays in line with the music that is wanted. */
+  function updateMusic(): void {
+    if (!context || !output) return;
+    const buffer = wanted ? buffers.get(wanted.id) : undefined;
+    const now = context.currentTime;
+    if (music && music.buffer !== buffer) {
+      const { source, gain } = music;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setTargetAtTime(0, now, MUSIC_FADE_OUT / 3);
+      source.stop(now + MUSIC_FADE_OUT * 2);
+      music = null;
+    }
+    if (!wanted || !buffer) return;
+    if (!music) {
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      const gain = context.createGain();
+      gain.gain.value = 0;
+      source.connect(gain).connect(output);
+      source.start();
+      music = { source, gain, buffer };
+    }
+    music.gain.gain.setTargetAtTime(wanted.volume, now, MUSIC_FADE_IN / 3);
+  }
 
   const resume = async (): Promise<boolean> => {
     const ctx = open();
@@ -102,6 +140,7 @@ export function createWebAudio(): AudioOutput {
         buffer.copyToChannel(samples, 0);
         buffers.set(id, buffer);
       }
+      updateMusic();
     },
     play(id, options = {}) {
       const buffer = buffers.get(id);
@@ -117,7 +156,12 @@ export function createWebAudio(): AudioOutput {
     },
     setEnabled(next) {
       enabled = next;
+      if (next && context) void resume();
       if (!next) void context?.suspend().catch(() => undefined);
+    },
+    setMusic(id, volume = 1) {
+      wanted = id === null ? null : { id, volume };
+      updateMusic();
     },
   };
 }

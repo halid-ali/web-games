@@ -86,10 +86,12 @@ export const lowPoly: Builder = {
     const night = colorScheme === 'dark';
     const turned = () => rng.int(0, 3) * QUARTER;
     for (const { x, z } of [...plan.floor, ...plan.walls]) {
+      matte.startCell(x, z);
       const soil = darker(scene.soil, night ? 0.2 : 0.05);
       matte.add(box(1, 0.55, 1), soil, { at: [x, -0.37, z], rough: 0.04, shades: 0.2, rng });
     }
     for (const { x, z } of plan.floor) {
+      matte.startCell(x, z);
       const color = vary(night ? blend(board.floor, 'white', 0.05) : board.floor, rng, 0.02);
       matte.add(box(1, 0.1, 1, 2), color, {
         at: [x, -0.05, z],
@@ -100,6 +102,7 @@ export const lowPoly: Builder = {
       });
     }
     for (const { x, z } of plan.walls) {
+      matte.startCell(x, z);
       matte.add(box(1.05, WALL_HEIGHT + 0.04, 1.05, 2), vary(board.wall, rng, 0.05, 0.05), {
         at: [x, WALL_HEIGHT / 2 - 0.02, z],
         rotate: [0, turned(), 0],
@@ -110,10 +113,13 @@ export const lowPoly: Builder = {
       });
     }
     for (const { x, z } of plan.goals) {
+      glow.startCell(x, z);
       const ring = new TorusGeometry(0.27, 0.055, 4, 6);
       glow.add(ring, board.goal, { at: [x, 0.05, z - 0.04], rotate: [-QUARTER, 0, 0] });
     }
     for (const cell of plan.quiet) {
+      matte.startCell(cell.x, cell.z);
+      glow.startCell(cell.x, cell.z);
       if (rng.next() < 0.55) decorate(theme, cell, rng, matte, glow);
     }
   },

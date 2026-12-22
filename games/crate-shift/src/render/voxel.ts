@@ -108,9 +108,15 @@ export const voxel: Builder = {
         }
       }
     }
+    const shift = [(plan.width - 1) / 2, (plan.height - 1) / 2] as const;
+    cubes.cellOf = (x, z) => [
+      Math.round(x + shift[0]) - shift[0],
+      Math.round(z + shift[1]) - shift[1],
+    ];
     cubes.addTo(matte);
 
     for (const { x, z } of plan.goals) {
+      glow.startCell(x, z);
       const ring = new Voxels(0.12, [x, 0.03, z - 0.02]);
       for (const i of SPAN) {
         for (const j of SPAN) {
@@ -121,6 +127,8 @@ export const voxel: Builder = {
       ring.addTo(glow);
     }
     for (const cell of plan.quiet) {
+      matte.startCell(cell.x, cell.z);
+      glow.startCell(cell.x, cell.z);
       if (rng.next() < 0.3) decorate(theme, cell, rng, matte, glow);
     }
   },

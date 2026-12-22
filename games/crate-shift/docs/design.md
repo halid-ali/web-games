@@ -65,12 +65,28 @@ Yüzü yukarıdan da görünsün diye hafifçe geriye yaslanır ve kaskı biraz 
 | Ulaşılamayan yer | Oyuncu başını sallar, dokunulan kasa titrer | İnen iki kısa nota |
 | İpucu | Kasanın çevresinde nabız gibi atan halka, itme yönünde ok | Yükselen iki kısa nota |
 | Çarpma | Sendeler, kaskı zıplar, kasa titrer | Boğuk vuruş |
+| Bölüm açılışı | Yer kare kare kurulur, usta ve kasalar düşüp hafifçe sekerek oturur | |
 | Bölüm sonu | Zemini kaldıran ışık dalgası, zıplayan kasalar, kaskını atan usta, konfeti | Yükselen ezgi ve akor |
 | Yıldız | Dönerek yerine oturur, etrafına ışık halkası yayılır | Her yıldızda daha tiz bir nota |
 | Yeni rekor | Yazı büyüyerek belirir, ikinci konfeti | Hızlı, parlak bir ezgi |
 | Baştan | Kasalar ve usta büyüyerek belirir | İnen notalar |
 
 Efektler temanın kendi renklerini kullanır: kıvılcım ve halka hedef renginde, toz duvar renginde. Voxel stilinde parçalar küp, low-poly'de küçük dört yüzlüdür.
+
+### Arka planlar
+
+| Tema | Arka plan |
+| --- | --- |
+| Gece | Parıldayan yıldızlar, dokuz saniyede bir kayan yıldız |
+| Depo | Pencerelerden düşen ışık huzmeleri, uçuşan toz |
+| Gündüz | Sıcak güneş ışığı, süzülen bulut gölgeleri |
+| Orman | Ağaç silüetleri, yanıp sönen ateş böcekleri |
+
+Hepsi yavaş ve sönüktür, tahtayla yarışmaz. Üstündeki yazılar gökyüzünün hem üst hem alt rengiyle kontrast testinden geçer. "Hareketi azalt" açıksa arka plan durur, bölüm açılışı oynatılmaz.
+
+### Müzik
+
+Do majör, 72 vuruş, 27 saniyelik sakin bir döngü. İlk yarıda yumuşak akorlar ve kırık notalar, ikinci yarıda sade bir melodi var. Hedef notalarıyla aynı tonda olduğu için kasalar müziğin üstüne uyumlu düşer.
 
 ### Ses setleri
 
@@ -108,6 +124,7 @@ Her tasarım kararı taslaklarla verildi. İlk genel stil tam ekran taslaklarla,
 | Derinlik | 2.5D (hafif, orta, belirgin), gerçek 3D | **Gerçek 3D** | 22 Aralık 2026 |
 | 3D stil | Maket, low-poly, voxel, kil, çizgi film, 8-bit, retro konsol, neon | **Low-poly ve voxel, oyuncu seçer** | 22 Aralık 2026 |
 | 3D oyuncu | Bıyıklı ya da bıyıksız kasklı usta | **Bıyıklı usta** | 22 Aralık 2026 |
+| Müzik | Sakin, Meraklı, Ritimli | **Sakin** | 22 Aralık 2026 |
 | Vektör oyuncu | Yumuşak piksel, kapsül, depocu, çizgili | **Yumuşak piksel.** İlk vektör figürün kolları ve bacakları yoktu, piksel adama benzemiyordu | 19 Aralık 2026 |
 
 > [!NOTE]

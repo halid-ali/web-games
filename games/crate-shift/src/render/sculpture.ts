@@ -32,6 +32,13 @@ export class Sculpture {
   private readonly positions: number[] = [];
   private readonly normals: number[] = [];
   private readonly colors: number[] = [];
+  private readonly cells: number[] = [];
+  private cell: readonly [number, number] = [0, 0];
+
+  /** Everything added from now on belongs to the cell at this place and moves with it. */
+  startCell(x: number, z: number): void {
+    this.cell = [x, z];
+  }
 
   /** Adds a shape and disposes of the given geometry. */
   add(shape: BufferGeometry, color: Color | string, options: PartOptions = {}): this {
@@ -64,6 +71,7 @@ export class Sculpture {
       }
       v.applyMatrix4(matrix);
       this.positions.push(v.x, v.y, v.z);
+      this.cells.push(...this.cell);
       v.fromBufferAttribute(normal, i).applyMatrix3(normalMatrix).normalize();
       this.normals.push(v.x, v.y, v.z);
       // One shade per triangle, so every facet catches the light a little differently.
@@ -91,6 +99,7 @@ export class Sculpture {
     const order = side === 1 ? ([0, 1, 2, 0, 2, 3] as const) : ([0, 2, 1, 0, 3, 2] as const);
     for (const i of order) {
       this.positions.push(...quad[i]);
+      this.cells.push(...this.cell);
       this.normals.push(axis === 0 ? side : 0, axis === 1 ? side : 0, axis === 2 ? side : 0);
       this.colors.push(color.r, color.g, color.b);
     }
@@ -103,6 +112,7 @@ export class Sculpture {
     set('position', this.positions);
     set('normal', this.normals);
     set('color', this.colors);
+    geometry.setAttribute('cell', new BufferAttribute(new Float32Array(this.cells), 2));
     return geometry;
   }
 }
@@ -110,6 +120,8 @@ export class Sculpture {
 /** Cubes on a grid. Faces between two cubes are never seen, so they are left out. */
 export class Voxels {
   private readonly cubes = new Map<string, { at: Triple; color: Color }>();
+  /** Tells which cell a cube belongs to; without it all stay in the sculpture's cell. */
+  cellOf: ((x: number, z: number) => readonly [number, number]) | null = null;
 
   constructor(
     private readonly size: number,
@@ -141,6 +153,7 @@ export class Voxels {
   addTo(sculpture: Sculpture): void {
     for (const { at, color } of this.cubes.values()) {
       const center = at.map((v, i) => this.origin[i]! + v * this.size) as [number, number, number];
+      if (this.cellOf) sculpture.startCell(...this.cellOf(center[0], center[2]));
       for (const axis of [0, 1, 2] as const) {
         for (const side of [-1, 1] as const) {
           const next: [number, number, number] = [...at];

@@ -67,6 +67,7 @@ export class BoardView {
   private jobs: Job[] = [];
   private hint: { crate: number; dir: Direction } | null = null;
 
+  private introducing = false;
   private heading = FRONT;
   private phase = 0;
   private walk = 0;
@@ -110,6 +111,7 @@ export class BoardView {
     this.hint = null;
     this.heading = FRONT;
     this.build();
+    if (!reducedMotion()) this.playIntro();
     this.resume();
   }
 
@@ -136,6 +138,7 @@ export class BoardView {
       this.show(state);
       return;
     }
+    this.endIntro();
     const find = <T extends GameEvent['type']>(type: T) =>
       events.find((e): e is Extract<GameEvent, { type: T }> => e.type === type);
 
@@ -182,6 +185,7 @@ export class BoardView {
 
   /** The worker shakes his head: that cell cannot be reached. A tapped crate trembles. */
   refuse(cell: number): void {
+    this.endIntro();
     this.refuseAt = this.lastTime;
     this.heading = FRONT;
     this.tremble(cell, 'right');
@@ -229,6 +233,7 @@ export class BoardView {
     this.effects?.dispose();
     this.trail.clear();
     this.jobs = [];
+    this.introducing = false;
     this.walk = this.push = 0;
     this.bumpAt = this.refuseAt = this.cheerAt = NEVER;
   }
@@ -243,6 +248,41 @@ export class BoardView {
 
   private floor(cell: number): Vector3 {
     return toVector(cellAt(this.state!.level, cell));
+  }
+
+  /** The ground assembles itself around the worker, then he and the crates drop in. */
+  private playIntro(): void {
+    const { world, worker } = this;
+    if (!world || !worker) return;
+    const center = worker.root.position.clone();
+    world.startIntro(center.x, center.z);
+    this.introducing = true;
+    const drop = (object: Object3D, delay: number, height: number) => {
+      object.visible = false;
+      const fall = (t: number) => {
+        object.visible = true;
+        // One small bounce after the landing.
+        const y = t < 0.6 ? 1 - (t / 0.6) ** 2 : Math.sin(((t - 0.6) / 0.4) * Math.PI) * 0.09;
+        object.position.y = Math.max(0, y * height);
+      };
+      this.animate(360, fall, delay);
+    };
+    drop(worker.root, World.introDelay(0) - 160, 3.2);
+    for (const { mesh } of this.crates) {
+      drop(mesh, World.introDelay(mesh.position.distanceTo(center)) - 40, 3.6);
+    }
+  }
+
+  /** The first move ends the intro: everything is in place at once. */
+  private endIntro(): void {
+    if (!this.introducing) return;
+    this.introducing = false;
+    this.world?.endIntro();
+    this.jobs = [];
+    for (const object of [this.worker!.root, ...this.crates.map((c) => c.mesh)]) {
+      object.visible = true;
+      object.position.y = 0;
+    }
   }
 
   // Moves
@@ -403,6 +443,7 @@ export class BoardView {
     const acting =
       now - Math.max(this.bumpAt, this.refuseAt) < 700 || now - this.cheerAt < CHEER_MS + 200;
     const busy =
+      this.introducing ||
       this.trail.length > 0 ||
       this.jobs.length > 0 ||
       effects.busy ||
@@ -415,6 +456,7 @@ export class BoardView {
     this.moveAlong(ms, now, calm);
     this.runJobs(ms);
     const waving = world.moveWave(ms);
+    if (!world.moveIntro(ms) && this.jobs.length === 0) this.introducing = false;
     effects.update(ms, now, calm);
     this.moveCamera(now, calm);
 

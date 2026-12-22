@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GameEvent } from '../logic/index.ts';
 import { cuesFor } from './game-sounds.ts';
+import { renderMusic } from './music.ts';
 import {
   SOUND_IDS,
   SOUND_SET_IDS,
@@ -74,5 +75,20 @@ describe('cuesFor', () => {
     const cues = [1, 2, 3, 4, 5].map((n) => cuesFor(step, n)[0]!);
     expect(new Set(cues.map((c) => c.id)).size).toBe(2);
     expect(new Set(cues.map((c) => c.rate)).size).toBe(5);
+  });
+});
+
+describe('music', () => {
+  it.each(SOUND_SET_IDS)('%s plays a loop without a seam, clipping or silence', (set) => {
+    const loop = renderMusic(set);
+    expect(loop.length / SAMPLE_RATE).toBeCloseTo((32 * 60) / 72, 1);
+    expect(loop.every(Number.isFinite)).toBe(true);
+    expect(loudest(loop)).toBeCloseTo(0.6, 2);
+    // The step from the end back to the start is no bigger than between other samples.
+    expect(Math.abs(loop[0]! - loop.at(-1)!)).toBeLessThan(0.02);
+    const part = Math.round(SAMPLE_RATE / 2);
+    for (let i = 0; i + part <= loop.length; i += part) {
+      expect(loudest(loop.slice(i, i + part)), `at ${i / SAMPLE_RATE} s`).toBeGreaterThan(0.08);
+    }
   });
 });

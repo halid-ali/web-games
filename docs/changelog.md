@@ -8,6 +8,10 @@ Repo genelindeki değişiklikler, yeniden eskiye. Oyunlara özel değişiklikler
 
 ## Aralık 2026
 
+### 22 Aralık · PR #16 · Platform katmanında müzik
+
+- `Platform.audio.setMusic` eklendi: bir sesi arka planda döngüyle çalıyor, geçişleri yumuşatıyor. Ses hazır olunca ve tarayıcı izin verince kendiliğinden başlıyor.
+
 ### 22 Aralık · PR #15 · Crate Shift'te Three.js
 
 - Crate Shift'in çizim katmanı Phaser yerine Three.js kullanıyor. Oyunun sıkıştırılmış JavaScript'i 430 KB'tan 174 KB'a indi.
