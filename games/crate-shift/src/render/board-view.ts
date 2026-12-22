@@ -1,10 +1,39 @@
 import Phaser from 'phaser';
-import { playableCells, visibleWalls, type GameState } from '../logic/index.ts';
-import type { StyleId } from '../sprites.ts';
+import {
+  playableCells,
+  visibleWalls,
+  type Direction,
+  type GameEvent,
+  type GameState,
+} from '../logic/index.ts';
+import type { Facing, Pose, StyleId } from '../sprites.ts';
 import type { BoardColors } from '../theme.ts';
-import { createTextures, TEXTURE } from './textures.ts';
+import { PUSH_MS, WALK_MS } from '../timing.ts';
+import { createTextures, EFFECT, playerTexture, TEXTURE } from './textures.ts';
 
-const MOVE_MS = 90;
+type Image = Phaser.GameObjects.Image;
+type Emitter = Phaser.GameObjects.Particles.ParticleEmitter;
+
+interface Crate {
+  readonly sprite: Image;
+  /** The cell it is drawn on. */
+  at: number;
+}
+
+const STEP: Readonly<Record<Direction, { x: number; y: number }>> = {
+  up: { x: 0, y: -1 },
+  down: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+  right: { x: 1, y: 0 },
+};
+/** Drawing order above the tiles. Effects burst out from behind crates instead of covering them. */
+const DEPTH = { effects: 1, crates: 2, player: 3 } as const;
+const BLINK_EVERY_MS = 3200;
+const BLINK_MS = 130;
+
+function reducedMotion(): boolean {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 class BoardScene extends Phaser.Scene {
   private state: GameState | null = null;
@@ -12,9 +41,17 @@ class BoardScene extends Phaser.Scene {
   private cell = 0;
   private originX = 0;
   private originY = 0;
-  private player: Phaser.GameObjects.Image | null = null;
-  /** Crate sprites with the cell each one is drawn on. */
-  private crates: { sprite: Phaser.GameObjects.Image; at: number }[] = [];
+  /**
+   * The container moves between cells and the figure inside it hops, leans and turns, so
+   * the two never fight over the same position.
+   */
+  private player: Phaser.GameObjects.Container | null = null;
+  private figure: Image | null = null;
+  private facing: Facing = 'down';
+  private foot: Pose = 'left';
+  private crates: Crate[] = [];
+  private dust: Emitter | null = null;
+  private sparks: Emitter | null = null;
   private shown: Phaser.GameObjects.GameObject[] = [];
 
   constructor(
@@ -34,66 +71,239 @@ class BoardScene extends Phaser.Scene {
   create(): void {
     this.ready = true;
     this.scale.on(Phaser.Scale.Events.RESIZE, () => this.rebuild());
+    this.time.addEvent({ delay: BLINK_EVERY_MS, loop: true, callback: () => this.blink() });
     this.rebuild();
   }
 
   /** Draws a new level from scratch. */
   show(state: GameState): void {
     this.state = state;
+    this.facing = 'down';
     if (this.ready) this.rebuild();
   }
 
-  /** Animates from the current picture to the given state. */
-  sync(state: GameState): void {
+  /** Animates from the current picture to the given state. `events` say what happened. */
+  sync(state: GameState, events: readonly GameEvent[]): void {
     const previous = this.state;
     this.state = state;
     if (!this.ready || !this.player || !previous || previous.level !== state.level) {
       this.rebuild();
       return;
     }
-    const { width } = state.level;
-    const animate = (obj: Phaser.GameObjects.Image, index: number, tween: boolean) => {
-      const { x, y } = this.toScreen(index);
-      this.tweens.killTweensOf(obj);
-      if (tween) this.tweens.add({ targets: obj, x, y, duration: MOVE_MS, ease: 'Quad.easeOut' });
-      else obj.setPosition(x, y);
-    };
+    const event = (type: GameEvent['type']) => events.some((e) => e.type === type);
+    const blocked = events.find((e) => e.type === 'blocked');
+    if (blocked) {
+      this.bump(blocked.dir, blocked.crate);
+      return;
+    }
+    const push = events.find((e) => e.type === 'push');
+    const walk = push ?? events.find((e) => e.type === 'step');
+    const ms = push ? PUSH_MS : WALK_MS;
 
-    const next = state.position.crates;
-    const gone = this.crates.filter((c) => !next.includes(c.at));
-    const added = next.filter((i) => !this.crates.some((c) => c.at === i));
-    if (gone.length === 1 && added.length === 1) {
-      gone[0]!.at = added[0]!;
-      animate(gone[0]!.sprite, added[0]!, true);
-    } else if (gone.length) {
-      // Several crates changed at once (restart): place them without animation.
-      this.crates.forEach((c, i) => {
-        c.at = next[i]!;
-        animate(c.sprite, c.at, false);
-      });
-    }
-    for (const c of this.crates) {
-      c.sprite.setTexture(state.level.goals.includes(c.at) ? TEXTURE.crateDone : TEXTURE.crate);
-    }
+    this.moveCrates(state, ms, event('dock'));
 
     const from = previous.position.player;
     const to = state.position.player;
-    const step = Math.abs(to - from) === 1 || Math.abs(to - from) === width;
-    animate(this.player, to, step);
+    const near = Math.abs(to - from) === 1 || Math.abs(to - from) === state.level.width;
+    this.slide(this.player, to, near ? ms : 0);
+    if (walk) this.walk(walk.dir, ms, push !== undefined);
+    if (push) this.kickDust(push.from, push.dir);
+    if (event('restart') && !reducedMotion()) {
+      for (const target of [this.player, ...this.crates.map((c) => c.sprite)]) {
+        this.tweens.add({
+          targets: target,
+          scale: { from: 0.7, to: 1 },
+          duration: 220,
+          ease: 'Back.easeOut',
+        });
+      }
+    }
   }
 
+  private moveCrates(state: GameState, ms: number, docks: boolean): void {
+    const { goals } = state.level;
+    const next = state.position.crates;
+    const gone = this.crates.filter((c) => !next.includes(c.at));
+    const added = next.filter((i) => !this.crates.some((c) => c.at === i));
+    let landing: Crate | null = null;
+    if (gone.length === 1 && added.length === 1) {
+      const crate = gone[0]!;
+      const to = added[0]!;
+      crate.at = to;
+      if (docks) landing = crate;
+      this.slide(crate.sprite, to, ms, () => {
+        if (docks) this.land(crate);
+      });
+    } else if (gone.length) {
+      // Several crates changed at once (restart): place them without a slide.
+      this.crates.forEach((c, i) => {
+        c.at = next[i]!;
+        this.slide(c.sprite, c.at, 0);
+      });
+    }
+    // A landing crate changes its look when it arrives, not when it sets off.
+    for (const c of this.crates) {
+      if (c !== landing)
+        c.sprite.setTexture(goals.includes(c.at) ? TEXTURE.crateDone : TEXTURE.crate);
+    }
+  }
+
+  /** Moves to a cell, starting from wherever the object is now. 0 ms jumps there. */
+  private slide(
+    obj: Image | Phaser.GameObjects.Container,
+    index: number,
+    ms: number,
+    onComplete: () => void = () => undefined,
+  ): void {
+    const { x, y } = this.toScreen(index);
+    this.tweens.killTweensOf(obj);
+    obj.setScale(1);
+    if (ms) this.tweens.add({ targets: obj, x, y, duration: ms, ease: 'Quad.easeOut', onComplete });
+    else obj.setPosition(x, y);
+  }
+
+  private look(pose: Pose): void {
+    this.figure?.setTexture(playerTexture(this.facing, pose));
+  }
+
+  private turn(dir: Direction): void {
+    this.facing = dir === 'up' || dir === 'down' ? dir : 'side';
+    this.figure?.setFlipX(dir === 'left');
+  }
+
+  /** Puts the figure back to its resting position, dropping any unfinished hop or bump. */
+  private settle(): void {
+    if (!this.figure) return;
+    this.tweens.killTweensOf(this.figure);
+    this.figure.setPosition(0, this.cell / 2).setScale(1);
+  }
+
+  private walk(dir: Direction, ms: number, pushing: boolean): void {
+    this.turn(dir);
+    this.settle();
+    this.foot = this.foot === 'left' ? 'right' : 'left';
+    this.look(this.foot);
+    // Stays in the stride a little longer than the move, so quick steps join into a walk.
+    this.tweens.add({
+      targets: this.figure,
+      // Pushing leans into the crate, walking hops.
+      ...(reducedMotion()
+        ? { alpha: 1 }
+        : pushing
+          ? { scaleY: 0.9, yoyo: true }
+          : { y: this.cell / 2 - this.cell * 0.09, yoyo: true }),
+      duration: ms / 2,
+      ease: 'Sine.easeOut',
+      completeDelay: 40,
+      onComplete: () => this.look('stand'),
+    });
+  }
+
+  private bump(dir: Direction, crateCell: number | null): void {
+    const { figure } = this;
+    if (!figure) return;
+    this.turn(dir);
+    this.settle();
+    this.look('stand');
+    if (reducedMotion()) return;
+    const { x, y } = STEP[dir];
+    const reach = this.cell * 0.12;
+    this.tweens.add({
+      targets: figure,
+      x: x * reach,
+      y: this.cell / 2 + y * reach,
+      duration: 55,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+    });
+    const crate = this.crates.find((c) => c.at === crateCell);
+    // Leave a crate alone that is still arriving, or its landing would be lost.
+    if (!crate || this.tweens.isTweening(crate.sprite)) return;
+    // The crate trembles but stays put.
+    const home = this.toScreen(crate.at);
+    this.tweens.add({
+      targets: crate.sprite,
+      x: home.x + x * this.cell * 0.04,
+      y: home.y + y * this.cell * 0.04,
+      delay: 40,
+      duration: 40,
+      yoyo: true,
+      repeat: 1,
+    });
+  }
+
+  /** A crate arrives on its goal: it lights up, pops, and sends out a ring and sparks. */
+  private land(crate: Crate): void {
+    crate.sprite.setTexture(TEXTURE.crateDone);
+    if (reducedMotion()) return;
+    const { x, y } = crate.sprite;
+    this.tweens.add({
+      targets: crate.sprite,
+      scale: { from: 1.18, to: 1 },
+      duration: 320,
+      ease: 'Back.easeOut',
+    });
+    const ring = this.add.image(x, y, EFFECT.ring).setDepth(DEPTH.effects).setScale(0.4);
+    this.shown.push(ring);
+    this.tweens.add({
+      targets: ring,
+      scale: 1.1,
+      alpha: { from: 0.9, to: 0 },
+      duration: 420,
+      ease: 'Cubic.easeOut',
+      onComplete: () => {
+        this.shown = this.shown.filter((o) => o !== ring);
+        ring.destroy();
+      },
+    });
+    this.sparks?.explode(18, x, y);
+  }
+
+  /** Dust from under both sides of a pushed crate as it scrapes off its cell. */
+  private kickDust(from: number, dir: Direction): void {
+    if (!this.dust || reducedMotion()) return;
+    const { x, y } = this.toScreen(from);
+    const across = STEP[dir].x === 0;
+    const half = this.cell / 2;
+    for (const side of [-1, 1]) {
+      for (const along of [-0.6, 0.1, 0.8]) {
+        const [dx, dy] = across ? [side, along * STEP[dir].y] : [along * STEP[dir].x, side];
+        this.dust.explode(1, x + dx * half, y + dy * half);
+      }
+    }
+  }
+
+  private blink(): void {
+    const { figure } = this;
+    if (!figure || reducedMotion() || this.tweens.isTweening(figure)) return;
+    this.look('blink');
+    this.time.delayedCall(BLINK_MS, () => {
+      // A step may have started, or the level may have been redrawn, in the meantime.
+      if (this.figure === figure && !this.tweens.isTweening(figure)) this.look('stand');
+    });
+  }
+
+  /** Center of a cell. */
   private toScreen(index: number): { x: number; y: number } {
     const { width } = this.state!.level;
     const x = index % width;
     const y = (index - x) / width;
-    return { x: this.originX + x * this.cell, y: this.originY + y * this.cell };
+    return {
+      x: this.originX + (x + 0.5) * this.cell,
+      y: this.originY + (y + 0.5) * this.cell,
+    };
   }
 
   private rebuild(): void {
+    // Before destroying: a finished tween would otherwise touch a destroyed object.
+    this.tweens.killAll();
     for (const obj of this.shown) obj.destroy();
     this.shown = [];
     this.crates = [];
     this.player = null;
+    this.figure = null;
+    this.dust = null;
+    this.sparks = null;
     const state = this.state;
     if (!state) return;
 
@@ -102,7 +312,7 @@ class BoardScene extends Phaser.Scene {
     const viewH = this.scale.height;
     const dpr = window.devicePixelRatio || 1;
     let cell = Math.floor(Math.min(viewW / width, viewH / height, 72 * dpr));
-    // Multiples of 10 keep the 10-unit pixel figure on whole device pixels.
+    // Multiples of 10 keep the 10-unit pixel figure and the cell centers on whole pixels.
     if (cell >= 20) cell -= cell % 10;
     this.cell = Math.max(cell, 4);
     this.originX = Math.floor((viewW - width * this.cell) / 2);
@@ -111,7 +321,7 @@ class BoardScene extends Phaser.Scene {
 
     const add = (key: string, index: number) => {
       const { x, y } = this.toScreen(index);
-      const img = this.add.image(x, y, key).setOrigin(0, 0);
+      const img = this.add.image(x, y, key);
       this.shown.push(img);
       return img;
     };
@@ -120,11 +330,36 @@ class BoardScene extends Phaser.Scene {
     for (const i of visibleWalls(state.level, inside)) add(TEXTURE.wall, i);
     for (const i of inside) add(TEXTURE.floor, i);
     for (const g of goals) add(TEXTURE.goal, g);
+    this.dust = this.add.particles(0, 0, EFFECT.dust, {
+      emitting: false,
+      speed: { min: this.cell * 0.2, max: this.cell * 0.8 },
+      lifespan: { min: 260, max: 460 },
+      scale: { start: 1.1, end: 0.3 },
+      alpha: { start: 1, end: 0 },
+    });
+    this.sparks = this.add.particles(0, 0, EFFECT.spark, {
+      emitting: false,
+      speed: { min: this.cell * 2, max: this.cell * 4.5 },
+      lifespan: { min: 320, max: 620 },
+      scale: { start: 1, end: 0 },
+      gravityY: this.cell * 5,
+    });
+    this.dust.setDepth(DEPTH.effects);
+    this.sparks.setDepth(DEPTH.effects);
+    this.shown.push(this.dust, this.sparks);
     for (const at of state.position.crates) {
       const sprite = add(goals.includes(at) ? TEXTURE.crateDone : TEXTURE.crate, at);
+      sprite.setDepth(DEPTH.crates);
       this.crates.push({ sprite, at });
     }
-    this.player = add(TEXTURE.player, state.position.player);
+    const { x, y } = this.toScreen(state.position.player);
+    // Anchored at the feet, so the figure squashes towards the floor.
+    this.figure = this.add.image(0, this.cell / 2, playerTexture('down', 'stand'));
+    this.figure.setOrigin(0.5, 1);
+    this.look('stand');
+    this.player = this.add.container(x, y, this.figure);
+    this.player.setDepth(DEPTH.player);
+    this.shown.push(this.player);
   }
 }
 
@@ -152,6 +387,7 @@ export class BoardView {
       banner: false,
       roundPixels: true,
       input: { keyboard: false, mouse: false, touch: false, gamepad: false },
+      // Sound goes through the platform layer, so menus have it before Phaser starts.
       audio: { noAudio: true },
       scale: { mode: Phaser.Scale.NONE, width: w, height: h, zoom: 1 / dpr },
       scene: this.scene,
@@ -167,8 +403,8 @@ export class BoardView {
     this.scene.show(state);
   }
 
-  sync(state: GameState): void {
-    this.scene.sync(state);
+  sync(state: GameState, events: readonly GameEvent[]): void {
+    this.scene.sync(state, events);
   }
 
   setLook(colors: BoardColors, style: StyleId): void {

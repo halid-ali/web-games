@@ -1,5 +1,16 @@
 import Phaser from 'phaser';
-import { SPRITE_IDS, sprite, type Shape, type SpriteId, type StyleId } from '../sprites.ts';
+import {
+  FACINGS,
+  POSES,
+  SPRITE_IDS,
+  playerSprite,
+  sprite,
+  type Facing,
+  type Pose,
+  type Shape,
+  type SpriteId,
+  type StyleId,
+} from '../sprites.ts';
 import type { BoardColors } from '../theme.ts';
 
 /** `'#rrggbb'` -> `0xrrggbb`, the number form Phaser's Graphics API takes. */
@@ -15,6 +26,13 @@ export const TEXTURE: Readonly<Record<SpriteId, string>> = {
   crateDone: 'crate-done',
   player: 'player',
 };
+
+/** Goal colored sparks and ring, floor dust in the wall color. */
+export const EFFECT = { spark: 'fx-spark', dust: 'fx-dust', ring: 'fx-ring' } as const;
+
+export function playerTexture(facing: Facing, pose: Pose): string {
+  return `player-${facing}-${pose}`;
+}
 
 function drawShape(
   g: Phaser.GameObjects.Graphics,
@@ -84,16 +102,43 @@ export function createTextures(
 ): void {
   const color = (key: keyof BoardColors) => toPhaserColor(colors[key]);
   const g = scene.make.graphics({}, false);
-  for (const id of SPRITE_IDS) {
-    const key = TEXTURE[id];
+  const replace = (key: string, size: number, draw: () => void) => {
     if (scene.textures.exists(key)) scene.textures.remove(key);
     g.clear();
-    const shapes = sprite(style, id);
-    for (const shape of shapes) drawShape(g, shape, cell, color);
-    g.generateTexture(key, cell, cell);
+    draw();
+    g.generateTexture(key, size, size);
+  };
+  const add = (key: string, shapes: readonly Shape[]) => {
+    replace(key, cell, () => {
+      for (const shape of shapes) drawShape(g, shape, cell, color);
+    });
     if (shapes.some((s) => s.kind === 'pixels')) {
       scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
     }
+  };
+  for (const id of SPRITE_IDS) add(TEXTURE[id], sprite(style, id));
+  for (const facing of FACINGS) {
+    for (const pose of POSES) add(playerTexture(facing, pose), playerSprite(style, facing, pose));
   }
+
+  // Particles and the goal ring follow the style: round, or square like its pixels.
+  const round = style === 'vector';
+  const dot = Math.max(4, Math.round(cell / 5));
+  for (const [key, fill] of [
+    [EFFECT.spark, 'goal'],
+    [EFFECT.dust, 'wall'],
+  ] as const) {
+    replace(key, dot, () => {
+      g.fillStyle(color(fill));
+      if (round) g.fillCircle(dot / 2, dot / 2, dot / 2);
+      else g.fillRect(0, 0, dot, dot);
+    });
+  }
+  const line = cell / 10;
+  replace(EFFECT.ring, cell * 2, () => {
+    g.lineStyle(line, color('goal'));
+    if (round) g.strokeCircle(cell, cell, cell - line);
+    else g.strokeRect(line, line, (cell - line) * 2, (cell - line) * 2);
+  });
   g.destroy();
 }

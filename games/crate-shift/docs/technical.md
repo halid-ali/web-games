@@ -10,12 +10,18 @@ games/crate-shift/
    ├─ main.ts                      dil seçimi, platform, App başlatma
    ├─ i18n.ts                      Türkçe ve İngilizce metinler
    ├─ progress.ts                  en iyi skorlar, kilitler, kayıt
-   ├─ settings.ts                  oyuncu ayarları (renk teması ve stil)
+   ├─ settings.ts                  oyuncu ayarları (renk teması, stil, ses, ses seti)
    ├─ sprites.ts                   karo ve oyuncu şekilleri, iki stil için veri
    ├─ theme.ts                     dört tema, kontrast hesabı
+   ├─ timing.ts                    ses ve animasyonun ortak süreleri
+   ├─ audio/
+   │  ├─ synth.ts                  ses üretimi: ton, gürültü, yankı
+   │  ├─ sound-sets.ts             üç ses seti ve ortak melodiler
+   │  └─ game-sounds.ts            olaydan sese
    ├─ logic/                       SAF: çizim ve tarayıcı yok
    │  ├─ level.ts                  bölüm formatı, oyun alanı, görünür duvarlar
    │  ├─ game.ts                   state, action, reduce
+   │  ├─ events.ts                 bir hamlede ne oldu: itme, oturma, çarpma
    │  ├─ solver.ts                 BFS çözücü, ölü kareler
    │  └─ levels.ts                 10 bölüm
    ├─ render/
@@ -43,8 +49,10 @@ sequenceDiagram
   I->>A: action: move / undo / restart
   A->>L: reduce(state, action)
   L-->>A: yeni state
-  A->>B: sync(state)
+  A->>A: eventsFor(önce, action, sonra)
+  A->>B: sync(state, events)
   B-->>K: animasyon
+  A-->>K: ses ve titreşim
   alt bölüm bitti
     A->>S: saveProgress
     A-->>K: bölüm sonu paneli
@@ -119,7 +127,26 @@ Bugünkü 10 bölümün en büyüğü 0,4 saniyenin altında çözülüyor.
 - **Cihaz çözünürlüğü:** Canvas `CSS boyutu × devicePixelRatio` ile kurulur, `zoom = 1 / dpr` ile CSS boyutuna küçültülür.
 - **Kare boyutu** alana sığan en büyük değer, en fazla 72 CSS piksel, 10'un katına yuvarlanır (piksel adam için).
 - **Karolar çalışma anında çizilir** (`Graphics.generateTexture`). Dış görsel dosyası yok. Ekran boyutu değişince yeniden çizilir.
-- **Animasyon:** Kasalar sıralı tutulduğu için hangi kasanın hareket ettiği önceki ve yeni listeler karşılaştırılarak bulunur. Tek kasa değiştiyse kayarak, birden fazlaysa (baştan başlama) anında yer değiştirir. Hamle süresi 90 ms.
+- **Animasyon:** Kasalar sıralı tutulduğu için hangi kasanın hareket ettiği önceki ve yeni listeler karşılaştırılarak bulunur. Tek kasa değiştiyse kayarak, birden fazlaysa (baştan başlama) anında yer değiştirir. Yürüme 90 ms, itme 120 ms.
+- **Oyuncu** bir kapsayıcı (`Container`) ve içindeki figürden oluşur. Kapsayıcı kareler arasında kayar, figür zıplar, eğilir ve çarpar. İki hareket aynı konumu değiştirmediği için çakışmaz.
+- **Girdi animasyonu beklemez.** Yeni hamle gelince süren animasyon bulunduğu yerden devam eder.
+- **Efektler** kasaların altında çizilir, böylece kıvılcımlar kasanın arkasından çıkar. `prefers-reduced-motion` açıksa çizilmez.
+
+## Ses
+
+```mermaid
+flowchart LR
+  E[logic/events.ts<br/>olaylar] --> C[audio/game-sounds.ts<br/>hangi ses, ne zaman]
+  Y[audio/synth.ts] --> S[audio/sound-sets.ts<br/>ses setleri]
+  S -- örnekler --> P[Platform.audio<br/>Web Audio]
+  C --> P
+```
+
+- **Dosya yok:** Her ses açılışta örnek dizisi olarak hesaplanır. Sayfa takılmasın diye sesler tek tek üretilir. Sadece seçili set hesaplanır, set değişince yenisi üretilir.
+- **Melodi:** Notalar Do majör pentatonik dizide, hangi sırayla çalınırsa çalınsın uyumlu. Kaçıncı kasa oturduysa o nota çalınır, son kasada bölüm sonu ezgisi başlar.
+- **Zamanlama:** Oturma sesi, kasanın hedefe vardığı ana denk gelecek kadar gecikir (`timing.ts`).
+- **Tekrar yormasın diye** yürüme ve itme her seferinde biraz farklı hızda çalınır. Duvara basılı tutunca çarpma en fazla 220 ms'de bir tekrarlanır.
+- **iOS:** Tarayıcı sesi ancak dokunuştan sonra açar, arama gelince ya da arka planda durdurur. Bu yüzden dokunuş dinleyicileri kalıcıdır. Ses türü `ambient`: sessiz moda uyar, oyuncunun müziğini kesmez.
 
 ## Girdi
 
@@ -185,12 +212,14 @@ flowchart LR
 | --- | --- |
 | `logic/level.test.ts` | Ayrıştırma, hatalı bölümler, oyun alanı, görünür duvarlar |
 | `logic/game.test.ts` | Yürüme, itme, engeller, bitirme, geri al, baştan, JSON |
+| `logic/events.test.ts` | Adım, itme, oturma, çıkma, çarpma, geri al, bitiş olayları |
+| `audio/audio.test.ts` | Her sette bütün sesler, kırpılma ve tık sesi yok, melodi sırası |
 | `logic/solver.test.ts` | En az itme, çözümsüz durumlar, ara durumdan çözme, ölü kareler |
 | `logic/levels.test.ts` | Her bölüm benzersiz, çözülebilir, zorluk sırasında |
 | `progress.test.ts` | Daha iyi skor, kilitler, kaydet / yükle, bozuk veri |
 | `ui/input.test.ts` | Kaydırma yönü ve eşik |
 | `ui/thumbnail.test.ts` | Önizleme SVG'si |
 | `theme.test.ts` | Her temanın kontrastı, renk biçimi, CSS blokları, renklerin tek dosyada kalması |
-| `settings.test.ts` | Tema ve stil kaydı, eski kayıtlar, bilinmeyen değer ve bozuk veri |
-| `sprites.test.ts` | Her stilde bütün şekiller, karenin içinde kalma, geçerli renk anahtarları |
+| `settings.test.ts` | Tema, stil, ses ve ses seti kaydı, eski kayıtlar, bilinmeyen değer ve bozuk veri |
+| `sprites.test.ts` | Her stilde bütün şekiller ve oyuncu pozları, karenin içinde kalma, geçerli renk anahtarları |
 | `ui/sprite-svg.test.ts` | Şekillerin SVG'ye çevrilmesi |

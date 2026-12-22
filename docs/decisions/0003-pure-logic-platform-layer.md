@@ -9,7 +9,7 @@
 ## Karar
 
 1. **Oyun mantığı saf bir reducer:** `(state, action) => state`. State JSON'a çevrilebilir, rastgelelik seed'li RNG ile yapılır.
-2. **Platforma göre değişen her şey** (kayıt, titreşim) `@web-games/core` içindeki `Platform` arayüzünün arkasındadır. Oyunlar `localStorage` ya da `navigator` kullanmaz.
+2. **Platforma göre değişen her şey** (kayıt, titreşim, ses) `@web-games/core` içindeki `Platform` arayüzünün arkasındadır. Oyunlar `localStorage` ya da `navigator` kullanmaz.
 3. ESLint, `logic/` klasöründe Phaser, Three.js ve tarayıcı global'lerini yasaklar.
 
 ```mermaid

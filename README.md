@@ -12,7 +12,7 @@ so they can later ship to app stores.
 ## Layout
 
 ```
-packages/core/       shared code: seeded RNG, platform layer (storage, haptics)
+packages/core/       shared code: seeded RNG, platform layer (storage, haptics, audio)
 games/crate-shift/   Crate Shift (Vite app)
   src/logic/         pure game rules, solver and levels (no rendering)
   src/render/        Phaser board drawing and animation

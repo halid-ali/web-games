@@ -7,23 +7,29 @@ describe('settings', () => {
     expect(await loadSettings(createMemoryStorage())).toEqual(DEFAULT_SETTINGS);
   });
 
-  it('saves and loads the theme and style', async () => {
+  it('saves and loads every setting', async () => {
     const storage = createMemoryStorage();
-    await saveSettings(storage, { theme: 'forest', style: 'halfPixel' });
-    expect(await loadSettings(storage)).toEqual({ theme: 'forest', style: 'halfPixel' });
+    const settings = {
+      theme: 'forest',
+      style: 'halfPixel',
+      sound: false,
+      soundSet: 'crystal',
+    } as const;
+    await saveSettings(storage, settings);
+    expect(await loadSettings(storage)).toEqual(settings);
   });
 
-  it('keeps the theme of a save from before styles existed', async () => {
+  it('keeps the theme of a save from before styles and sound existed', async () => {
     const storage = createMemoryStorage();
     await storage.set('settings.v1', '{"theme":"day"}');
-    expect(await loadSettings(storage)).toEqual({ theme: 'day', style: DEFAULT_SETTINGS.style });
+    expect(await loadSettings(storage)).toEqual({ ...DEFAULT_SETTINGS, theme: 'day' });
   });
 
   it('ignores unknown values and broken data', async () => {
     const storage = createMemoryStorage();
     for (const raw of [
       '{"theme":"purple","style":"pixel"}',
-      '{"theme":3,"style":null}',
+      '{"theme":3,"style":null,"sound":"no","soundSet":"jazz"}',
       'null',
       '[]',
       '{not json',

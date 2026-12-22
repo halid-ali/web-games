@@ -29,7 +29,7 @@ flowchart TB
   UI["UI · DOM<br/>ekranlar, butonlar, girdi"]
   R["Render · Phaser<br/>sadece çizer ve animasyon yapar"]
   L["Logic · saf TypeScript<br/>(state, action) → state"]
-  C["Core · ortak paket<br/>RNG, platform: kayıt, titreşim"]
+  C["Core · ortak paket<br/>RNG, platform: kayıt, titreşim, ses"]
   UI --> L
   UI --> R
   R --> L

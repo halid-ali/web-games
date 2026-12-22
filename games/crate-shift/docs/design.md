@@ -51,6 +51,10 @@ Keskin görünmesi için kare boyutu 10'un katına yuvarlanıyor. Böylece her f
 
 Piksel adamın aynı silüeti, yuvarlatılmış parçalarla: geniş kafa ve iki göz, gömlek, yanlarda kollar, ayakkabılı iki bacak. Stil değiştiren oyuncu aynı karakteri tanır. 20 piksellik karede de kafa, kollar ve bacaklar seçiliyor.
 
+### Pozlar
+
+Oyuncunun üç yönü (aşağı, yukarı, yan; sol, yanın aynası) ve dört pozu var: duruş, sol adım, sağ adım, göz kırpma. Yukarı bakarken yüzü görünmez. Pozlar iki stilde de aynı fikirle çizilir.
+
 ### Kasa: çapraz takviyeli
 
 Çerçeve ve köşeden köşeye "X". 20 piksel gibi küçük bir boyutta bile kasa olarak okunuyor. Hedefe oturunca rengi değişiyor. Bu iki renk arasında hem ton hem açıklık farkı var.
@@ -58,6 +62,29 @@ Piksel adamın aynı silüeti, yuvarlatılmış parçalarla: geniş kafa ve iki 
 ### Duvar: tuğla
 
 Zemin üzerinde iki yatay ve dört dikey harç çizgisi. Desen, renk farkı az olsa bile duvarı zeminden ayırıyor.
+
+## Hareket ve efektler
+
+| Olay | Görüntü | Ses |
+| --- | --- | --- |
+| Yürüme | Küçük zıplama, adım pozu | Hafif tıkırtı, iki çeşit |
+| İtme | Öne eğilme, kasanın iki yanından toz | Sürtünme ve tok vuruş |
+| Hedefe oturma | Kasa büyüyüp yerine oturur, halka ve kıvılcım | Melodinin sıradaki notası |
+| Çarpma | İleri atılıp geri gelme, kasa titrer | Boğuk vuruş |
+| Bölüm sonu | Son kasanın efekti, sonra panel | Yükselen ezgi ve akor |
+| Baştan | Kasalar ve oyuncu büyüyerek belirir | İnen notalar |
+
+Efektler temanın kendi renklerini kullanır: kıvılcım ve halka hedef renginde, toz duvar renginde. Yarı piksel stilinde ikisi de karedir.
+
+### Ses setleri
+
+Üçü de aynı melodileri çalar, sadece çalgı değişir. Oyuncu "Görünüm ve ses" panelinden seçer.
+
+| Set | Karakter |
+| --- | --- |
+| **Retro** (varsayılan) | 8-bit konsol, kare dalga |
+| Ahşap | Marimba, tahta tıkırtısı |
+| Kristal | Cam çan, yumuşak hava sesi |
 
 ## Ekranlar
 
@@ -81,6 +108,7 @@ Her tasarım kararı taslaklarla verildi. İlk genel stil tam ekran taslaklarla,
 | Skor etiketi | "23 · 4", "23 hamle · 4 itme", sadece "23 hamle" | **"23 hamle · 4 itme"** | 18 Aralık 2026 |
 | Renk teması | Mor (eski), Depo, Gece, Gündüz, Orman | **Dördü de, oyuncu seçer.** Varsayılan Gece. Mor kontrast kontrollerinden kaldı ([C12](/crate-shift/issues#c12)) | 19 Aralık 2026 |
 | Stil uyumu | A: hepsi piksel, B: yarı piksel, C: hepsi vektör | **B ve C, oyuncu seçer.** Varsayılan C (Vektör). Şimdiki karışık görünüm kalktı | 19 Aralık 2026 |
+| Ses seti | Ahşap, Kristal, Retro | **Üçü de, oyuncu seçer.** Varsayılan Retro | 22 Aralık 2026 |
 | Vektör oyuncu | Yumuşak piksel, kapsül, depocu, çizgili | **Yumuşak piksel.** İlk vektör figürün kolları ve bacakları yoktu, piksel adama benzemiyordu | 19 Aralık 2026 |
 
 > [!NOTE]

@@ -11,7 +11,7 @@ designed so it can later be wrapped with Capacitor for the App Store and Play St
   multiplayer server later.
 - **Render only draws.** `games/<game>/src/render/` draws state with Phaser. Input, HUD and
   menus live in the DOM (`src/ui/`): sharper text, accessible, easy to lay out on any screen.
-- **Platform differences go through `@web-games/core`'s `Platform`** (storage, haptics).
+- **Platform differences go through `@web-games/core`'s `Platform`** (storage, haptics, audio).
   Games never call `localStorage` or `navigator` directly, so a native platform can be
   swapped in later.
 - Randomness uses the seeded `createRng` from core, never `Math.random()` in logic.

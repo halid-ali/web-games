@@ -4,10 +4,21 @@
 
 | Sıra | İş | Durum | Not |
 | --- | --- | --- | --- |
-| 1 | Gerçek cihazda doğrulama | <Badge type="warning">Bekliyor</Badge> | Offline, ana ekrana ekleme, Türkçe metinler, "Oyunlar" bağlantısının gizlenmesi |
+| 1 | Gerçek cihazda doğrulama | <Badge type="warning">Bekliyor</Badge> | Ses, offline, ana ekrana ekleme, Türkçe metinler, "Oyunlar" bağlantısının gizlenmesi |
 | 2 | Zorluk ayarı | <Badge type="info">Planlandı</Badge> | Bölümler şu an kolay tarafta. Oynanarak ayarlanacak |
 | 3 | Yeni bölümler | <Badge type="info">Planlandı</Badge> | Çözücü her yeni bölümü testte doğruluyor |
-| 4 | Ses efektleri | <Badge type="info">Fikir</Badge> | Adım, itme, bölüm sonu |
+| 4 | Oyun hissi paketleri | <Badge type="warning">Sürüyor</Badge> | Aşağıdaki listeye bakın |
+
+## Oyun hissi paketleri {#oyun-hissi}
+
+Oyun doğru çalışıyor ama oyuncuya az tepki veriyordu. Her paket ayrı bir PR.
+
+1. ~~His ve ses~~ Yapıldı (PR #10): olaylar, animasyonlar, efektler, sesler.
+2. **Zafer anı:** ışık dalgası, konfeti, 3 yıldız. Çözücü en az itme sayısını zaten biliyor.
+3. **Dokunarak yürüme:** boş kareye dokununca oyuncu oraya yürür, kasa itmez. Böylece [C4](/crate-shift/issues#c4)'teki yanlış itme riski doğmaz.
+4. **Atmosfer:** gölge, derinlik, temaya özel arka plan, canlı açılış, müzik.
+5. **İçerik:** daha çok ve daha zor bölüm, ipucu butonu.
+6. **Yeni mekanik:** örneğin buzlu zemin.
 
 ## Renk teması ve stil {#renk-temasi}
 

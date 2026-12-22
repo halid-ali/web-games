@@ -12,6 +12,18 @@ export const ICONS = {
     '<path d="M12 3a9 9 0 100 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 005-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
   ),
   close: icon('<path d="M6 6l12 12M18 6L6 18"/>'),
+  soundOn: icon(
+    '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 010 6M18 6.5a8 8 0 010 11"/>',
+  ),
+  soundOff: icon(
+    '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
+  ),
+  // Sound sets: a square wave, marimba bars and a bell.
+  retro: icon('<path d="M2 16h4V8h5v8h5V8h6"/>'),
+  wood: icon('<path d="M5 4v16M10 6v12M15 7.5v9M20 9v6"/>'),
+  crystal: icon(
+    '<path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 1.5h-15z"/><path d="M12 5V3M10.5 21h3"/>',
+  ),
   trophy: icon(
     '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M17 6h2.5a1.5 1.5 0 010 3H17M7 6H4.5a1.5 1.5 0 000 3H7"/>',
   ),
