@@ -5,8 +5,8 @@
 | Sıra | İş | Durum | Not |
 | --- | --- | --- | --- |
 | 1 | Gerçek cihazda doğrulama | <Badge type="warning">Bekliyor</Badge> | Ses, offline, ana ekrana ekleme, Türkçe metinler, "Oyunlar" bağlantısının gizlenmesi |
-| 2 | Zorluk ayarı | <Badge type="info">Planlandı</Badge> | Bölümler şu an kolay tarafta. Oynanarak ayarlanacak |
-| 3 | Yeni bölümler | <Badge type="info">Planlandı</Badge> | Çözücü her yeni bölümü testte doğruluyor |
+| 2 | Zorluk ayarı | <Badge type="info">Planlandı</Badge> | Yeni bölümler ölçülerle seçildi. Oynanarak ayarlanacak |
+| 3 | Yeni bölümler | <Badge type="tip">Tamam</Badge> | 20 yeni bölüm, PR #13 |
 | 4 | Oyun hissi paketleri | <Badge type="warning">Sürüyor</Badge> | Aşağıdaki listeye bakın |
 
 ## Oyun hissi paketleri {#oyun-hissi}
@@ -17,7 +17,7 @@ Oyun doğru çalışıyor ama oyuncuya az tepki veriyordu. Her paket ayrı bir P
 2. ~~Zafer anı~~ Yapıldı (PR #11): ışık dalgası, konfeti, 3 yıldız.
 3. ~~Dokunarak yürüme~~ Yapıldı (PR #12): boş kareye dokununca yürür, yandaki kasaya dokununca iter.
 4. **Atmosfer:** gölge, derinlik, temaya özel arka plan, canlı açılış, müzik.
-5. **İçerik:** daha çok ve daha zor bölüm, ipucu butonu.
+5. **İçerik:** 20 yeni bölüm yapıldı (PR #13). Sırada ipucu butonu var.
 6. **Yeni mekanik:** örneğin buzlu zemin.
 
 ## Renk teması ve stil {#renk-temasi}

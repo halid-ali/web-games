@@ -6,6 +6,7 @@
 games/crate-shift/
 ├─ index.html, vite.config.ts      Vite ve PWA ayarları (base: './')
 ├─ pwa-assets.config.ts            ikonlar public/icon.svg'den üretilir
+├─ tools/                          bölüm üreticisi (oyuna dahil değil)
 └─ src/
    ├─ main.ts                      dil seçimi, platform, App başlatma
    ├─ i18n.ts                      Türkçe ve İngilizce metinler
@@ -26,7 +27,7 @@ games/crate-shift/
    │  ├─ path.ts                   en kısa yürüyüş, dokunuşun anlamı
    │  ├─ solver.ts                 BFS çözücü, ölü kareler, en az hamle
    │  ├─ stars.ts                  hamle sayısından yıldız
-   │  └─ levels.ts                 10 bölüm
+   │  └─ levels.ts                 30 bölüm, üç grup
    ├─ render/
    │  ├─ board-view.ts             Phaser sahnesi, animasyon
    │  └─ textures.ts               sprites.ts şekillerini Phaser ile çizer
@@ -125,7 +126,7 @@ flowchart LR
   D -- hayır --> A[Kuyruğa ekle] --> Q
 ```
 
-Bugünkü 10 bölümün en büyüğü 0,4 saniyenin altında çözülüyor.
+Bugünkü 30 bölümün en ağırı bilgisayarda yaklaşık 0,4 saniyede çözülüyor.
 
 ## Yıldızlar
 
@@ -189,7 +190,7 @@ flowchart LR
 | Anahtar | `crate-shift:progress.v1` |
 | Biçim | `{"best": {"cs-03": {"moves": 23, "pushes": 4}}}` |
 | Daha iyi skor | Daha az hamle, eşitlikte daha az itme |
-| Kilit kuralı | İlk bölüm açık. Diğerleri, önceki bölüm çözülünce açılır |
+| Kilit kuralı | Çözülenler ve çözülmemiş ilk üç bölüm açık |
 | Bozuk veri | Yok sayılır, geçerli kayıtlar korunur |
 
 Kayıt `Platform.storage` üzerinden yapılır. `localStorage` çalışmazsa (örneğin gizli sekme) bellekte tutulur.

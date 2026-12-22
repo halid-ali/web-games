@@ -15,5 +15,5 @@
     "noEmit": true,
     "types": []
   },
-  "include": ["packages/*/src", "games/*/src", "games/*/*.ts", "*.ts"]
+  "include": ["packages/*/src", "games/*/src", "games/*/*.ts", "games/*/tools", "*.ts"]
 }

@@ -10,7 +10,7 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | Ses (PR #10 ile değişti) | Platform katmanında ses servisi | **Phaser'ın ses yöneticisi.** iOS'ta ilk dokunuşta sesi açma sorununu çözüyor, Capacitor'da da çalışıyor | #2 |
 | Piksel figürün keskinliği | Serbest ölçek | **Kare boyutu 10'un katı**, en yakın komşu filtresi | #2 |
 | En iyi skor | Sadece hamle, sadece itme | **Önce hamle, eşitlikte itme** | #2 |
-| Bölüm kilitleri | Hepsi açık | **Sırayla açılır.** Zorluk sırasını korur | #2 |
+| Bölüm kilitleri (PR #13 ile değişti) | Hepsi açık | **Sırayla açılır.** Zorluk sırasını korur | #2 |
 | Dil | Sadece Türkçe | **Cihazın diline göre Türkçe veya İngilizce** | #2 |
 | Kaydırma davranışı | Sürüklemeye devam ettikçe adım | **Bir kaydırma = bir adım** ([C4](/crate-shift/issues#c4)) | #3 |
 | Duvar görünümü | 6 seçenek | **Tuğla** ([C5](/crate-shift/issues#c5)) | #3 |
@@ -35,3 +35,6 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | Konfeti | Phaser parçacıkları | **Ekranı kaplayan ayrı bir 2D canvas** (`ui/confetti.ts`). Panelin önünde yağması gerekiyor, panel ise Phaser tahtasını örtüyor | #11 |
 | Dokunarak yürüme ve kasalar | Yol üstündeki kasayı itmek | **Yürüyüş kasaya hiç dokunmaz.** Sadece yandaki kasa, tek kare itilir. [C4](/crate-shift/issues#c4)'teki istenmeyen itme riski geri gelmiyor | #12 |
 | Uzun yürüyüşün state'i | Tek bir "yürü" action'ı, oyuncu hemen hedefte | **Adım adım, bağlı hamleler** (`joined`). Yeni komut oyuncuyu olduğu yerde durduruyor ve atılmayan adımlar sayılmıyor. Geri al yine tek seferde | #12 |
+| Yeni bölümlerin kaynağı | Hepsini elle çizmek; hazır koleksiyonlar | **Kendi üreticimiz, seçim elle.** Özgün ve zor bölümler hızla çıkıyor. Hazır koleksiyonlar başkasının eseri. Bedeli: eğlenceyi ölçemiyor, oynayarak ayıklamak gerekiyor | #13 |
+| Bölüm kilidi | Sırayla açılır (#2); hepsi açık | **Çözülmemiş ilk üç bölüm açık.** Tek zor bölüm oyunu bitirmiyor, zorluk sırası da korunuyor | #13 |
+| Masaüstünde kaydırma | Kaydırmasız liste ([C6](/crate-shift/issues#c6)) | **30 bölümle kaydırma kaçınılmaz.** Onun yerine liste doğru yerde açılıyor | #13 |
