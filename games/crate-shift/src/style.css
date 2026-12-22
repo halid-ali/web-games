@@ -120,6 +120,18 @@ svg {
   font-variant-numeric: tabular-nums;
 }
 
+.progress-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.progress-stars svg {
+  width: 14px;
+  height: 14px;
+  color: var(--accent-soft);
+}
+
 .progress-bar {
   width: 96px;
   height: 6px;
@@ -424,6 +436,150 @@ svg {
 
 .panel .btn.primary {
   background: var(--accent);
+}
+
+/* The main button gets its own row, the others share the next one. */
+.overlay .actions {
+  flex-wrap: wrap;
+}
+
+.overlay .btn.primary {
+  flex-basis: 100%;
+}
+
+.overlay:not([hidden]) {
+  animation: appear 0.18s ease-out;
+}
+
+.overlay .panel {
+  animation: rise 0.32s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.record {
+  animation: pop 0.5s 1s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
+}
+
+/* Stars: an empty one, with a filled one on top when it is earned. */
+.stars {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.star {
+  display: grid;
+  color: var(--panel-strong);
+}
+
+.star svg {
+  width: 16px;
+  height: 16px;
+}
+
+.star.on {
+  color: var(--accent-soft);
+}
+
+.card .stars {
+  padding: 0 4px;
+}
+
+.card.current .star {
+  color: var(--accent-text-soft);
+  opacity: 0.45;
+}
+
+.stars.big {
+  gap: 6px;
+  margin: 6px 0 10px;
+}
+
+.stars.big .star {
+  position: relative;
+  color: var(--panel-strong);
+}
+
+.stars.big .star svg {
+  width: 52px;
+  height: 52px;
+}
+
+/* The middle star stands higher. */
+.stars.big .star:nth-child(2) {
+  transform: translateY(-8px);
+}
+
+.stars.big .star.on svg {
+  color: var(--accent);
+  animation: star 0.45s cubic-bezier(0.2, 1.7, 0.4, 1) backwards;
+  animation-delay: inherit;
+}
+
+.stars.big .star.on::before {
+  content: '';
+  position: absolute;
+  inset: 22px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--accent-soft);
+  opacity: 0;
+  animation: ping 0.6s ease-out;
+  animation-delay: inherit;
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.confetti[hidden] {
+  display: none;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(24px) scale(0.94);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes star {
+  from {
+    transform: scale(0) rotate(-140deg);
+  }
+}
+
+@keyframes ping {
+  /* Waits for the star to land. */
+  0%,
+  20% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+
+  to {
+    transform: scale(5);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .overlay * {
+    animation: none !important;
+  }
 }
 
 /* Theme picker */

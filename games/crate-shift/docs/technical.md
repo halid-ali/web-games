@@ -13,6 +13,7 @@ games/crate-shift/
    ├─ settings.ts                  oyuncu ayarları (renk teması, stil, ses, ses seti)
    ├─ sprites.ts                   karo ve oyuncu şekilleri, iki stil için veri
    ├─ theme.ts                     dört tema, kontrast hesabı
+   ├─ motion.ts                    "hareketi azalt" ayarı
    ├─ timing.ts                    ses ve animasyonun ortak süreleri
    ├─ audio/
    │  ├─ synth.ts                  ses üretimi: ton, gürültü, yankı
@@ -22,13 +23,16 @@ games/crate-shift/
    │  ├─ level.ts                  bölüm formatı, oyun alanı, görünür duvarlar
    │  ├─ game.ts                   state, action, reduce
    │  ├─ events.ts                 bir hamlede ne oldu: itme, oturma, çarpma
-   │  ├─ solver.ts                 BFS çözücü, ölü kareler
+   │  ├─ solver.ts                 BFS çözücü, ölü kareler, en az hamle
+   │  ├─ stars.ts                  hamle sayısından yıldız
    │  └─ levels.ts                 10 bölüm
    ├─ render/
    │  ├─ board-view.ts             Phaser sahnesi, animasyon
    │  └─ textures.ts               sprites.ts şekillerini Phaser ile çizer
    └─ ui/
       ├─ app.ts                    ekranlar, durum, navigasyon
+      ├─ confetti.ts               ekranı kaplayan konfeti (2D canvas)
+      ├─ skippable.ts              atlanabilen bekleme
       ├─ input.ts                  klavye ve kaydırma
       ├─ thumbnail.ts              kartlardaki SVG harita
       ├─ sprite-svg.ts             sprites.ts şekillerini SVG'ye çevirir (seçici)
@@ -120,6 +124,25 @@ flowchart LR
 ```
 
 Bugünkü 10 bölümün en büyüğü 0,4 saniyenin altında çözülüyor.
+
+## Yıldızlar
+
+`starsFor(hamle, bestMoves)` en iyi çözümle karşılaştırır: en fazla %10 fazlası 3, en fazla %50 fazlası 2, gerisi 1 yıldız. `bestMoves` her bölümün verisinde yazılıdır. `fewestMoves` bütün konumları adım adım tarar ve test her bölümün değerini bununla doğrular. Oyun sırasında bu hesap yapılmaz.
+
+## Bölüm sonu
+
+```mermaid
+flowchart LR
+  P[Son itme] --> L[Kasa oturur<br/>120 ms]
+  L --> K[Tahta kutlar<br/>konfeti, 1,6 sn]
+  K --> N[Panel açılır]
+  N --> Y[Yıldızlar<br/>300 ms arayla]
+  P -. "350 ms sonra dokunma veya tuş" .-> N
+```
+
+- Kutlama sürerken tuşlar başka yere gitmez. Yoksa Enter hem kutlamayı atlar hem de yeni açılan paneldeki "Sonraki bölüm" butonuna basardı.
+- Basılı tutulan tuş atlama sayılmaz, çünkü son hamleden kalmış olabilir.
+- Bölümden çıkılırsa kutlama iptal edilir ve panel açılmaz.
 
 ## Çizim
 
@@ -215,7 +238,8 @@ flowchart LR
 | `logic/events.test.ts` | Adım, itme, oturma, çıkma, çarpma, geri al, bitiş olayları |
 | `audio/audio.test.ts` | Her sette bütün sesler, kırpılma ve tık sesi yok, melodi sırası |
 | `logic/solver.test.ts` | En az itme, çözümsüz durumlar, ara durumdan çözme, ölü kareler |
-| `logic/levels.test.ts` | Her bölüm benzersiz, çözülebilir, zorluk sırasında |
+| `logic/levels.test.ts` | Her bölüm benzersiz, çözülebilir, zorluk sırasında, en az hamle sayısı doğru |
+| `logic/stars.test.ts` | Yıldız sınırları |
 | `progress.test.ts` | Daha iyi skor, kilitler, kaydet / yükle, bozuk veri |
 | `ui/input.test.ts` | Kaydırma yönü ve eşik |
 | `ui/thumbnail.test.ts` | Önizleme SVG'si |

@@ -29,3 +29,7 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | Seslerin kaynağı | Ses dosyaları, hazır ses kütüphaneleri | **Kodla üretim** (`audio/synth.ts`). Özgün, indirme yok, offline hazır, testle denetleniyor. Bedeli: ahşap sürtünmesi gerçek kayıt kadar doğal olmayabilir | #10 |
 | Efektlerin tetiklenmesi | Çizim, ses ve titreşim state farkını ayrı ayrı bulsun | **Tek olay listesi** (`logic/events.ts`). Üçü aynı olaya tepki veriyor, saf olduğu için test ediliyor | #10 |
 | Ses setleri | Tek set seçmek | **Üç set, oyuncu seçer. Varsayılan Retro.** Setler bir dinleme sayfasında karşılaştırıldı. Melodiler ortak olduğu için ek setin maliyeti sadece yeni bir çalgı tanımı | #10 |
+| Yıldızların ölçüsü | En az itme | **En az hamle.** En iyi skor da önce hamleye bakıyor. İkisi farklı çözümlerden gelebiliyor: 5. bölümde 26 hamle 8 itme istiyor, en az itme ise 6. İtmeye baksaydı rekor kıran oyuncu yıldız kaybedebilirdi | #11 |
+| Yıldız payı | 3 yıldız için tam en iyi çözüm | **%10 pay.** Tek hamle yüzünden yıldız kaçırmak keyif kaçırır | #11 |
+| Yıldızların kaydı | Yıldızları ayrıca kaydetmek | **Kayıtlı en iyi hamleden hesaplanır.** Eski kayıtlar da yıldız alıyor, kural değişirse kayıt değişmiyor | #11 |
+| Konfeti | Phaser parçacıkları | **Ekranı kaplayan ayrı bir 2D canvas** (`ui/confetti.ts`). Panelin önünde yağması gerekiyor, panel ise Phaser tahtasını örtüyor | #11 |

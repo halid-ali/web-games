@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isSolved, newGame, reduce } from './game.ts';
 import { LEVELS } from './levels.ts';
-import { solve } from './solver.ts';
+import { fewestMoves, solve } from './solver.ts';
 
 describe('LEVELS', () => {
   it('has unique ids, names and maps', () => {
@@ -22,6 +22,10 @@ describe('LEVELS', () => {
       newGame(level),
     );
     expect(isSolved(level, end.position)).toBe(true);
+  });
+
+  it.each(LEVELS.map((l) => [l.id, l] as const))('%s states its fewest moves', (_, info) => {
+    expect(info.bestMoves).toBe(fewestMoves(info.level));
   });
 
   it('is ordered from fewest to most pushes', () => {

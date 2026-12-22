@@ -53,7 +53,7 @@ Piksel adamın aynı silüeti, yuvarlatılmış parçalarla: geniş kafa ve iki 
 
 ### Pozlar
 
-Oyuncunun üç yönü (aşağı, yukarı, yan; sol, yanın aynası) ve dört pozu var: duruş, sol adım, sağ adım, göz kırpma. Yukarı bakarken yüzü görünmez. Pozlar iki stilde de aynı fikirle çizilir.
+Oyuncunun üç yönü (aşağı, yukarı, yan; sol, yanın aynası) ve beş pozu var: duruş, sol adım, sağ adım, göz kırpma, sevinç. Yukarı bakarken yüzü görünmez. Pozlar iki stilde de aynı fikirle çizilir.
 
 ### Kasa: çapraz takviyeli
 
@@ -71,7 +71,9 @@ Zemin üzerinde iki yatay ve dört dikey harç çizgisi. Desen, renk farkı az o
 | İtme | Öne eğilme, kasanın iki yanından toz | Sürtünme ve tok vuruş |
 | Hedefe oturma | Kasa büyüyüp yerine oturur, halka ve kıvılcım | Melodinin sıradaki notası |
 | Çarpma | İleri atılıp geri gelme, kasa titrer | Boğuk vuruş |
-| Bölüm sonu | Son kasanın efekti, sonra panel | Yükselen ezgi ve akor |
+| Bölüm sonu | Işık dalgası, zıplayan kasalar, kollarını kaldıran oyuncu, konfeti | Yükselen ezgi ve akor |
+| Yıldız | Dönerek yerine oturur, etrafına ışık halkası yayılır | Her yıldızda daha tiz bir nota |
+| Yeni rekor | Yazı büyüyerek belirir, ikinci konfeti | Hızlı, parlak bir ezgi |
 | Baştan | Kasalar ve oyuncu büyüyerek belirir | İnen notalar |
 
 Efektler temanın kendi renklerini kullanır: kıvılcım ve halka hedef renginde, toz duvar renginde. Yarı piksel stilinde ikisi de karedir.

@@ -29,6 +29,10 @@ export const SOUND_IDS = [
   'dock6',
   'undock',
   'solved',
+  'star1',
+  'star2',
+  'star3',
+  'record',
   'undo',
   'restart',
   'tap',
@@ -235,6 +239,9 @@ export function soundMakers(set: SoundSetId): Record<SoundId, () => Samples> {
   const dock = (freq: number) =>
     finish(echo(mix({ sound: play.note(freq, 1) }, { sound: play.land(), gain: 0.45 })), 0.6);
 
+  const star = (freq: number) =>
+    finish(echo(mix({ sound: play.note(freq, 0.7) }, { sound: play.land(), gain: 0.6 })), 0.5);
+
   return {
     step1: () => finish(play.step(0), 0.16),
     step2: () => finish(play.step(1), 0.16),
@@ -270,6 +277,10 @@ export function soundMakers(set: SoundSetId): Record<SoundId, () => Samples> {
         ),
         0.75,
       ),
+    star1: () => star(G5),
+    star2: () => star(C6),
+    star3: () => star(E6),
+    record: () => finish(echo(mix(...run(play, [C6, D6, E6, G6, E6, G6], 0.075, 0.6)), 0.3), 0.5),
     undo: () => finish(mix(...run(play, [D5, G4], 0.045, 0.2)), 0.22),
     restart: () => finish(mix(...run(play, [A5, G5, E5, D5, C5], 0.035, 0.25)), 0.3),
     tap: () => finish(play.note(A5, 0.12), 0.2),

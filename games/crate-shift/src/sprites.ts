@@ -72,9 +72,9 @@ export function isStyleId(value: unknown): value is StyleId {
 /** Where the player looks. 'side' faces right; the renderer mirrors it for left. */
 export type Facing = 'down' | 'up' | 'side';
 export const FACINGS: readonly Facing[] = ['down', 'up', 'side'];
-/** Standing, a foot lifted, or eyes closed. */
-export type Pose = 'stand' | 'left' | 'right' | 'blink';
-export const POSES: readonly Pose[] = ['stand', 'left', 'right', 'blink'];
+/** Standing, a foot lifted, eyes closed, or arms up after solving a level. */
+export type Pose = 'stand' | 'left' | 'right' | 'blink' | 'cheer';
+export const POSES: readonly Pose[] = ['stand', 'left', 'right', 'blink', 'cheer'];
 
 const PIXEL_EYES: Readonly<Record<Facing, string>> = {
   down: '.XoXXoX.',
@@ -86,22 +86,39 @@ const PIXEL_LEGS: Readonly<Record<Pose, readonly [string, string]>> = {
   left: ['.BB..B..', '.....BB.'],
   right: ['..B..BB.', '.BB.....'],
   blink: ['..B..B..', '.BB..BB.'],
+  cheer: ['..B..B..', '.BB..BB.'],
 };
+/** Two pixels wider than the other poses, to fit the raised arms. */
+const PIXEL_CHEER: readonly string[] = [
+  'X..XXXX..X',
+  'X.XXXXXX.X',
+  'X.XoXXoX.X',
+  'XX.XXXX.XX',
+  '.XXBBBBXX.',
+  '...BBBB...',
+  '...BBBB...',
+  '...B..B...',
+  '..BB..BB..',
+];
 
 /** 8 x 9 pixel figure. X = skin, o = eye, B = shirt. */
 function pixelMan(facing: Facing, pose: Pose): Shape {
+  const rows =
+    pose === 'cheer'
+      ? PIXEL_CHEER
+      : [
+          '..XXXX..',
+          '.XXXXXX.',
+          pose === 'blink' ? PIXEL_EYES.up : PIXEL_EYES[facing],
+          '..XXXX..',
+          'XXBBBBXX',
+          'X.BBBB.X',
+          '..BBBB..',
+          ...PIXEL_LEGS[pose],
+        ];
   return {
     kind: 'pixels',
-    rows: [
-      '..XXXX..',
-      '.XXXXXX.',
-      pose === 'blink' ? PIXEL_EYES.up : PIXEL_EYES[facing],
-      '..XXXX..',
-      'XXBBBBXX',
-      'X.BBBB.X',
-      '..BBBB..',
-      ...PIXEL_LEGS[pose],
-    ],
+    rows,
     colors: { X: 'playerSkin', o: 'playerEye', B: 'playerShirt' },
   };
 }
@@ -116,10 +133,20 @@ const SOFT_EYES: Readonly<Record<Facing, readonly number[]>> = {
 function softMan(facing: Facing, pose: Pose): readonly Shape[] {
   const lift = (foot: Pose) => (pose === foot ? 1.8 : 0);
   const [l, r] = [lift('left'), lift('right')];
-  // Arms swing against the legs.
+  const arms: readonly Shape[] =
+    pose === 'cheer'
+      ? [
+          { kind: 'rect', x: 0.4, y: 2, w: 2.8, h: 8.4, r: 1.4, fill: 'playerSkin' },
+          { kind: 'rect', x: 16.8, y: 2, w: 2.8, h: 8.4, r: 1.4, fill: 'playerSkin' },
+          { kind: 'rect', x: 0.4, y: 8.4, w: 19.2, h: 2.8, r: 1.4, fill: 'playerSkin' },
+        ]
+      : [
+          // Arms swing against the legs.
+          { kind: 'rect', x: 1.6, y: 8.6 - r / 2, w: 3, h: 5.8, r: 1.5, fill: 'playerSkin' },
+          { kind: 'rect', x: 15.4, y: 8.6 - l / 2, w: 3, h: 5.8, r: 1.5, fill: 'playerSkin' },
+        ];
   return [
-    { kind: 'rect', x: 1.6, y: 8.6 - r / 2, w: 3, h: 5.8, r: 1.5, fill: 'playerSkin' },
-    { kind: 'rect', x: 15.4, y: 8.6 - l / 2, w: 3, h: 5.8, r: 1.5, fill: 'playerSkin' },
+    ...arms,
     { kind: 'rect', x: 6, y: 13.5 - l, w: 3, h: 4.6, r: 1, fill: 'playerShirt' },
     { kind: 'rect', x: 11, y: 13.5 - r, w: 3, h: 4.6, r: 1, fill: 'playerShirt' },
     { kind: 'rect', x: 4.3, y: 16.6 - l, w: 4.7, h: 2.2, r: 1.1, fill: 'playerShirt' },
