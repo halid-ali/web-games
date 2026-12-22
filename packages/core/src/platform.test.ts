@@ -23,6 +23,7 @@ describe('audio', () => {
     const { audio } = createWebPlatform('test:');
     audio.load({ tick: { sampleRate: 44100, samples: new Float32Array(10) } });
     expect(() => audio.play('tick')).not.toThrow();
+    expect(() => audio.setMusic('tick', 0.2)).not.toThrow();
     expect(() => audio.setEnabled(false)).not.toThrow();
   });
 });

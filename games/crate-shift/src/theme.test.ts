@@ -29,6 +29,10 @@ const CHECKS: [string, (t: Theme) => [string, string], number][] = [
   ['text on panel button', (t) => [t.ui.text, t.ui.panelStrong], 4.5],
   ['muted text on panel', (t) => [t.ui.textMuted, t.ui.panel], 4.5],
   ['muted text on background', (t) => [t.ui.textMuted, t.ui.bg], 4.5],
+  ['text on the sky', (t) => [t.ui.text, t.backdrop.top], 4.5],
+  ['muted text on the upper sky', (t) => [t.ui.textMuted, t.backdrop.top], 4.5],
+  ['muted text on the lower sky', (t) => [t.ui.textMuted, t.backdrop.bottom], 4.5],
+  ['hint on the lower sky', (t) => [t.ui.accentSoft, t.backdrop.bottom], 4.5],
   ['soft accent on panel', (t) => [t.ui.accentSoft, t.ui.panel], 4.5],
   ['button text on accent', (t) => [t.ui.accentText, t.ui.accent], 4.5],
   ['locked card text', (t) => [t.ui.lockedText, t.ui.locked], 4.5],
@@ -51,7 +55,7 @@ describe('themes', () => {
 
   it('uses 6-digit hex colors', () => {
     for (const id of THEME_IDS) {
-      const { board, ui, scene } = THEMES[id];
+      const { board, ui, scene, backdrop } = THEMES[id];
       const sceneColors = Object.entries(scene)
         .filter(([key]) => key !== 'decor' && !key.endsWith('Power'))
         .flatMap(([, value]) => value as string | string[]);
@@ -59,6 +63,7 @@ describe('themes', () => {
         ...Object.values(board),
         ...Object.values(ui),
         ...sceneColors,
+        ...Object.entries(backdrop).flatMap(([key, value]) => (key === 'kind' ? [] : [value])),
         ...Object.values(WORKER),
       ]) {
         expect(color, id).toMatch(/^#[0-9a-f]{6}$/);

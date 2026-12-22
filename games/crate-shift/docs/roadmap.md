@@ -16,7 +16,7 @@ Oyun doğru çalışıyor ama oyuncuya az tepki veriyordu. Her paket ayrı bir P
 1. ~~His ve ses~~ Yapıldı (PR #10): olaylar, animasyonlar, efektler, sesler.
 2. ~~Zafer anı~~ Yapıldı (PR #11): ışık dalgası, konfeti, 3 yıldız.
 3. ~~Dokunarak yürüme~~ Yapıldı (PR #12): boş kareye dokununca yürür, yandaki kasaya dokununca iter.
-4. **Atmosfer:** 3D tahta, gölge ve usta yapıldı (PR #15). Sırada temaya özel arka plan, canlı bölüm açılışı ve müzik var. Taslakları hazır, müzik henüz seçilmedi.
+4. ~~Atmosfer~~ Yapıldı: 3D tahta ve usta (PR #15), arka planlar, canlı açılış ve müzik (PR #16).
 5. ~~İçerik~~ Yapıldı: 20 yeni bölüm (PR #13) ve ipucu butonu (PR #14).
 6. **Yeni mekanik:** örneğin buzlu zemin.
 

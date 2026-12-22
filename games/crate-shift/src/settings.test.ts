@@ -13,6 +13,7 @@ describe('settings', () => {
       theme: 'forest',
       style: 'voxel',
       sound: false,
+      music: false,
       soundSet: 'crystal',
     } as const;
     await saveSettings(storage, settings);
@@ -37,7 +38,7 @@ describe('settings', () => {
     const storage = createMemoryStorage();
     for (const raw of [
       '{"theme":"purple","style":"pixel"}',
-      '{"theme":3,"style":null,"sound":"no","soundSet":"jazz"}',
+      '{"theme":3,"style":null,"sound":"no","music":1,"soundSet":"jazz"}',
       'null',
       '[]',
       '{not json',

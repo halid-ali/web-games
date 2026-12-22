@@ -8,6 +8,14 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 22 Aralık · PR #16 · Atmosfer: arka plan, açılış ve müzik
+
+- **Yaşayan arka planlar:** Gece'de yıldızlar ve kayan yıldız, Depo'da ışık huzmelerinde toz, Gündüz'de bulut gölgeleri, Orman'da ağaçlar ve ateş böcekleri.
+- **Canlı bölüm açılışı:** Yer, ustanın çevresinden başlayarak kare kare kuruluyor. Usta ve kasalar yukarıdan düşüp oturuyor. Bir saniyeden kısa sürüyor, ilk hamle açılışı hemen bitiriyor.
+- **Müzik:** Sakin bir döngü, seçili ses setinin çalgısıyla çalıyor. Kısık ve açık başlıyor.
+- Nota butonu (oyun ekranında) ve "Görünüm ve ses" panelindeki anahtar sadece müziği kapatıyor. Hoparlör butonu her şeyi susturuyor.
+- Panel, yeni bölümle birlikte telefona sığsın diye önizlemeler biraz alçaldı.
+
 ### 22 Aralık · PR #15 · 3D tahta ve kasklı usta
 
 - Tahta artık gerçek 3D: perspektif, ışık ve düşen gölgeler var. Kamera hafifçe salınıyor, bilgisayarda fareye doğru çok az dönüyor.

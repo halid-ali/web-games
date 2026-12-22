@@ -3,6 +3,7 @@
  *
  * - `board` colors build the 3D board (render/) and the level card previews
  *   (ui/thumbnail.ts).
+ * - `backdrop` colors the living sky behind everything (ui/backdrop.ts).
  * - `scene` holds what only the 3D board needs: light, plants and the worker's clothes.
  * - `ui` colors become CSS custom properties (`--bg`, `--panel-strong`, ...). A Vite
  *   plugin writes one block per theme into index.html at build time, so style.css only
@@ -45,6 +46,18 @@ export interface SceneColors {
   readonly denimDark: string;
 }
 
+export interface BackdropColors {
+  readonly kind: 'stars' | 'dust' | 'clouds' | 'fireflies';
+  /** The sky, from top to bottom. Text stands on it, so both must keep it readable. */
+  readonly top: string;
+  readonly bottom: string;
+  /** Wide, soft light in a corner. */
+  readonly glow: string;
+  /** The things that move, and darker shapes in the distance. */
+  readonly light: string;
+  readonly shape: string;
+}
+
 export interface UiColors {
   readonly bg: string;
   readonly panel: string;
@@ -65,6 +78,7 @@ export interface Theme {
   readonly colorScheme: 'dark' | 'light';
   readonly board: BoardColors;
   readonly scene: SceneColors;
+  readonly backdrop: BackdropColors;
   readonly ui: UiColors;
 }
 
@@ -95,6 +109,14 @@ export const THEMES = {
       helmet: '#ffcb2e',
       denim: '#3f63b8',
       denimDark: '#34539c',
+    },
+    backdrop: {
+      kind: 'stars',
+      top: '#0e1220',
+      bottom: '#1b2030',
+      glow: '#3a5a8c',
+      light: '#dfe9ff',
+      shape: '#1b2030',
     },
     ui: {
       bg: '#15181d',
@@ -138,6 +160,14 @@ export const THEMES = {
       denim: '#3f5f94',
       denimDark: '#344f7c',
     },
+    backdrop: {
+      kind: 'dust',
+      top: '#2e211a',
+      bottom: '#1d1511',
+      glow: '#ffd694',
+      light: '#ffe2b0',
+      shape: '#1d1511',
+    },
     ui: {
       bg: '#231a15',
       panel: '#35281f',
@@ -180,6 +210,14 @@ export const THEMES = {
       denim: '#2f558c',
       denimDark: '#274775',
     },
+    backdrop: {
+      kind: 'clouds',
+      top: '#fbf4e4',
+      bottom: '#ece3d2',
+      glow: '#ffe2a0',
+      light: '#b5a27c',
+      shape: '#ece3d2',
+    },
     ui: {
       bg: '#f4efe6',
       panel: '#fffaf2',
@@ -221,6 +259,14 @@ export const THEMES = {
       helmet: '#ff9b3d',
       denim: '#3d6390',
       denimDark: '#325279',
+    },
+    backdrop: {
+      kind: 'fireflies',
+      top: '#10201c',
+      bottom: '#1a302a',
+      glow: '#1f4438',
+      light: '#e9f58a',
+      shape: '#0f1e1a',
     },
     ui: {
       bg: '#142420',

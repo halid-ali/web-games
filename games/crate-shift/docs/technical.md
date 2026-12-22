@@ -11,7 +11,7 @@ games/crate-shift/
    ├─ main.ts                      dil seçimi, platform, App başlatma
    ├─ i18n.ts                      Türkçe ve İngilizce metinler
    ├─ progress.ts                  en iyi skorlar, kilitler, kayıt
-   ├─ settings.ts                  oyuncu ayarları (renk teması, stil, ses, ses seti)
+   ├─ settings.ts                  oyuncu ayarları (renk teması, stil, ses, müzik, ses seti)
    ├─ styles.ts                    iki 3D stilin adları, eski adların çevrilmesi
    ├─ theme.ts                     dört tema, kontrast hesabı
    ├─ motion.ts                    "hareketi azalt" ayarı
@@ -19,6 +19,7 @@ games/crate-shift/
    ├─ audio/
    │  ├─ synth.ts                  ses üretimi: ton, gürültü, yankı
    │  ├─ sound-sets.ts             üç ses seti ve ortak melodiler
+   │  ├─ music.ts, music-worker.ts müzik döngüsü, arka planda hesaplanır
    │  └─ game-sounds.ts            olaydan sese
    ├─ logic/                       SAF: çizim ve tarayıcı yok
    │  ├─ level.ts                  bölüm formatı, oyun alanı, görünür duvarlar
@@ -41,6 +42,7 @@ games/crate-shift/
    │  └─ preview.ts                stil seçicideki resimler
    └─ ui/
       ├─ app.ts                    ekranlar, durum, navigasyon
+      ├─ backdrop.ts               temaya özel arka plan (2D canvas)
       ├─ confetti.ts               ekranı kaplayan konfeti (2D canvas)
       ├─ hints.ts, hint-worker.ts  ipucunu arka planda arar
       ├─ skippable.ts              atlanabilen bekleme
@@ -184,6 +186,7 @@ flowchart LR
 - **Durum önde, görüntü arkada:** Sayaçlar ve sesler hamleyi hemen gösterir. Görüntü, `Trail` içinde bekleyen adımları sırayla oynatır; adım birikirse hızlanır. Girdi bu yüzden hiç beklemez, usta da her kareden geçer.
 - **Usta:** Her eklem bir gruptur. `pose` o anki açıları yürüme ve itme ağırlıklarından hesaplar. Ağırlıklar yumuşak değiştiği için hareketler birbirine karışır, tek tek adımlar akıcı bir yürüyüşe dönüşür.
 - **Zafer dalgası** ekran kartında hesaplanır: zemin tek büyük model olduğu için parçaları JavaScript'ten oynatılamaz.
+- **Bölüm açılışı** da ekran kartında hesaplanır. Zemindeki her köşe hangi kareye ait olduğunu bilir (`cell`), kareler ustadan uzaklıklarına göre sırayla büyür. Gölgeler aynı hareketi `customDepthMaterial` ile yapar. İlk hamle `endIntro` ile her şeyi yerine koyar.
 - **Kamera:** `View.fit` her ekran oranında bütün tahtayı sığdıran uzaklığı arar.
 - **Dokunma:** `pickCell` ekrandaki noktadan bir ışın gönderir, önce kasa ve duvar kutularına, sonra zemine bakar. Görünen neyse o seçilir.
 - **Pil:** Hiçbir şey olmazken saniyede en fazla 30 kare çizilir, gölgeler daha seyrek yenilenir. Bölüm listesindeyken çizim durur.
@@ -206,7 +209,12 @@ flowchart LR
 - **Melodi:** Notalar Do majör pentatonik dizide, hangi sırayla çalınırsa çalınsın uyumlu. Kaçıncı kasa oturduysa o nota çalınır, son kasada bölüm sonu ezgisi başlar.
 - **Zamanlama:** Oturma sesi, kasanın hedefe vardığı ana denk gelecek kadar gecikir (`timing.ts`).
 - **Tekrar yormasın diye** yürüme ve itme her seferinde biraz farklı hızda çalınır. Duvara basılı tutunca çarpma en fazla 220 ms'de bir tekrarlanır.
+- **Müzik** bir Web Worker'da hesaplanır, hazır olunca `setMusic` ile çalmaya başlar. Döngünün sonundan taşan notalar başa eklenir, bu yüzden geçiş duyulmaz. Müzik kapalıysa hiç hesaplanmaz.
 - **iOS:** Tarayıcı sesi ancak dokunuştan sonra açar, arama gelince ya da arka planda durdurur. Bu yüzden dokunuş dinleyicileri kalıcıdır. Ses türü `ambient`: sessiz moda uyar, oyuncunun müziğini kesmez.
+
+## Arka plan
+
+`ui/backdrop.ts` bütün ekranların arkasında duran tek bir 2D canvas'tır. Gökyüzü, ışık huzmeleri ve ağaçlar bir kez ayrı bir canvas'a çizilir; her karede sadece hareket eden az sayıda parça eklenir. Saniyede 20 kare çizer, bölüm listesindeyken durur. Renkleri `theme.ts` içindeki `backdrop` alanından gelir.
 
 ## Girdi
 
@@ -273,7 +281,7 @@ flowchart LR
 | `logic/level.test.ts` | Ayrıştırma, hatalı bölümler, oyun alanı, görünür duvarlar |
 | `logic/game.test.ts` | Yürüme, itme, engeller, bitirme, geri al, baştan, JSON |
 | `logic/events.test.ts` | Adım, itme, oturma, çıkma, çarpma, geri al, bitiş olayları |
-| `audio/audio.test.ts` | Her sette bütün sesler, kırpılma ve tık sesi yok, melodi sırası |
+| `audio/audio.test.ts` | Her sette bütün sesler, kırpılma ve tık sesi yok, melodi sırası, müzik döngüsünün eksiz olması |
 | `logic/hint.test.ts` | Sıradaki itme, kaç geri al gerektiği, bir bölümü sadece ipuçlarıyla en az hamlede bitirme |
 | `logic/path.test.ts` | En kısa yol, kasalara dokunmama, yandaki kasayı itme, bağlı hamleler |
 | `logic/solver.test.ts` | En az itme, çözümsüz durumlar, ara durumdan çözme, ölü kareler |
@@ -283,7 +291,7 @@ flowchart LR
 | `ui/input.test.ts` | Kaydırma yönü ve eşik, dokunma ile kaydırmanın ayrılması |
 | `ui/thumbnail.test.ts` | Önizleme SVG'si |
 | `theme.test.ts` | Her temanın kontrastı, renk biçimi, CSS blokları, renklerin tek dosyada kalması |
-| `settings.test.ts` | Tema, stil, ses ve ses seti kaydı, eski kayıtlar, bilinmeyen değer ve bozuk veri |
+| `settings.test.ts` | Tema, stil, ses, müzik ve ses seti kaydı, eski kayıtlar, bilinmeyen değer ve bozuk veri |
 | `render/view.test.ts` | Her bölüm üç ekran oranında kadraja sığıyor, dokunulan nokta görünen kareyi veriyor |
 | `render/trail.test.ts` | Adım süresi, birikince hızlanma, sırayla her kareden geçme |
 | `render/models.test.ts` | İki stil ve dört temada kasa ve usta modelleri, her hareketin geçerli olması, üçgen sayısı sınırı |

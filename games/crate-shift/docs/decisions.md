@@ -46,3 +46,8 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | 3D stiller | Maket, low-poly, voxel, kil, çizgi film, 8-bit, retro konsol, neon | **Low-poly ve voxel, oyuncu seçer.** Her stil her yeni özellikte ayrıca çizildiği için ikide kaldı | #15 |
 | Modellerin kaynağı | 3D model dosyaları | **Kodla kurulan şekiller.** Özgün, indirme yok, tema renklerini kullanıyor. Animasyon da eklemlere verilen açılarla hesaplanıyor | #15 |
 | Bekleyen adımlar | Animasyonu yarıda kesip hedefe atlamak | **Sıraya alıp hızlandırmak** (`Trail`). Girdi beklemiyor, usta da duvarların içinden kestirme gitmiyor | #15 |
+| Müzik parçası | Sakin, Meraklı, Ritimli | **Sakin.** Düşünürken uzun süre dinleniyor | #16 |
+| Müziğin başlangıcı | Kapalı | **Açık ve kısık.** Kapalı gelse çoğu oyuncu varlığını fark etmezdi. Bedeli: kendi müziğini dinleyende ikisi üst üste biner, nota butonu bunun için | #16 |
+| Ses butonlarının anlamı | Efekt ve müzik ayrı ayrı | **Hoparlör her şeyi, nota sadece müziği kapatır.** Hoparlöre basıp müzik duymak şaşırtıcı olurdu. Bedeli: efektsiz müzik dinlenemiyor | #16 |
+| Müziğin hesaplandığı yer | Açılışta, diğer seslerle | **Web Worker.** 27 saniyelik döngü bilgisayarda bile 0,4 saniye sürüyor, ana iş parçacığında menüyü dondururdu | #16 |
+| Arka plan | 3D sahnenin içinde | **Ayrı bir 2D canvas** (`ui/backdrop.ts`). Menülerin arkasında da görünüyor ve kendi hızında (saniyede 20 kare) çalışıyor | #16 |

@@ -1,7 +1,7 @@
 import type { Platform } from '@web-games/core';
 import { cuesFor } from '../audio/game-sounds.ts';
 import { SOUND_SET_IDS, soundMakers, type SoundSetId } from '../audio/sound-sets.ts';
-import { SAMPLE_RATE } from '../audio/synth.ts';
+import { SAMPLE_RATE, type Samples } from '../audio/synth.ts';
 import {
   CHAPTERS,
   LEVELS,
@@ -44,6 +44,7 @@ import {
   WALK_MS,
 } from '../timing.ts';
 import { THEMES, THEME_IDS, cssVariableName, type ThemeId } from '../theme.ts';
+import { Backdrop } from './backdrop.ts';
 import { Confetti } from './confetti.ts';
 import { HintFinder } from './hints.ts';
 import { bindKeyboard, bindPointer } from './input.ts';
@@ -52,6 +53,8 @@ import { skippablePause, type Pause } from './skippable.ts';
 import { levelThumbnail } from './thumbnail.ts';
 
 const IDS = LEVELS.map((l) => l.id);
+/** Quiet enough to think and to hear every step over it. */
+const MUSIC_VOLUME = 0.2;
 /** Holding a key against a wall repeats the move many times a second; one bump is enough. */
 const BUMP_PAUSE_MS = 220;
 
@@ -135,9 +138,15 @@ export class App {
   private themeButton: HTMLButtonElement | null = null;
   /** One on each screen. */
   private readonly soundButtons = [this.soundButton(), this.soundButton()] as const;
+  private readonly backdrop = new Backdrop();
   private readonly confetti = new Confetti();
   /** Runs between the last push and the result panel. */
   private celebration: Pause | null = null;
+  /** In the game's header, and in the look and sound panel. */
+  private readonly musicButton = h('button', { class: 'icon-btn' });
+  private readonly musicSwitch = h('button', { class: 'btn switch' });
+  private musicWorker: Worker | null = null;
+  private readonly musicReady = new Set<SoundSetId>();
   private actionCount = 0;
   private lastBump = 0;
   /** Timer of the walk the player is on, 0 when standing. */
@@ -160,12 +169,23 @@ export class App {
       loadSettings(this.platform.storage),
     ]);
     applyTheme(this.settings.theme);
+    for (const b of [this.musicButton, this.musicSwitch]) {
+      b.type = 'button';
+      b.addEventListener('click', () => void this.toggleMusic());
+    }
     this.updateSound();
     this.thumbnails = this.makeThumbnails();
     this.buildGameScreen();
     this.buildThemeDialog();
     this.levelsScreen.hidden = true;
-    this.root.append(this.levelsScreen, this.gameScreen, this.themeDialog, this.confetti.element);
+    this.backdrop.setColors(THEMES[this.settings.theme].backdrop);
+    this.root.append(
+      this.backdrop.element,
+      this.levelsScreen,
+      this.gameScreen,
+      this.themeDialog,
+      this.confetti.element,
+    );
     bindKeyboard(
       (a) => this.dispatch(a),
       () => void this.askHint(),
@@ -185,7 +205,40 @@ export class App {
       if (button && !button.dataset.ownSound) this.platform.audio.play('tap');
     });
     this.showLevels();
+    this.loadMusic();
     await this.loadSounds();
+  }
+
+  /** Computes the music of the chosen sound set in the background; it starts when ready. */
+  private loadMusic(): void {
+    this.musicWorker?.terminate();
+    this.musicWorker = null;
+    if (!this.settings.music || this.musicReady.has(this.settings.soundSet)) return;
+    try {
+      const worker = new Worker(new URL('../audio/music-worker.ts', import.meta.url), {
+        type: 'module',
+      });
+      this.musicWorker = worker;
+      worker.onmessage = ({ data }: MessageEvent<{ set: SoundSetId; samples: Samples }>) => {
+        worker.terminate();
+        this.musicReady.add(data.set);
+        this.platform.audio.load({
+          [`music-${data.set}`]: { sampleRate: SAMPLE_RATE, samples: data.samples },
+        });
+      };
+      worker.postMessage(this.settings.soundSet);
+    } catch {
+      // The game works without music.
+    }
+  }
+
+  private async toggleMusic(): Promise<void> {
+    // Asking for music while everything is muted means: let me hear it.
+    const on = !(this.settings.music && this.settings.sound);
+    this.settings = { ...this.settings, music: on, sound: this.settings.sound || on };
+    this.updateSound();
+    if (on) this.loadMusic();
+    await saveSettings(this.platform.storage, this.settings);
   }
 
   /**
@@ -209,6 +262,7 @@ export class App {
     this.updateSound();
     this.updatePicker();
     void saveSettings(this.platform.storage, this.settings);
+    if (changed) this.loadMusic();
     if (changed && !(await this.loadSounds())) return;
     (['dock1', 'dock3', 'dock5'] as const).forEach((id, i) =>
       this.platform.audio.play(id, { delay: i * 0.13 }),
@@ -224,8 +278,17 @@ export class App {
   }
 
   private updateSound(): void {
-    const { sound } = this.settings;
+    const { sound, music, soundSet } = this.settings;
     this.platform.audio.setEnabled(sound);
+    this.platform.audio.setMusic(music ? `music-${soundSet}` : null, MUSIC_VOLUME);
+    const playing = sound && music;
+    this.musicButton.innerHTML = playing ? ICONS.musicOn : ICONS.musicOff;
+    this.musicSwitch.innerHTML = playing ? ICONS.musicOn : ICONS.musicOff;
+    this.musicSwitch.append(h('span', { text: playing ? this.t.on : this.t.off }));
+    for (const b of [this.musicButton, this.musicSwitch]) {
+      b.setAttribute('aria-label', this.t.music);
+      b.setAttribute('aria-pressed', String(playing));
+    }
     for (const b of this.soundButtons) {
       b.innerHTML = sound ? ICONS.soundOn : ICONS.soundOff;
       b.setAttribute('aria-label', this.t.sound);
@@ -313,6 +376,7 @@ export class App {
         section('picker-color', t.color, colorList),
         section('picker-style', t.style, styleList),
         section('picker-sound', t.sound, soundList),
+        section('picker-music', t.music, h('div', { class: 'theme-list music' }, this.musicSwitch)),
         h('div', { class: 'actions' }, close),
       ),
     );
@@ -366,6 +430,7 @@ export class App {
     this.updateStylePictures();
     this.thumbnails = this.makeThumbnails();
     this.board?.setLook(next.theme, next.style);
+    this.backdrop.setColors(THEMES[next.theme].backdrop);
     if (!this.levelsScreen.hidden) this.showLevels();
     await saveSettings(this.platform.storage, this.settings);
   }
@@ -394,6 +459,7 @@ export class App {
     this.stopWalk();
     this.clearHint();
     this.board?.pause();
+    this.backdrop.stop();
     this.game = null;
     const { t } = this;
     const { scrollTop } = this.levelsScreen;
@@ -542,7 +608,7 @@ export class App {
         { class: 'game-head' },
         h('div', { class: 'side' }, back),
         h('div', { class: 'title' }, this.levelLabel, this.levelName),
-        h('div', { class: 'side end' }, this.soundButtons[1]),
+        h('div', { class: 'side end' }, this.musicButton, this.soundButtons[1]),
       ),
       h('div', { class: 'stats' }, this.moves, this.pushes, this.bestChip),
       this.boardEl,
@@ -582,6 +648,7 @@ export class App {
       this.boardEl.textContent = this.t.noGraphics;
     }
     this.board?.show(this.game);
+    this.backdrop.start();
     this.updateStats();
   }
 
