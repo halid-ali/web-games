@@ -15,7 +15,7 @@ so they can later ship to app stores.
 packages/core/       shared code: seeded RNG, platform layer (storage, haptics, audio)
 games/crate-shift/   Crate Shift (Vite app)
   src/logic/         pure game rules, solver and levels (no rendering)
-  src/render/        Phaser board drawing and animation
+  src/render/        3D board drawing and animation (Three.js)
   src/ui/            DOM screens, HUD and input (keyboard, swipe)
 portal/              landing page that links to every game
 docs/                repo-wide docs (VitePress site config in .vitepress/)

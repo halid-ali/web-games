@@ -1,18 +1,18 @@
 import { playableCells, visibleWalls, type Level } from '../logic/index.ts';
-import { DEFAULT_STYLE, type StyleId } from '../sprites.ts';
+import { DEFAULT_STYLE, type StyleId } from '../styles.ts';
 import type { BoardColors } from '../theme.ts';
 
 /**
  * A small SVG map of a level's start position for the level cards.
  * Each cell is 10 x 10 units; the SVG scales to its container.
- * The half-pixel style gets square corners and a square goal, like its board.
+ * The voxel style gets square corners and a square goal, like its board.
  */
 export function levelThumbnail(
   level: Level,
   colors: BoardColors,
   style: StyleId = DEFAULT_STYLE,
 ): string {
-  const square = style === 'halfPixel';
+  const square = style === 'voxel';
   const tileRadius = square ? 0 : 1.5;
   const { width, height, goals, crates, player } = level;
   const xy = (i: number) => {

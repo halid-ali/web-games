@@ -15,7 +15,7 @@
 ```mermaid
 flowchart LR
   subgraph Bugün
-    I1[Girdi] --> R1[reduce] --> S1[state] --> V1[Phaser]
+    I1[Girdi] --> R1[reduce] --> S1[state] --> V1[Çizim]
   end
   subgraph İleride: çok oyunculu
     I2[İstemci girdisi] -- action --> SV[Sunucuda aynı reduce]

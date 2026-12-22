@@ -8,6 +8,18 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 22 Aralık · PR #15 · 3D tahta ve kasklı usta
+
+- Tahta artık gerçek 3D: perspektif, ışık ve düşen gölgeler var. Kamera hafifçe salınıyor, bilgisayarda fareye doğru çok az dönüyor.
+- İki 3D stil: **Low-poly** (varsayılan) ve **Voxel**. Vektör ve Yarı piksel'in yerini aldılar, eski seçimler kendiliğinden çevriliyor.
+- Duvarların üstünde temaya göre kristal, varil, çalı ya da çam var.
+- Oyuncu artık bıyıklı, baretli bir **usta**. Yürüyor, kasaya yaslanıp itiyor, çarpınca kaskı zıplıyor, bölüm bitince kaskını havaya atıp yakalıyor, beklerken etrafına bakıyor.
+- Bütün efektler 3D'ye taşındı: toz, kıvılcım, halka, ipucu oku. Zafer dalgası artık zemini gerçekten kaldırıyor.
+- Dokunma, görünen şeye göre çalışıyor: bir kasanın üstüne dokununca arkasındaki kare değil, kasa seçiliyor.
+- Yürüme 150 ms, itme 200 ms sürüyor (önceden 90 ve 120). Eklemli figürün adımları ancak bu hızda okunuyor. Girdi yine animasyonu beklemiyor.
+- Stil seçicideki resimler oyundaki modellerle çiziliyor.
+- Phaser kalktı, oyunun sıkıştırılmış JavaScript'i 430 KB'tan 174 KB'a indi.
+
 ### 22 Aralık · PR #14 · İpucu
 
 - Yeni **İpucu** butonu (klavyede H). Sıradaki doğru kasa parlıyor, itileceği yönde bir ok beliriyor. Hamleyi oyuncu yapıyor.

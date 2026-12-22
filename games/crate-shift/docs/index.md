@@ -8,7 +8,7 @@ Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **i
 
 <StatGrid :items="[
   { label: 'Bölüm', value: 30, icon: 'grid-dots', tone: 'brand' },
-  { label: 'Test', value: 154, icon: 'flask', tone: 'tip' },
+  { label: 'Test', value: 174, icon: 'flask', tone: 'tip' },
   { label: 'Çözülen sorun', value: 12, icon: 'circle-check', tone: 'tip' },
   { label: 'Açık sorun', value: 1, icon: 'alert-circle', tone: 'warning' },
 ]" />
@@ -17,9 +17,9 @@ Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **i
 
 <LinkCards :items="[
   { title: 'Yol haritası', text: 'Sıradaki işler: cihaz testleri, zorluk ayarı, yeni bölümler.', link: '/crate-shift/roadmap', icon: 'map' },
-  { title: 'Değişiklikler', text: 'PR #1 ile #14 arasında oyuna neler eklendi.', link: '/crate-shift/changelog', icon: 'history' },
+  { title: 'Değişiklikler', text: 'PR #1 ile #15 arasında oyuna neler eklendi.', link: '/crate-shift/changelog', icon: 'history' },
   { title: 'Sorunlar', text: 'Kaydırma, kontrast, navigasyon ve diğerleri: neden ve çözüm.', link: '/crate-shift/issues', icon: 'bug' },
-  { title: 'Tasarım', text: 'Dört renk teması, iki çizim stili, oyuncu, kasa, tuğla duvar ve seçilen taslaklar.', link: '/crate-shift/design', icon: 'palette' },
+  { title: 'Tasarım', text: 'Dört renk teması, iki 3D stil, kasklı usta, efektler ve seçilen taslaklar.', link: '/crate-shift/design', icon: 'palette' },
   { title: 'Teknik yapı', text: 'Katmanlar, veri akışı, çözücü, çizim ve kayıt.', link: '/crate-shift/technical', icon: 'cpu' },
   { title: 'Bölümler', text: '30 bölümün listesi, zorluk sırası ve tasarım kuralları.', link: '/crate-shift/levels', icon: 'grid-dots' },
 ]" />
@@ -37,6 +37,7 @@ Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **i
 
 ## Özellikler
 
+- 3D tahta, iki stil: Low-poly ve Voxel. Oyuncu, baretli bir usta.
 - Üç grupta 30 özgün bölüm. Çözülmemiş ilk üç bölüm hep açık.
 - Her bölüm için en iyi skor: önce daha az hamle, eşitlikte daha az itme. Hem bölüm kartında hem oyun ekranında görünür.
 - İpucu: sıradaki doğru itmeyi gösterir ya da kaç kez geri almak gerektiğini söyler.

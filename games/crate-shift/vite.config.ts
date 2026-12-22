@@ -20,7 +20,7 @@ function themeStyles(): Plugin {
 export default defineConfig({
   // Relative paths so the same build works on GitHub Pages, any sub-path and inside Capacitor.
   base: './',
-  build: { target: 'es2022', chunkSizeWarningLimit: 2000 },
+  build: { target: 'es2022', chunkSizeWarningLimit: 1000 },
   plugins: [
     themeStyles(),
     VitePWA({
@@ -40,8 +40,6 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
-        // The Phaser bundle is larger than Workbox's default 2 MiB limit.
-        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },
     }),
   ],

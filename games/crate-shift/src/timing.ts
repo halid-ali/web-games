@@ -1,11 +1,15 @@
 /** Animation times in milliseconds, shared so that sounds land together with the picture. */
-export const WALK_MS = 90;
+export const WALK_MS = 150;
 /** A tapped walk takes about this long in all, but no step is faster than the shortest one. */
-export const LONG_WALK_MS = 480;
-export const SHORTEST_STEP_MS = 45;
-export const PUSH_MS = 120;
+export const LONG_WALK_MS = 800;
+export const SHORTEST_STEP_MS = 75;
+export const PUSH_MS = 200;
+/** A crate trembles this long after he starts to walk into it. */
+export const BUMP_LEAD_MS = 60;
+/** Throwing the helmet up and catching it again. */
+export const CHEER_MS = 1900;
 /** How long the board celebrates before the result panel covers it. */
-export const CELEBRATION_MS = 1600;
+export const CELEBRATION_MS = 2200;
 /** The same without animation. */
 export const CELEBRATION_REDUCED_MS = 600;
 /** Input this soon after the last push is meant for the board, not for skipping. */

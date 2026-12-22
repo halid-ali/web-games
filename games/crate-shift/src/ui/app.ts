@@ -29,8 +29,9 @@ import {
   type Score,
 } from '../progress.ts';
 import { BoardView } from '../render/board-view.ts';
+import { stylePreviews } from '../render/preview.ts';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from '../settings.ts';
-import { STYLE_IDS, sprite, type StyleId } from '../sprites.ts';
+import { STYLE_IDS, type StyleId } from '../styles.ts';
 import { reducedMotion } from '../motion.ts';
 import {
   CELEBRATION_MS,
@@ -48,7 +49,6 @@ import { HintFinder } from './hints.ts';
 import { bindKeyboard, bindPointer } from './input.ts';
 import { ICONS } from './icons.ts';
 import { skippablePause, type Pause } from './skippable.ts';
-import { spritesSvg } from './sprite-svg.ts';
 import { levelThumbnail } from './thumbnail.ts';
 
 const IDS = LEVELS.map((l) => l.id);
@@ -325,7 +325,7 @@ export class App {
     this.updatePicker();
   }
 
-  /** Marks the current choices and redraws previews: colors show the current style and back. */
+  /** Marks the current choices and redraws the color previews in the current style. */
   private updatePicker(): void {
     const { theme, style } = this.settings;
     const level = LEVELS[0]!.level;
@@ -333,17 +333,27 @@ export class App {
       button.setAttribute('aria-pressed', String(id === theme));
       preview.innerHTML = levelThumbnail(level, THEMES[id].board, style);
     }
-    const cells = (s: StyleId) => [
-      [...sprite(s, 'floor'), ...sprite(s, 'player')],
-      [...sprite(s, 'floor'), ...sprite(s, 'crate')],
-      [...sprite(s, 'floor'), ...sprite(s, 'goal')],
-    ];
-    for (const [id, { button, preview }] of this.styleOptions) {
+    for (const [id, { button }] of this.styleOptions) {
       button.setAttribute('aria-pressed', String(id === style));
-      preview.innerHTML = spritesSvg(cells(id), THEMES[theme].board);
     }
     for (const [id, { button }] of this.soundSetOptions) {
       button.setAttribute('aria-pressed', String(id === this.settings.soundSet));
+    }
+  }
+
+  /** Draws the 3D pictures of the styles. Only while the panel is open: they take a moment. */
+  private updateStylePictures(): void {
+    if (!this.themeDialog.open) return;
+    try {
+      const pictures = stylePreviews(this.settings.theme);
+      for (const [id, { preview }] of this.styleOptions) {
+        const image = h('img');
+        image.src = pictures[id];
+        image.alt = '';
+        preview.replaceChildren(image);
+      }
+    } catch {
+      // Without WebGL the names have to do.
     }
   }
 
@@ -353,8 +363,9 @@ export class App {
     this.settings = next;
     applyTheme(next.theme);
     this.updatePicker();
+    this.updateStylePictures();
     this.thumbnails = this.makeThumbnails();
-    this.board?.setLook(THEMES[next.theme].board, next.style);
+    this.board?.setLook(next.theme, next.style);
     if (!this.levelsScreen.hidden) this.showLevels();
     await saveSettings(this.platform.storage, this.settings);
   }
@@ -382,6 +393,7 @@ export class App {
     this.endCelebration();
     this.stopWalk();
     this.clearHint();
+    this.board?.pause();
     this.game = null;
     const { t } = this;
     const { scrollTop } = this.levelsScreen;
@@ -478,7 +490,10 @@ export class App {
     const themeButton = h('button', { class: 'icon-btn', html: ICONS.palette, label: t.look });
     themeButton.type = 'button';
     themeButton.setAttribute('aria-haspopup', 'dialog');
-    themeButton.addEventListener('click', () => this.themeDialog.showModal());
+    themeButton.addEventListener('click', () => {
+      this.themeDialog.showModal();
+      this.updateStylePictures();
+    });
     this.themeButton = themeButton;
 
     this.levelsScreen.replaceChildren(
@@ -561,13 +576,12 @@ export class App {
     this.overlay.hidden = true;
     this.levelsScreen.hidden = true;
     this.gameScreen.hidden = false;
-    // The board needs its final size before Phaser starts, so create it after showing.
-    this.board ??= new BoardView(
-      this.boardEl,
-      THEMES[this.settings.theme].board,
-      this.settings.style,
-    );
-    this.board.show(this.game);
+    try {
+      this.board ??= new BoardView(this.boardEl, this.settings.theme, this.settings.style);
+    } catch {
+      this.boardEl.textContent = this.t.noGraphics;
+    }
+    this.board?.show(this.game);
     this.updateStats();
   }
 
@@ -720,8 +734,8 @@ export class App {
     this.throwConfetti();
     await this.celebration.done;
     this.celebration = null;
-    // Not earlier: the best score can make the header taller, which resizes and redraws
-    // the board and would cut off its celebration.
+    // Not earlier: the best score can make the header taller, and the board would jump in
+    // the middle of its celebration.
     this.updateStats();
 
     const row = starRow(stars, t.stars(stars));
@@ -782,7 +796,7 @@ export class App {
       {
         // Some themes share a color between roles; each one should count once.
         colors: [...new Set([goal, crate, crateDone, playerShirt, playerSkin, accentSoft])],
-        square: style === 'halfPixel',
+        square: style === 'voxel',
       },
       strength,
     );

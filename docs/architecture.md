@@ -10,7 +10,7 @@ web-games/
 ├─ games/
 │  └─ crate-shift/         her oyun ayrı bir Vite uygulaması
 │     ├─ src/logic/        saf oyun mantığı (çizim ve tarayıcı yok)
-│     ├─ src/render/       Phaser ile tahta çizimi
+│     ├─ src/render/       tahta çizimi (Crate Shift'te Three.js)
 │     ├─ src/ui/           DOM ekranları ve girdi
 │     └─ docs/             oyunun dokümanları
 ├─ portal/                 oyunları listeleyen ana sayfa
@@ -27,7 +27,7 @@ Her oyun aynı dört katmana ayrılır. Ok yönü "kullanır" anlamına gelir.
 ```mermaid
 flowchart TB
   UI["UI · DOM<br/>ekranlar, butonlar, girdi"]
-  R["Render · Phaser<br/>sadece çizer ve animasyon yapar"]
+  R["Render · Three.js<br/>sadece çizer ve animasyon yapar"]
   L["Logic · saf TypeScript<br/>(state, action) → state"]
   C["Core · ortak paket<br/>RNG, platform: kayıt, titreşim, ses"]
   UI --> L
@@ -80,8 +80,8 @@ flowchart LR
 | --- | --- | --- |
 | Dil | TypeScript | Tip güvenliği, oyun mantığında hata yakalama |
 | Build | Vite | Hızlı, PWA eklentisi var, göreli yol desteği |
-| 2D çizim | Phaser 4 | Sahne, tween ve doku üretimi hazır |
-| 3D (ileride) | Three.js | Hafif 3D oyunlar için |
+| 3D çizim | Three.js | Crate Shift'in tahtası. Küçük paket, dosyasız modeller |
+| 2D çizim | Oyuna göre | Phaser 4, Crate Shift 3D'ye geçene kadar kullanıldı |
 | Test | Vitest | Vite ile aynı ayarlar |
 | PWA | vite-plugin-pwa + Workbox | Offline ve ana ekrana ekleme |
 | Doküman | VitePress | Dokümanları yerinden okur, arama ve tema hazır |

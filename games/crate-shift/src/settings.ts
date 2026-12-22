@@ -1,6 +1,6 @@
 import type { KeyValueStorage } from '@web-games/core';
 import { DEFAULT_SOUND_SET, isSoundSetId, type SoundSetId } from './audio/sound-sets.ts';
-import { DEFAULT_STYLE, isStyleId, type StyleId } from './sprites.ts';
+import { DEFAULT_STYLE, parseStyle, type StyleId } from './styles.ts';
 import { DEFAULT_THEME, isThemeId, type ThemeId } from './theme.ts';
 
 /** Player preferences. Kept apart from progress so either can change on its own. */
@@ -35,7 +35,7 @@ export async function loadSettings(storage: KeyValueStorage): Promise<Settings> 
     } | null;
     return {
       theme: isThemeId(parsed?.theme) ? parsed.theme : DEFAULT_SETTINGS.theme,
-      style: isStyleId(parsed?.style) ? parsed.style : DEFAULT_SETTINGS.style,
+      style: parseStyle(parsed?.style),
       sound: typeof parsed?.sound === 'boolean' ? parsed.sound : DEFAULT_SETTINGS.sound,
       soundSet: isSoundSetId(parsed?.soundSet) ? parsed.soundSet : DEFAULT_SETTINGS.soundSet,
     };

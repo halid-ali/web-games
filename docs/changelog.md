@@ -8,6 +8,11 @@ Repo genelindeki değişiklikler, yeniden eskiye. Oyunlara özel değişiklikler
 
 ## Aralık 2026
 
+### 22 Aralık · PR #15 · Crate Shift'te Three.js
+
+- Crate Shift'in çizim katmanı Phaser yerine Three.js kullanıyor. Oyunun sıkıştırılmış JavaScript'i 430 KB'tan 174 KB'a indi.
+- Oyun mantığı, arayüz ve platform katmanı değişmedi: çizimin ayrı bir katman olması bu geçişi mümkün kıldı.
+
 ### 22 Aralık · PR #10 · Platform katmanında ses
 
 - `@web-games/core`: `Platform.audio` eklendi. Web sürümü Web Audio kullanıyor, sesi ilk dokunuşta açıyor ve arka planda durduruyor.
