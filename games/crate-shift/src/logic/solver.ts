@@ -153,3 +153,39 @@ function buildSolution(level: Level, first: Node, last: Node): Solution {
   }
   return { moves, pushes: pushes.length };
 }
+
+/**
+ * Fewest player steps that solve the level, or null if there is no solution. `solve` finds
+ * the fewest pushes, which can take a longer walk. Only tests need this: it visits every
+ * reachable position, so it is slower.
+ */
+export function fewestMoves(level: Level): number | null {
+  const goals = new Set(level.goals);
+  const live = liveCells(level);
+  const keyOf = (player: number, crates: readonly number[]) => `${player}|${crates.join(',')}`;
+  let edge = [{ player: level.player, crates: level.crates }];
+  const seen = new Set([keyOf(level.player, level.crates)]);
+  for (let moves = 0; edge.length; moves++) {
+    const next: typeof edge = [];
+    for (const { player, crates } of edge) {
+      if (crates.every((c) => goals.has(c))) return moves;
+      for (const dir of DIRECTIONS) {
+        const d = offset(level, dir);
+        const target = player + d;
+        if (level.walls[target]) continue;
+        let after = crates;
+        if (crates.includes(target)) {
+          const beyond = target + d;
+          if (level.walls[beyond] || crates.includes(beyond) || !live.has(beyond)) continue;
+          after = crates.map((c) => (c === target ? beyond : c)).sort((a, b) => a - b);
+        }
+        const key = keyOf(target, after);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        next.push({ player: target, crates: after });
+      }
+    }
+    edge = next;
+  }
+  return null;
+}

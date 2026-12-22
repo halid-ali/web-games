@@ -6,6 +6,7 @@ import {
   type GameEvent,
   type GameState,
 } from '../logic/index.ts';
+import { reducedMotion } from '../motion.ts';
 import type { Facing, Pose, StyleId } from '../sprites.ts';
 import type { BoardColors } from '../theme.ts';
 import { PUSH_MS, WALK_MS } from '../timing.ts';
@@ -31,9 +32,9 @@ const DEPTH = { effects: 1, crates: 2, player: 3 } as const;
 const BLINK_EVERY_MS = 3200;
 const BLINK_MS = 130;
 
-function reducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
+/** The light wave of a solved level: delay per cell of distance, and time per cell. */
+const WAVE_STEP_MS = 55;
+const WAVE_MS = 420;
 
 class BoardScene extends Phaser.Scene {
   private state: GameState | null = null;
@@ -100,7 +101,7 @@ class BoardScene extends Phaser.Scene {
     const walk = push ?? events.find((e) => e.type === 'step');
     const ms = push ? PUSH_MS : WALK_MS;
 
-    this.moveCrates(state, ms, event('dock'));
+    this.moveCrates(state, ms, event('dock'), event('solved'));
 
     const from = previous.position.player;
     const to = state.position.player;
@@ -120,7 +121,7 @@ class BoardScene extends Phaser.Scene {
     }
   }
 
-  private moveCrates(state: GameState, ms: number, docks: boolean): void {
+  private moveCrates(state: GameState, ms: number, docks: boolean, solved: boolean): void {
     const { goals } = state.level;
     const next = state.position.crates;
     const gone = this.crates.filter((c) => !next.includes(c.at));
@@ -133,6 +134,7 @@ class BoardScene extends Phaser.Scene {
       if (docks) landing = crate;
       this.slide(crate.sprite, to, ms, () => {
         if (docks) this.land(crate);
+        if (solved) this.celebrate(crate);
       });
     } else if (gone.length) {
       // Several crates changed at once (restart): place them without a slide.
@@ -257,6 +259,61 @@ class BoardScene extends Phaser.Scene {
       },
     });
     this.sparks?.explode(18, x, y);
+  }
+
+  /** The solved board: light runs out from the last crate, crates hop, the player cheers. */
+  private celebrate(last: Crate): void {
+    const { state, figure } = this;
+    if (!state || !figure) return;
+    this.settle();
+    this.turn('down');
+    this.look('cheer');
+    if (reducedMotion()) return;
+
+    const { width } = state.level;
+    const distance = (at: number) => {
+      const dx = (at % width) - (last.at % width);
+      const dy = Math.floor(at / width) - Math.floor(last.at / width);
+      return Math.hypot(dx, dy);
+    };
+    const inside = playableCells(state.level);
+    for (const at of [...inside, ...visibleWalls(state.level, inside)]) {
+      const { x, y } = this.toScreen(at);
+      const glow = this.add.image(x, y, EFFECT.glow).setDepth(DEPTH.effects).setAlpha(0);
+      this.shown.push(glow);
+      this.tweens.add({
+        targets: glow,
+        alpha: { from: 0, to: 0.55 },
+        scale: { from: 0.6, to: 1 },
+        delay: distance(at) * WAVE_STEP_MS,
+        duration: WAVE_MS / 2,
+        yoyo: true,
+        ease: 'Sine.easeOut',
+        onComplete: () => glow.setVisible(false),
+      });
+    }
+
+    const order = [...this.crates].sort((a, b) => distance(a.at) - distance(b.at));
+    order.forEach(({ sprite, at }, i) => {
+      this.tweens.add({
+        targets: sprite,
+        y: this.toScreen(at).y - this.cell * 0.3,
+        delay: 380 + i * 110,
+        duration: 150,
+        yoyo: true,
+        ease: 'Quad.easeOut',
+      });
+    });
+    this.tweens.add({
+      targets: figure,
+      y: this.cell / 2 - this.cell * 0.32,
+      delay: 120,
+      duration: 170,
+      yoyo: true,
+      repeat: 3,
+      repeatDelay: 40,
+      ease: 'Quad.easeOut',
+    });
   }
 
   /** Dust from under both sides of a pushed crate as it scrapes off its cell. */

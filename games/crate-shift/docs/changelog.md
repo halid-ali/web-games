@@ -8,6 +8,15 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 22 Aralık · PR #11 · Zafer anı ve yıldızlar
+
+- Bölüm bitince tahta kutluyor: son kasadan ışık dalgası yayılıyor, kasalar sırayla zıplıyor, oyuncu kollarını kaldırıyor ve konfeti yağıyor.
+- **3 yıldız:** en iyi çözümden en fazla %10 uzunsa 3, en fazla %50 uzunsa 2, bölümü bitirmek 1. Yıldızlar panelde tek tek, sesli olarak yerine oturuyor. Eksik yıldız için kaç hamle gerektiği yazıyor.
+- Bölüm kartlarında kazanılan yıldızlar, listenin üstünde toplam yıldız var. Eski skorların yıldızları kendiliğinden hesaplanıyor.
+- Yeni rekor ve son bölüm ikinci bir konfetiyle kutlanıyor.
+- Kutlama dokunarak ya da bir tuşa basarak atlanabiliyor. Bölüm sonu paneline "Baştan" butonu eklendi.
+- "Hareketi azalt" açıksa konfeti ve animasyonlar yok, panel daha erken açılıyor.
+
 ### 22 Aralık · PR #10 · Oyun hissi ve ses
 
 - Oyunda artık ses var: yürüme, itme, çarpma, geri al, baştan ve menü. Hedefe oturan her kasa melodinin bir sonraki notasını çalıyor, son kasa bölüm sonu ezgisini başlatıyor.

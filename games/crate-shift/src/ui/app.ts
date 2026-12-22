@@ -4,12 +4,16 @@ import { SOUND_SET_IDS, soundMakers, type SoundSetId } from '../audio/sound-sets
 import { SAMPLE_RATE } from '../audio/synth.ts';
 import {
   LEVELS,
+  MAX_STARS,
   eventsFor,
+  moveLimit,
   newGame,
   reduce,
+  starsFor,
   type Action,
   type GameEvent,
   type GameState,
+  type Stars,
 } from '../logic/index.ts';
 import type { Strings } from '../i18n.ts';
 import {
@@ -24,10 +28,19 @@ import {
 import { BoardView } from '../render/board-view.ts';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from '../settings.ts';
 import { STYLE_IDS, sprite, type StyleId } from '../sprites.ts';
-import { SOLVED_PAUSE_MS } from '../timing.ts';
+import { reducedMotion } from '../motion.ts';
+import {
+  CELEBRATION_MS,
+  CELEBRATION_REDUCED_MS,
+  SKIP_AFTER_MS,
+  STAR_GAP_MS,
+  STAR_START_MS,
+} from '../timing.ts';
 import { THEMES, THEME_IDS, cssVariableName, type ThemeId } from '../theme.ts';
+import { Confetti } from './confetti.ts';
 import { bindKeyboard, bindSwipe } from './input.ts';
 import { ICONS } from './icons.ts';
+import { skippablePause, type Pause } from './skippable.ts';
 import { spritesSvg } from './sprite-svg.ts';
 import { levelThumbnail } from './thumbnail.ts';
 
@@ -74,6 +87,16 @@ function button(cls: string, icon: string, text: string): HTMLButtonElement {
   return b;
 }
 
+/** Three stars, the first `count` of them filled. */
+function starRow(count: number, label: string): HTMLElement {
+  const row = h('span', { class: 'stars', label });
+  row.setAttribute('role', 'img');
+  for (let i = 0; i < MAX_STARS; i++) {
+    row.append(h('span', { class: i < count ? 'star on' : 'star', html: ICONS.star }));
+  }
+  return row;
+}
+
 /** Installed apps (home screen PWA) open the games page outside the app, so hide that link there. */
 function isInstalled(): boolean {
   const nav = navigator as Navigator & { standalone?: boolean };
@@ -104,6 +127,9 @@ export class App {
   private themeButton: HTMLButtonElement | null = null;
   /** One on each screen. */
   private readonly soundButtons = [this.soundButton(), this.soundButton()] as const;
+  private readonly confetti = new Confetti();
+  /** Runs between the last push and the result panel. */
+  private celebration: Pause | null = null;
   private actionCount = 0;
   private lastBump = 0;
 
@@ -123,7 +149,7 @@ export class App {
     this.thumbnails = this.makeThumbnails();
     this.buildGameScreen();
     this.buildThemeDialog();
-    this.root.append(this.levelsScreen, this.gameScreen, this.themeDialog);
+    this.root.append(this.levelsScreen, this.gameScreen, this.themeDialog, this.confetti.element);
     bindKeyboard((a) => this.dispatch(a));
     bindSwipe(this.boardEl, (dir) => this.dispatch({ type: 'move', dir }));
     // Browser and Android back button: from a level, go back to the level list.
@@ -314,9 +340,23 @@ export class App {
     return this.t.score(score.moves, score.pushes);
   }
 
+  /** Stars of the best score, 0 for a level that is not solved yet. */
+  private starsOf(index: number): Stars | 0 {
+    const { id, bestMoves } = LEVELS[index]!;
+    const best = this.progress.best[id];
+    return best ? starsFor(best.moves, bestMoves) : 0;
+  }
+
+  private endCelebration(): void {
+    this.celebration?.cancel();
+    this.celebration = null;
+    this.confetti.stop();
+  }
+
   private showLevels(): void {
     this.gameScreen.hidden = true;
     this.overlay.hidden = true;
+    this.endCelebration();
     this.game = null;
     const { t } = this;
     const solved = solvedCount(this.progress, IDS);
@@ -338,6 +378,8 @@ export class App {
         card.setAttribute('aria-label', `${t.level(i + 1)}: ${level.name}, ${t.locked}`);
       } else {
         card.append(h('span', { class: 'thumb', html: this.thumbnails[i]! }), title);
+        const stars = this.starsOf(i);
+        card.append(starRow(stars, t.stars(stars)));
         if (best) {
           card.classList.add('solved');
           card.append(
@@ -351,7 +393,7 @@ export class App {
         if (i === firstOpen) card.classList.add('current');
         card.setAttribute(
           'aria-label',
-          `${t.level(i + 1)}: ${level.name}${best ? `, ${t.best}: ${this.scoreText(best)}` : ''}`,
+          `${t.level(i + 1)}: ${level.name}${best ? `, ${t.stars(stars)}, ${t.best}: ${this.scoreText(best)}` : ''}`,
         );
         card.addEventListener('click', () => this.openLevel(i));
       }
@@ -367,15 +409,24 @@ export class App {
     }
     titleBlock.append(h('h1', { text: 'Crate Shift' }));
 
+    const starCount = LEVELS.reduce((sum, _, i) => sum + this.starsOf(i), 0);
+    const starTotal = LEVELS.length * MAX_STARS;
     const fill = h('div', { class: 'progress-fill' });
-    fill.style.width = `${(solved / IDS.length) * 100}%`;
+    fill.style.width = `${(starCount / starTotal) * 100}%`;
     const progress = h(
       'div',
       { class: 'progress' },
-      h('span', { text: `${solved} / ${IDS.length}` }),
+      h(
+        'span',
+        { class: 'progress-stars', html: ICONS.star },
+        h('span', { text: `${starCount} / ${starTotal}` }),
+      ),
       h('div', { class: 'progress-bar' }, fill),
     );
-    progress.setAttribute('aria-label', t.solvedCount(solved, IDS.length));
+    progress.setAttribute(
+      'aria-label',
+      `${t.starTotal(starCount, starTotal)}, ${t.solvedCount(solved, IDS.length)}`,
+    );
     progress.setAttribute('role', 'img');
 
     const themeButton = h('button', { class: 'icon-btn', html: ICONS.palette, label: t.look });
@@ -439,6 +490,7 @@ export class App {
     const info = LEVELS[index];
     if (!info) return;
     if (this.gameScreen.hidden) history.pushState({ screen: 'game' }, '');
+    this.endCelebration();
     this.levelIndex = index;
     this.game = newGame(info.level);
     this.levelLabel.textContent = this.t.level(index + 1);
@@ -459,7 +511,7 @@ export class App {
 
   private dispatch(action: Action): void {
     const before = this.game;
-    if (!before || !this.overlay.hidden) return;
+    if (!before || this.celebration || !this.overlay.hidden) return;
     const after = reduce(before, action);
     const events = eventsFor(before, action, after);
     if (!events.length) return;
@@ -496,48 +548,90 @@ export class App {
   }
 
   private async onSolved(state: GameState): Promise<void> {
-    const id = IDS[this.levelIndex]!;
+    const { t } = this;
+    const { id, bestMoves } = LEVELS[this.levelIndex]!;
     const score = { moves: state.position.moves, pushes: state.position.pushes };
     const previous = this.progress.best[id];
     this.progress = recordSolve(this.progress, id, score);
-    await saveProgress(this.platform.storage, this.progress);
     const best = this.progress.best[id]!;
     const isNewBest = previous !== undefined && best !== previous;
-    const { t } = this;
-    const hasNext = this.levelIndex + 1 < LEVELS.length;
+    const isLast = this.levelIndex + 1 === LEVELS.length;
+    const stars = starsFor(score.moves, bestMoves);
+    void saveProgress(this.platform.storage, this.progress);
+
+    const calm = reducedMotion();
+    this.celebration = skippablePause(
+      calm ? CELEBRATION_REDUCED_MS : CELEBRATION_MS,
+      SKIP_AFTER_MS,
+    );
+    this.throwConfetti();
+    await this.celebration.done;
+    this.celebration = null;
+    // Not earlier: the best score can make the header taller, which resizes and redraws
+    // the board and would cut off its celebration.
+    this.updateStats();
+
+    const row = starRow(stars, t.stars(stars));
+    row.classList.add('big');
+    [...row.children].forEach((star, i) => {
+      // The star's parts inherit this delay, see style.css.
+      (star as HTMLElement).style.animationDelay = `${STAR_START_MS + i * STAR_GAP_MS}ms`;
+    });
 
     const toLevels = button('btn', ICONS.back, t.levels);
     toLevels.addEventListener('click', () => this.leaveLevel());
-    const buttons = h('div', { class: 'actions' }, toLevels);
-    if (hasNext) {
+    const again = button('btn', ICONS.restart, t.restart);
+    again.addEventListener('click', () => this.openLevel(this.levelIndex));
+    const buttons = h('div', { class: 'actions' }, toLevels, again);
+    if (!isLast) {
       const next = h('button', { class: 'btn primary', text: t.next });
       next.type = 'button';
       next.addEventListener('click', () => this.openLevel(this.levelIndex + 1));
-      buttons.append(next);
+      buttons.prepend(next);
     }
 
-    this.overlay.replaceChildren(
-      h(
-        'div',
-        { class: 'panel' },
-        h('h2', { text: hasNext ? t.solved : t.allDone }),
-        h('p', { text: this.scoreText(score) }),
-        h('p', {
-          class: isNewBest ? 'highlight' : 'muted',
-          text: isNewBest ? t.newBest : `${t.best}: ${this.scoreText(best)}`,
-        }),
-        buttons,
-      ),
+    const panel = h(
+      'div',
+      { class: 'panel' },
+      h('h2', { text: isLast ? t.allDone : t.solved }),
+      row,
+      h('p', { text: this.scoreText(score) }),
+      h('p', {
+        class: isNewBest ? 'highlight record' : 'muted',
+        text: isNewBest ? t.newBest : `${t.best}: ${this.scoreText(best)}`,
+      }),
     );
-    // Let the player enjoy the finished board before the panel covers it.
-    window.setTimeout(() => {
-      // Not earlier: the best score can make the header taller, which resizes and redraws
-      // the board and would cut off the effects of the last crate.
-      this.updateStats();
-      if (this.game === state) {
-        this.overlay.hidden = false;
-        (buttons.querySelector<HTMLButtonElement>('.primary') ?? toLevels).focus();
-      }
-    }, SOLVED_PAUSE_MS);
+    if (stars < MAX_STARS) {
+      const goal = (stars + 1) as Stars;
+      panel.append(h('p', { class: 'muted', text: t.starGoal(goal, moveLimit(goal, bestMoves)) }));
+    }
+    panel.append(buttons);
+    this.overlay.replaceChildren(panel);
+    this.overlay.hidden = false;
+    (buttons.querySelector<HTMLButtonElement>('.primary') ?? toLevels).focus();
+
+    const { audio } = this.platform;
+    const starTime = (i: number) => (STAR_START_MS + i * STAR_GAP_MS) / 1000;
+    for (let i = 0; i < stars; i++) {
+      audio.play((['star1', 'star2', 'star3'] as const)[i]!, { delay: starTime(i) });
+    }
+    if (isNewBest) audio.play('record', { delay: starTime(stars) });
+    // Records and the last level get a second round.
+    if (isNewBest || isLast) this.throwConfetti(isLast ? 2 : 1);
+  }
+
+  private throwConfetti(strength = 1): void {
+    if (reducedMotion()) return;
+    const { theme, style } = this.settings;
+    const { goal, crate, crateDone, playerShirt, playerSkin } = THEMES[theme].board;
+    const { accentSoft } = THEMES[theme].ui;
+    this.confetti.burst(
+      {
+        // Some themes share a color between roles; each one should count once.
+        colors: [...new Set([goal, crate, crateDone, playerShirt, playerSkin, accentSoft])],
+        square: style === 'halfPixel',
+      },
+      strength,
+    );
   }
 }

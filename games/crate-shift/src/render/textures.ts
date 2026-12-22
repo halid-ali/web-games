@@ -27,8 +27,13 @@ export const TEXTURE: Readonly<Record<SpriteId, string>> = {
   player: 'player',
 };
 
-/** Goal colored sparks and ring, floor dust in the wall color. */
-export const EFFECT = { spark: 'fx-spark', dust: 'fx-dust', ring: 'fx-ring' } as const;
+/** Goal colored sparks, ring and tile glow, floor dust in the wall color. */
+export const EFFECT = {
+  spark: 'fx-spark',
+  dust: 'fx-dust',
+  ring: 'fx-ring',
+  glow: 'fx-glow',
+} as const;
 
 export function playerTexture(facing: Facing, pose: Pose): string {
   return `player-${facing}-${pose}`;
@@ -139,6 +144,13 @@ export function createTextures(
     g.lineStyle(line, color('goal'));
     if (round) g.strokeCircle(cell, cell, cell - line);
     else g.strokeRect(line, line, (cell - line) * 2, (cell - line) * 2);
+  });
+  replace(EFFECT.glow, cell, () => {
+    const inset = cell / 20;
+    const size = cell - inset * 2;
+    g.fillStyle(color('goal'));
+    if (round) g.fillRoundedRect(inset, inset, size, size, inset * 4);
+    else g.fillRect(inset, inset, size, size);
   });
   g.destroy();
 }
