@@ -11,7 +11,7 @@ describe('settings', () => {
     const storage = createMemoryStorage();
     const settings = {
       theme: 'forest',
-      style: 'halfPixel',
+      style: 'voxel',
       sound: false,
       soundSet: 'crystal',
     } as const;
@@ -23,6 +23,14 @@ describe('settings', () => {
     const storage = createMemoryStorage();
     await storage.set('settings.v1', '{"theme":"day"}');
     expect(await loadSettings(storage)).toEqual({ ...DEFAULT_SETTINGS, theme: 'day' });
+  });
+
+  it('reads style names from before the board was 3D', async () => {
+    const storage = createMemoryStorage();
+    await storage.set('settings.v1', '{"style":"halfPixel"}');
+    expect((await loadSettings(storage)).style).toBe('voxel');
+    await storage.set('settings.v1', '{"style":"vector"}');
+    expect((await loadSettings(storage)).style).toBe('lowPoly');
   });
 
   it('ignores unknown values and broken data', async () => {

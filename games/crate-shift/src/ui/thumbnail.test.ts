@@ -15,12 +15,12 @@ describe('levelThumbnail', () => {
     expect(svg.split(`fill="${THEMES.day.board.crate}"`)).toHaveLength(2);
   });
 
-  it('uses square corners and a square goal in the half-pixel style', () => {
+  it('uses square corners and a square goal in the voxel style', () => {
     const level = parseLevel(`
 ######
 #@$. #
 ######`);
-    const svg = levelThumbnail(level, THEMES.day.board, 'halfPixel');
+    const svg = levelThumbnail(level, THEMES.day.board, 'voxel');
     expect(svg).not.toContain('<circle');
     expect(svg).not.toMatch(/rx="[1-9]/);
   });

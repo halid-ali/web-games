@@ -9,7 +9,7 @@ designed so it can later be wrapped with Capacitor for the App Store and Play St
   `(state, action) => state`. No Phaser, Three.js, DOM or browser globals there (ESLint
   enforces this). State must stay JSON-serializable. This lets the same logic run on a
   multiplayer server later.
-- **Render only draws.** `games/<game>/src/render/` draws state with Phaser. Input, HUD and
+- **Render only draws.** `games/<game>/src/render/` draws state (Crate Shift: Three.js). Input, HUD and
   menus live in the DOM (`src/ui/`): sharper text, accessible, easy to lay out on any screen.
 - **Platform differences go through `@web-games/core`'s `Platform`** (storage, haptics, audio).
   Games never call `localStorage` or `navigator` directly, so a native platform can be

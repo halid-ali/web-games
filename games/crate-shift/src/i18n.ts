@@ -1,6 +1,6 @@
 import type { SoundSetId } from './audio/sound-sets.ts';
 import type { ChapterId, Direction } from './logic/index.ts';
-import type { StyleId } from './sprites.ts';
+import type { StyleId } from './styles.ts';
 import type { ThemeId } from './theme.ts';
 
 const en = {
@@ -49,13 +49,14 @@ const en = {
   } satisfies Record<ThemeId, string>,
   color: 'Color',
   style: 'Style',
-  styleNames: { vector: 'Smooth', halfPixel: 'Blocky' } satisfies Record<StyleId, string>,
+  styleNames: { lowPoly: 'Low-poly', voxel: 'Voxel' } satisfies Record<StyleId, string>,
   sound: 'Sound',
   soundSetNames: {
     retro: 'Retro',
     wood: 'Wood',
     crystal: 'Crystal',
   } satisfies Record<SoundSetId, string>,
+  noGraphics: 'This browser cannot show 3D graphics.',
   close: 'Close',
 };
 
@@ -95,9 +96,10 @@ const tr: Strings = {
   themeNames: { night: 'Gece', warehouse: 'Depo', day: 'Gündüz', forest: 'Orman' },
   color: 'Renk',
   style: 'Stil',
-  styleNames: { vector: 'Vektör', halfPixel: 'Yarı piksel' },
+  styleNames: { lowPoly: 'Low-poly', voxel: 'Voxel' },
   sound: 'Ses',
   soundSetNames: { retro: 'Retro', wood: 'Ahşap', crystal: 'Kristal' },
+  noGraphics: 'Bu tarayıcı 3D grafik gösteremiyor.',
   close: 'Kapat',
 };
 

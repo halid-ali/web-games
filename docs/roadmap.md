@@ -24,10 +24,9 @@ Repo geneli için durum, sıradaki işler ve açık kararlar. Oyunlara özel iş
 
 | Konu | Seçenekler | Not |
 | --- | --- | --- |
-| İkinci oyunun türü | Bulmaca, aksiyon, hafif 3D | 3D gerekiyorsa Three.js |
+| İkinci oyunun türü | Bulmaca, aksiyon, hafif 3D | 3D için Three.js, Crate Shift'te denendi |
 
 ## Bilinen teknik borç
 
 - GitHub Pages sayfaları 10 dakikaya kadar önbellekte tutuyor. Deploy sonrası eski sürüm görülebilir. Ayrıntı: [Sorunlar](/issues#r3).
-- Phaser paketi gzip'li yaklaşık 420 KB. Şimdilik kabul edilebilir, ileride sadece kullanılan parçalar paketlenebilir.
 - `npm ci` sırasında dolaylı bir bağımlılık (`glob`) eski sürüm uyarısı veriyor. Bizim kodumuzdan değil.

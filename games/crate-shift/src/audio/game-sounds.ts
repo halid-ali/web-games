@@ -7,8 +7,8 @@ export interface Cue extends PlayOptions {
   readonly id: SoundId;
 }
 
-/** A crate reaches its cell shortly before the slide has fully eased out. */
-const LANDING = (PUSH_MS * 0.7) / 1000;
+/** The sound of a landing starts just before the crate stops. */
+const LANDING = (PUSH_MS * 0.9) / 1000;
 
 /**
  * Sounds for the events of one action. `count` is any number that grows with each action;

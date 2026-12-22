@@ -18,68 +18,59 @@ Oyuncu dört tema arasından seçer. Varsayılan **Gece**. Seçim, bölüm liste
 
 Her tema `theme.test.ts` içindeki kontrast kontrollerinden geçmek zorunda: metinler en az 4.5:1 (WCAG AA), duvar, hedef, kasa ve oyuncu zeminden ayrışmalı. Kasa ile hedefteki kasa arasında ton farkının yanında açıklık farkı da olmalı (en az 1.5:1), çünkü renk körlüğü olan oyuncular ikisini tonla değil açıklıkla ayırır.
 
-## Karakterler ve karolar
+## 3D dünya
 
-Oyuncu iki stil arasından seçer: **Vektör** (varsayılan) ve **Yarı piksel**. Stil renk temasından bağımsız, yani dört rengin her biri iki stille kullanılabilir. Bütün şekiller `src/sprites.ts` içinde, 20×20 birimlik bir ızgarada tanımlanır ve kare boyutuna ölçeklenir.
+Tahta küçük bir maket gibi: bir toprak bloğunun üstünde duvarlar, kasalar ve usta. Kamera 58 derecelik açıyla önden bakar. Bu açıda duvarların arkası görünür kalır. Işık soldan ve biraz önden gelir, böylece oyuncuya bakan yüzler aydınlıktır.
 
-| | Vektör | Yarı piksel |
+Oyuncu iki stil arasından seçer. Stil renk temasından bağımsızdır.
+
+| | Low-poly (varsayılan) | Voxel |
 | --- | --- | --- |
-| Zemin ve duvar | Yuvarlak köşeli karo, ince harç çizgileri | Keskin köşeli karo, bir piksel kalınlığında harç |
-| Hedef | Halka | Kare çerçeve |
-| Kasa | Yuvarlak köşe, iç çerçeve ve çapraz "X" | Keskin köşe, kalın kenar ve çapraz "X" |
-| Oyuncu | Yumuşak piksel adam | Piksel adam |
+| Zemin ve duvar | Köşeli kayalar, her yüzeyi biraz farklı tonda | 0,2 birimlik küpler, kenarları kırık toprak |
+| Kasa | Kirişli, çapraz destekli sandık | Küplerden örülmüş, girintili panelli sandık |
+| Hedef | Altıgen halka | Küplerden halka |
+| Usta | Az yüzeyli figür | Küplerden figür |
 
-### Oyuncu: piksel adam (Yarı piksel)
+Duvarların üstündeki süsler temaya göre değişir: Gece'de kristal, Depo'da varil, Gündüz'de çalı, Orman'da çam. Süsler sadece arkasında oynanan kare olmayan duvarlara konur, hiçbir şeyi örtmez.
 
-8×9 piksellik bir figür. `X` ten, `o` göz, `B` gömlek:
+Duvarlar bilerek alçaktır (0,36 birim). İlk taslaklarda yüksek duvarlar arkalarındaki hedefleri örtüyordu.
 
-```text
-..XXXX..
-.XXXXXX.
-.XoXXoX.
-..XXXX..
-XXBBBBXX
-X.BBBB.X
-..BBBB..
-..B..B..
-.BB..BB.
-```
+### Usta
 
-Keskin görünmesi için kare boyutu 10'un katına yuvarlanıyor. Böylece her figür pikseli tam sayıda ekran pikseline denk geliyor. Doku "en yakın komşu" filtresiyle çiziliyor.
+Baretli, bıyıklı, bahçıvan tulumlu bir işçi. Alet kemerinde çekiç taşır. Teni, bıyığı, botları ve kemeri her temada aynıdır; gömleği, tulumu ve bareti temaya uyar. Kask ya da tulum zeminle en az 4.5:1 kontrastlıdır, bu testle denetlenir.
 
-### Oyuncu: yumuşak piksel adam (Vektör)
+Yüzü yukarıdan da görünsün diye hafifçe geriye yaslanır ve kaskı biraz arkadadır.
 
-Piksel adamın aynı silüeti, yuvarlatılmış parçalarla: geniş kafa ve iki göz, gömlek, yanlarda kollar, ayakkabılı iki bacak. Stil değiştiren oyuncu aynı karakteri tanır. 20 piksellik karede de kafa, kollar ve bacaklar seçiliyor.
-
-### Pozlar
-
-Oyuncunun üç yönü (aşağı, yukarı, yan; sol, yanın aynası) ve beş pozu var: duruş, sol adım, sağ adım, göz kırpma, sevinç. Yukarı bakarken yüzü görünmez. Pozlar iki stilde de aynı fikirle çizilir.
+| Durum | Hareket |
+| --- | --- |
+| Yürüme | Kollar ve bacaklar ters yönde sallanır, her karede öbür ayak |
+| İtme | Öne eğilir, elleri kasada, bacaklarıyla güç alır |
+| Çarpma | Geri sendeler, kaskı zıplar |
+| Ulaşılamayan yer | Başını sallar, ellerini açar |
+| Bekleme | Nefes alır, göz kırpar, etrafına bakar, kaskını düzeltir |
+| Bölüm sonu | Kaskını havaya atar, zıplar, kaskı başıyla yakalar |
 
 ### Kasa: çapraz takviyeli
 
-Çerçeve ve köşeden köşeye "X". 20 piksel gibi küçük bir boyutta bile kasa olarak okunuyor. Hedefe oturunca rengi değişiyor. Bu iki renk arasında hem ton hem açıklık farkı var.
-
-### Duvar: tuğla
-
-Zemin üzerinde iki yatay ve dört dikey harç çizgisi. Desen, renk farkı az olsa bile duvarı zeminden ayırıyor.
+Çerçeve ve köşeden köşeye "X". Küçük ekranda bile kasa olarak okunuyor. Hedefe oturunca rengi değişiyor. Bu iki renk arasında hem ton hem açıklık farkı var.
 
 ## Hareket ve efektler
 
 | Olay | Görüntü | Ses |
 | --- | --- | --- |
-| Yürüme | Küçük zıplama, adım pozu | Hafif tıkırtı, iki çeşit |
-| İtme | Öne eğilme, kasanın iki yanından toz | Sürtünme ve tok vuruş |
+| Yürüme | Usta adım atar | Hafif tıkırtı, iki çeşit |
+| İtme | Kasaya yaslanır, kasanın iki yanından toz | Sürtünme ve tok vuruş |
 | Hedefe oturma | Kasa büyüyüp yerine oturur, halka ve kıvılcım | Melodinin sıradaki notası |
 | Dokunarak yürüme | Hedef kare kısaca parlar, oyuncu kareler arasında eşit hızla yürür | Ayak sesleri, uzun yolda seyrek |
 | Ulaşılamayan yer | Oyuncu başını sallar, dokunulan kasa titrer | İnen iki kısa nota |
 | İpucu | Kasanın çevresinde nabız gibi atan halka, itme yönünde ok | Yükselen iki kısa nota |
-| Çarpma | İleri atılıp geri gelme, kasa titrer | Boğuk vuruş |
-| Bölüm sonu | Işık dalgası, zıplayan kasalar, kollarını kaldıran oyuncu, konfeti | Yükselen ezgi ve akor |
+| Çarpma | Sendeler, kaskı zıplar, kasa titrer | Boğuk vuruş |
+| Bölüm sonu | Zemini kaldıran ışık dalgası, zıplayan kasalar, kaskını atan usta, konfeti | Yükselen ezgi ve akor |
 | Yıldız | Dönerek yerine oturur, etrafına ışık halkası yayılır | Her yıldızda daha tiz bir nota |
 | Yeni rekor | Yazı büyüyerek belirir, ikinci konfeti | Hızlı, parlak bir ezgi |
-| Baştan | Kasalar ve oyuncu büyüyerek belirir | İnen notalar |
+| Baştan | Kasalar ve usta büyüyerek belirir | İnen notalar |
 
-Efektler temanın kendi renklerini kullanır: kıvılcım ve halka hedef renginde, toz duvar renginde. Yarı piksel stilinde ikisi de karedir.
+Efektler temanın kendi renklerini kullanır: kıvılcım ve halka hedef renginde, toz duvar renginde. Voxel stilinde parçalar küp, low-poly'de küçük dört yüzlüdür.
 
 ### Ses setleri
 
@@ -96,7 +87,7 @@ Efektler temanın kendi renklerini kullanır: kıvılcım ve halka hedef rengind
 | Ekran | Telefon | Masaüstü |
 | --- | --- | --- |
 | Bölüm seçimi | 2 sütun haritalı kart, dikey kaydırma | 5 sütun, kaydırmasız |
-| Oyun | Tahta ortada, butonlar altta | Tahta en fazla 72 piksel kareyle ortada, butonlar en fazla 480 piksel |
+| Oyun | Tahta ortada, butonlar altta | Tahta sütuna sığan en büyük boyutta, butonlar en fazla 480 piksel |
 | Bölüm sonu | Ortada panel | Aynı |
 
 ## Seçim geçmişi
@@ -114,7 +105,10 @@ Her tasarım kararı taslaklarla verildi. İlk genel stil tam ekran taslaklarla,
 | Renk teması | Mor (eski), Depo, Gece, Gündüz, Orman | **Dördü de, oyuncu seçer.** Varsayılan Gece. Mor kontrast kontrollerinden kaldı ([C12](/crate-shift/issues#c12)) | 19 Aralık 2026 |
 | Stil uyumu | A: hepsi piksel, B: yarı piksel, C: hepsi vektör | **B ve C, oyuncu seçer.** Varsayılan C (Vektör). Şimdiki karışık görünüm kalktı | 19 Aralık 2026 |
 | Ses seti | Ahşap, Kristal, Retro | **Üçü de, oyuncu seçer.** Varsayılan Retro | 22 Aralık 2026 |
+| Derinlik | 2.5D (hafif, orta, belirgin), gerçek 3D | **Gerçek 3D** | 22 Aralık 2026 |
+| 3D stil | Maket, low-poly, voxel, kil, çizgi film, 8-bit, retro konsol, neon | **Low-poly ve voxel, oyuncu seçer** | 22 Aralık 2026 |
+| 3D oyuncu | Bıyıklı ya da bıyıksız kasklı usta | **Bıyıklı usta** | 22 Aralık 2026 |
 | Vektör oyuncu | Yumuşak piksel, kapsül, depocu, çizgili | **Yumuşak piksel.** İlk vektör figürün kolları ve bacakları yoktu, piksel adama benzemiyordu | 19 Aralık 2026 |
 
 > [!NOTE]
-> İlk sürümde piksel adam vektör karoların yanında duruyordu ve iki stil birbirine uymuyordu. Artık her stil kendi içinde tutarlı (PR #9).
+> PR #9 ile #14 arasında oyunun iki 2D stili vardı: Vektör ve Yarı piksel. Piksel adam o dönemin oyuncusuydu. PR #15'te hepsinin yerini 3D aldı.

@@ -6,9 +6,9 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | --- | --- | --- | --- |
 | Oyunun adı ve içeriği | Orijinal oyunun adı ve bölümleri | **Crate Shift**, özgün bölümler. Mekanik bir tür, ama ad tescilli ve bölümler başkasının eseri | #1 |
 | Çizim ve arayüz ayrımı | Her şeyi Phaser'da çizmek | **Phaser sadece tahta, arayüz DOM.** Keskin yazı, erişilebilirlik, kolay yerleşim | #2 |
-| Phaser sürümü | Phaser 3 | **Phaser 4** (en güncel sürüm 4.3) | #2 |
+| Phaser sürümü (PR #15 ile kalktı) | Phaser 3 | **Phaser 4** (en güncel sürüm 4.3) | #2 |
 | Ses (PR #10 ile değişti) | Platform katmanında ses servisi | **Phaser'ın ses yöneticisi.** iOS'ta ilk dokunuşta sesi açma sorununu çözüyor, Capacitor'da da çalışıyor | #2 |
-| Piksel figürün keskinliği | Serbest ölçek | **Kare boyutu 10'un katı**, en yakın komşu filtresi | #2 |
+| Piksel figürün keskinliği (PR #15 ile kalktı) | Serbest ölçek | **Kare boyutu 10'un katı**, en yakın komşu filtresi | #2 |
 | En iyi skor | Sadece hamle, sadece itme | **Önce hamle, eşitlikte itme** | #2 |
 | Bölüm kilitleri (PR #13 ile değişti) | Hepsi açık | **Sırayla açılır.** Zorluk sırasını korur | #2 |
 | Dil | Sadece Türkçe | **Cihazın diline göre Türkçe veya İngilizce** | #2 |
@@ -21,9 +21,9 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | Varsayılan tema | Depo, Gündüz, Orman | **Gece.** Kasa ve hedefteki kasa hem ton hem açıklıkla ayrışıyor (turuncu ve buz mavisi), renk körlüğünde en güvenli ikili | #8 |
 | Tema seçici | Ayarlar ekranı, oyun ekranında buton | **Bölüm listesinde palet butonu ve yerleşik `<dialog>`.** Tek ayar için ayrı ekran gereksiz. `<dialog>` odak yönetimini ve Escape'i kendisi yapıyor | #8 |
 | Seçilen temanın kaydı | İlerleme kaydının içinde | **Ayrı `settings.v1` anahtarı.** Ayarlar ve ilerleme birbirinden bağımsız değişebilir | #8 |
-| Çizim stilleri | Tek stil seçmek; hepsi piksel | **Vektör ve yarı piksel, oyuncu seçer.** İkisi de beğenildi. Şekiller veri olduğu için ikinci stil sadece yeni bir şekil listesi | #9 |
-| Varsayılan stil | Yarı piksel | **Vektör.** Karolar ve oyuncu aynı tekniği kullanıyor, karışık görünüm sorununu tamamen çözüyor. Mevcut oyuncular için de en az değişiklik | #9 |
-| Şekillerin kaynağı | Phaser ve SVG için ayrı çizim kodu | **`sprites.ts` içinde saf veri, iki çizici.** Seçicideki önizleme ile tahta hep aynı. Dosya Phaser'a bağlı değil, testle sınırları denetleniyor | #9 |
+| Çizim stilleri (PR #15 ile değişti) | Tek stil seçmek; hepsi piksel | **Vektör ve yarı piksel, oyuncu seçer.** İkisi de beğenildi. Şekiller veri olduğu için ikinci stil sadece yeni bir şekil listesi | #9 |
+| Varsayılan stil (PR #15 ile değişti) | Yarı piksel | **Vektör.** Karolar ve oyuncu aynı tekniği kullanıyor, karışık görünüm sorununu tamamen çözüyor. Mevcut oyuncular için de en az değişiklik | #9 |
+| Şekillerin kaynağı (PR #15 ile değişti) | Phaser ve SVG için ayrı çizim kodu | **`sprites.ts` içinde saf veri, iki çizici.** Seçicideki önizleme ile tahta hep aynı. Dosya Phaser'a bağlı değil, testle sınırları denetleniyor | #9 |
 | Renklerin kaynağı | CSS değişkenleri kaynak olsun, JS onları okusun; değişkenler çalışma anında JS ile eklensin | **`theme.ts` kaynak, CSS değişkenleri build sırasında yazılır.** Testler ve Vite ayarları da okuyabiliyor, ilk açılışta renksiz ekran yok | #7 |
 | Ses çıkışı | Phaser'ın ses yöneticisi (#2'deki karar) | **Platform katmanında Web Audio.** Phaser ilk bölüm açılınca başlıyor, menüler ise DOM'da. Phaser ile menülerde ses olmazdı. Bedeli: iOS'ta sesi açma işi artık bizde | #10 |
 | Seslerin kaynağı | Ses dosyaları, hazır ses kütüphaneleri | **Kodla üretim** (`audio/synth.ts`). Özgün, indirme yok, offline hazır, testle denetleniyor. Bedeli: ahşap sürtünmesi gerçek kayıt kadar doğal olmayabilir | #10 |
@@ -41,3 +41,8 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | İpucunun bedeli | Yıldız düşürmek; sınırlı sayı | **Ücretsiz ve sınırsız.** Tek kişilik oyunda takılıp bırakmaktansa yardım almak daha iyi | #14 |
 | İpucunun izlediği çözüm | En az itme (`solve`) | **En az hamle** (`shortestSolution`). Yıldızlar hamleye bakıyor. Arama da yaklaşık üç kat hızlı çıktı | #14 |
 | İpucu hesabının yeri | Ana iş parçacığı | **Web Worker.** Telefonda uzun sürse bile oyun akıcı kalıyor. Worker açılamazsa ana iş parçacığında hesaplanıyor | #14 |
+| Derinlik | 2.5D: düz karolara ön yüz ve gölge | **Gerçek 3D.** 2.5D taslaklarda gerçek hacim hissi vermedi | #15 |
+| Çizim kütüphanesi | Phaser ile 3D eklentisi | **Three.js.** Phaser 3D çizmiyor. Paket de küçüldü. Bedeli: tween, sahne ve parçacıkları biz yazdık | #15 |
+| 3D stiller | Maket, low-poly, voxel, kil, çizgi film, 8-bit, retro konsol, neon | **Low-poly ve voxel, oyuncu seçer.** Her stil her yeni özellikte ayrıca çizildiği için ikide kaldı | #15 |
+| Modellerin kaynağı | 3D model dosyaları | **Kodla kurulan şekiller.** Özgün, indirme yok, tema renklerini kullanıyor. Animasyon da eklemlere verilen açılarla hesaplanıyor | #15 |
+| Bekleyen adımlar | Animasyonu yarıda kesip hedefe atlamak | **Sıraya alıp hızlandırmak** (`Trail`). Girdi beklemiyor, usta da duvarların içinden kestirme gitmiyor | #15 |

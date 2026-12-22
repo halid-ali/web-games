@@ -12,7 +12,7 @@ games/crate-shift/
    ├─ i18n.ts                      Türkçe ve İngilizce metinler
    ├─ progress.ts                  en iyi skorlar, kilitler, kayıt
    ├─ settings.ts                  oyuncu ayarları (renk teması, stil, ses, ses seti)
-   ├─ sprites.ts                   karo ve oyuncu şekilleri, iki stil için veri
+   ├─ styles.ts                    iki 3D stilin adları, eski adların çevrilmesi
    ├─ theme.ts                     dört tema, kontrast hesabı
    ├─ motion.ts                    "hareketi azalt" ayarı
    ├─ timing.ts                    ses ve animasyonun ortak süreleri
@@ -30,8 +30,15 @@ games/crate-shift/
    │  ├─ stars.ts                  hamle sayısından yıldız
    │  └─ levels.ts                 30 bölüm, üç grup
    ├─ render/
-   │  ├─ board-view.ts             Phaser sahnesi, animasyon
-   │  └─ textures.ts               sprites.ts şekillerini Phaser ile çizer
+   │  ├─ board-view.ts             tahtanın dışarıya açık yüzü: göster, güncelle, dokunulan kare
+   │  ├─ world.ts                  zemin, ışık, malzemeler, zafer dalgası
+   │  ├─ low-poly.ts, voxel.ts     iki stilin modelleri: zemin, kasa, usta
+   │  ├─ worker.ts                 ustanın eklemleri ve hareketleri
+   │  ├─ effects.ts                toz, kıvılcım, halka, ipucu oku
+   │  ├─ trail.ts                  gösterilmeyi bekleyen adımlar
+   │  ├─ view.ts                   kamera ve dokunulan kareyi bulma
+   │  ├─ plan.ts, sculpture.ts     hücrelerin yeri, şekilleri tek modelde birleştirme
+   │  └─ preview.ts                stil seçicideki resimler
    └─ ui/
       ├─ app.ts                    ekranlar, durum, navigasyon
       ├─ confetti.ts               ekranı kaplayan konfeti (2D canvas)
@@ -39,7 +46,6 @@ games/crate-shift/
       ├─ skippable.ts              atlanabilen bekleme
       ├─ input.ts                  klavye, kaydırma ve dokunma
       ├─ thumbnail.ts              kartlardaki SVG harita
-      ├─ sprite-svg.ts             sprites.ts şekillerini SVG'ye çevirir (seçici)
       └─ icons.ts                  satır içi ikonlar
 ```
 
@@ -146,8 +152,8 @@ Arama bir Web Worker'da çalışır (`ui/hints.ts`). Süren arama yarıda kesile
 
 ```mermaid
 flowchart LR
-  P[Son itme] --> L[Kasa oturur<br/>120 ms]
-  L --> K[Tahta kutlar<br/>konfeti, 1,6 sn]
+  P[Son itme] --> L[Kasa oturur<br/>200 ms]
+  L --> K[Tahta kutlar<br/>konfeti, 2,2 sn]
   K --> N[Panel açılır]
   N --> Y[Yıldızlar<br/>300 ms arayla]
   P -. "350 ms sonra dokunma veya tuş" .-> N
@@ -159,14 +165,32 @@ flowchart LR
 
 ## Çizim
 
-- **Phaser sadece tahtayı çizer.** Yazılar, butonlar ve menüler DOM'da: keskin yazı, erişilebilirlik ve kolay yerleşim.
-- **Cihaz çözünürlüğü:** Canvas `CSS boyutu × devicePixelRatio` ile kurulur, `zoom = 1 / dpr` ile CSS boyutuna küçültülür.
-- **Kare boyutu** alana sığan en büyük değer, en fazla 72 CSS piksel, 10'un katına yuvarlanır (piksel adam için).
-- **Karolar çalışma anında çizilir** (`Graphics.generateTexture`). Dış görsel dosyası yok. Ekran boyutu değişince yeniden çizilir.
-- **Animasyon:** Kasalar sıralı tutulduğu için hangi kasanın hareket ettiği önceki ve yeni listeler karşılaştırılarak bulunur. Tek kasa değiştiyse kayarak, birden fazlaysa (baştan başlama) anında yer değiştirir. Yürüme 90 ms, itme 120 ms.
-- **Oyuncu** bir kapsayıcı (`Container`) ve içindeki figürden oluşur. Kapsayıcı kareler arasında kayar, figür zıplar, eğilir ve çarpar. İki hareket aynı konumu değiştirmediği için çakışmaz.
-- **Girdi animasyonu beklemez.** Yeni hamle gelince süren animasyon bulunduğu yerden devam eder.
-- **Efektler** kasaların altında çizilir, böylece kıvılcımlar kasanın arkasından çıkar. `prefers-reduced-motion` açıksa çizilmez.
+Tahta Three.js ile çizilir. Yazılar, butonlar ve menüler DOM'da kalır: keskin yazı, erişilebilirlik ve kolay yerleşim.
+
+```mermaid
+flowchart LR
+  A[ui/app.ts] -- "sync(state, events)" --> B[board-view.ts]
+  B --> T[trail.ts<br/>bekleyen adımlar]
+  T --> W[worker.ts<br/>eklem açıları]
+  T --> C[kasalar]
+  B --> E[effects.ts]
+  L[low-poly.ts<br/>voxel.ts] --> D[world.ts]
+  L --> W
+  D --> B
+```
+
+- **Ölçü:** Bir kare bir birimdir, tahta sahnenin ortasındadır.
+- **Modeller kodla kurulur**, dosya yoktur. `Sculpture` yüzlerce küçük renkli şekli tek modelde birleştirir. Böylece bir bölüm, gölgeler dahil, yaklaşık 40 çizim çağrısıyla çizilir. `Voxels` iki küp arasında kalan, hiç görünmeyecek yüzleri atlar.
+- **Durum önde, görüntü arkada:** Sayaçlar ve sesler hamleyi hemen gösterir. Görüntü, `Trail` içinde bekleyen adımları sırayla oynatır; adım birikirse hızlanır. Girdi bu yüzden hiç beklemez, usta da her kareden geçer.
+- **Usta:** Her eklem bir gruptur. `pose` o anki açıları yürüme ve itme ağırlıklarından hesaplar. Ağırlıklar yumuşak değiştiği için hareketler birbirine karışır, tek tek adımlar akıcı bir yürüyüşe dönüşür.
+- **Zafer dalgası** ekran kartında hesaplanır: zemin tek büyük model olduğu için parçaları JavaScript'ten oynatılamaz.
+- **Kamera:** `View.fit` her ekran oranında bütün tahtayı sığdıran uzaklığı arar.
+- **Dokunma:** `pickCell` ekrandaki noktadan bir ışın gönderir, önce kasa ve duvar kutularına, sonra zemine bakar. Görünen neyse o seçilir.
+- **Pil:** Hiçbir şey olmazken saniyede en fazla 30 kare çizilir, gölgeler daha seyrek yenilenir. Bölüm listesindeyken çizim durur.
+- **`prefers-reduced-motion`** açıksa efektler, salınım ve bekleme hareketleri yoktur. Kasalar ve usta yine kayar.
+- Ekran boyutu değişince sadece kamera ayarlanır, süren animasyonlar devam eder.
+
+Bilgisayarda ölçülen: bir kare yaklaşık 2 ms, yeni bir bölümü kurmak 10–40 ms. Ardı ardına 12 bölüm açıldığında bellekteki model sayısı değişmiyor.
 
 ## Ses
 
@@ -189,7 +213,7 @@ flowchart LR
 - **Kaydırma:** 24 CSS piksel sonra yön belirlenir, adım atılır, parmak kalkana kadar başka adım atılmaz. Yön, `swipeDirection(dx, dy, eşik)` ile hesaplanır (test edilmiş).
 - **Dokunma:** En fazla 12 piksel oynayan ve 500 ms'den kısa süren basış dokunmadır. 12 ile 24 piksel arası yarım kalmış kaydırma sayılır ve yok sayılır.
 - **Dokunuşun anlamı** `planTap` ile bulunur (saf ve test edilmiş): boş kare yürüyüş, yandaki kasa tek itme, gerisi "ulaşılamaz".
-- **Yürüyüş** zamanlayıcıyla adım adım ilerler. Toplam süre yaklaşık 480 ms, adım başına en az 45, en fazla 90 ms. Her yeni komut zamanlayıcıyı iptal eder.
+- **Yürüyüş** zamanlayıcıyla adım adım ilerler. Toplam süre yaklaşık 800 ms, adım başına en az 75, en fazla 150 ms. Her yeni komut zamanlayıcıyı iptal eder.
 - **Klavye:** Ok tuşları ve WASD hareket, Z / U / Backspace geri al, R baştan, H ipucu.
 - **Navigasyon:** Bölüm açılınca `history.pushState` ile bir geçmiş kaydı eklenir. Geri tuşu (`popstate`) bölüm listesini açar.
 
@@ -209,7 +233,6 @@ Kayıt `Platform.storage` üzerinden yapılır. `localStorage` çalışmazsa (ö
 
 - `vite-plugin-pwa`, `registerType: 'autoUpdate'`. Yeni sürüm arka planda indirilir.
 - İkonlar `public/icon.svg`'den üretilir: 64, 192, 512, maskable 512, Apple 180.
-- Phaser paketi büyük olduğu için önbellek sınırı 5 MB.
 - Manifest: `display: standalone`, `orientation: portrait`, tema rengi varsayılan temanın `ui.bg` rengi. Manifest tek renk taşıyabildiği için açılış ekranı her zaman varsayılan temada.
 
 ## Renkler ve stiller
@@ -220,10 +243,8 @@ Bütün renkler `src/theme.ts` içinde. Dört tema var: `night` (varsayılan), `
 flowchart LR
   T[theme.ts] --> V[vite.config.ts<br/>themeStyles plugin]
   V --> H["index.html<br/>:root[data-theme=...]"]
-  T --> X[render/textures.ts<br/>Phaser karoları]
+  T --> X[render/<br/>3D modeller ve ışık]
   T --> N[ui/thumbnail.ts<br/>kart haritaları]
-  P[sprites.ts<br/>şekiller] --> X
-  P --> G[ui/sprite-svg.ts<br/>seçici önizlemeleri]
   S[settings.ts<br/>settings.v1] --> A[ui/app.ts<br/>applyTheme]
   A --> H
   A --> X
@@ -232,10 +253,10 @@ flowchart LR
 
 - Build sırasında `themeStyles` plugin'i her tema için bir CSS bloğu yazar: `:root` varsayılan temayı, `:root[data-theme='day']` gibi bloklar diğerlerini tanımlar (`panelStrong` → `--panel-strong`). `style.css` sadece `var(...)` kullanır.
 - Tema değiştirmek `<html>` etiketindeki `data-theme` değerini değiştirmektir. `applyTheme` ayrıca `theme-color` meta etiketini günceller.
-- `sprites.ts` her stil (`vector`, `halfPixel`) için her karonun ve oyuncunun şekillerini veri olarak tutar: `rect`, `circle`, `line` ve `pixels`. Şekiller 20×20 birimlik karede, renkleri tema anahtarı (`floor`, `crateEdge`...) olarak verilir.
-- `render/textures.ts` bu şekilleri Phaser Graphics ile çizer, hex değerleri Phaser'ın istediği sayıya çevirir (`toPhaserColor`). `pixels` şekli tam ekran pikseline yuvarlanır. Renk ya da stil değişince `BoardView.setLook` karoları yeniden çizer, oyuncunun konumu korunur.
-- `ui/sprite-svg.ts` aynı şekilleri SVG'ye çevirir. Seçicideki stil önizlemeleri (adam, kasa, hedef) bununla çizilir, tahtayla hep aynı görünür.
-- `ui/thumbnail.ts` kart haritalarını seçilen renk ve stille üretir (yarı pikselde keskin köşe ve kare hedef).
+- `scene` alanı sadece 3D tahtanın kullandığı değerleri tutar: ışıkların rengi ve gücü, toprak, süsler, ustanın kıyafeti. Ustanın değişmeyen renkleri `WORKER` içindedir.
+- Renk ya da stil değişince `BoardView.setLook` dünyayı yeniden kurar, oyunun durumu korunur.
+- `render/preview.ts` stil seçicinin resimlerini oyundaki modellerle çizer. Panel açılınca bir kez üretilir ve saklanır.
+- `ui/thumbnail.ts` kart haritalarını seçilen renk ve stille üretir (voxel'de keskin köşe ve kare hedef).
 - Seçicideki her seçenek kendi temasının CSS değişkenlerini satır içi taşır. Bu sayede panel, her temayı kendi renkleriyle gösterir.
 - Seçilen renk teması ve stil `settings.ts` ile platform katmanı üzerinden `settings.v1` anahtarında saklanır. Her alan ayrı denetlenir: bilinmeyen, bozuk ya da eksik değer varsayılana döner. Stil eklenmeden önceki kayıtlar renk seçimini korur.
 
@@ -263,5 +284,6 @@ flowchart LR
 | `ui/thumbnail.test.ts` | Önizleme SVG'si |
 | `theme.test.ts` | Her temanın kontrastı, renk biçimi, CSS blokları, renklerin tek dosyada kalması |
 | `settings.test.ts` | Tema, stil, ses ve ses seti kaydı, eski kayıtlar, bilinmeyen değer ve bozuk veri |
-| `sprites.test.ts` | Her stilde bütün şekiller ve oyuncu pozları, karenin içinde kalma, geçerli renk anahtarları |
-| `ui/sprite-svg.test.ts` | Şekillerin SVG'ye çevrilmesi |
+| `render/view.test.ts` | Her bölüm üç ekran oranında kadraja sığıyor, dokunulan nokta görünen kareyi veriyor |
+| `render/trail.test.ts` | Adım süresi, birikince hızlanma, sırayla her kareden geçme |
+| `render/models.test.ts` | İki stil ve dört temada kasa ve usta modelleri, her hareketin geçerli olması, üçgen sayısı sınırı |

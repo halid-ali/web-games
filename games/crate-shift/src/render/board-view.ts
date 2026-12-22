@@ -1,596 +1,498 @@
-import Phaser from 'phaser';
 import {
-  offset,
-  playableCells,
-  visibleWalls,
-  type Direction,
-  type GameEvent,
-  type GameState,
-} from '../logic/index.ts';
+  Mesh,
+  PCFShadowMap,
+  PerspectiveCamera,
+  Scene,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+  type Object3D,
+} from 'three';
+import type { Direction, GameEvent, GameState } from '../logic/index.ts';
 import { reducedMotion } from '../motion.ts';
-import type { Facing, Pose, StyleId } from '../sprites.ts';
-import type { BoardColors } from '../theme.ts';
-import { PUSH_MS, WALK_MS } from '../timing.ts';
-import { createTextures, EFFECT, playerTexture, TEXTURE } from './textures.ts';
-
-type Image = Phaser.GameObjects.Image;
-type Emitter = Phaser.GameObjects.Particles.ParticleEmitter;
+import type { StyleId } from '../styles.ts';
+import { THEMES, type ThemeId } from '../theme.ts';
+import { BUMP_LEAD_MS, CHEER_MS, PUSH_MS, WALK_MS } from '../timing.ts';
+import { Effects } from './effects.ts';
+import { cellAt, planLevel, toVector, type Plan } from './plan.ts';
+import { Trail } from './trail.ts';
+import { pickCell, View } from './view.ts';
+import { Worker } from './worker.ts';
+import { World } from './world.ts';
 
 interface Crate {
-  readonly sprite: Image;
-  /** The cell it is drawn on. */
+  readonly mesh: Mesh;
+  /** The cell it stands on in the game state; the picture may still be catching up. */
   at: number;
 }
 
-const STEP: Readonly<Record<Direction, { x: number; y: number }>> = {
-  up: { x: 0, y: -1 },
-  down: { x: 0, y: 1 },
-  left: { x: -1, y: 0 },
-  right: { x: 1, y: 0 },
+/** A small timed change of one object, like a hop. `run` gets 0 to 1. */
+interface Job {
+  readonly ms: number;
+  readonly run: (part: number) => void;
+  /** Negative while waiting to start. */
+  age: number;
+}
+
+const ALONG: Readonly<Record<Direction, Vector3>> = {
+  up: new Vector3(0, 0, -1),
+  down: new Vector3(0, 0, 1),
+  left: new Vector3(-1, 0, 0),
+  right: new Vector3(1, 0, 0),
 };
-/** Drawing order above the tiles. Effects burst out from behind crates instead of covering them. */
-const DEPTH = { effects: 1, crates: 2, player: 3, hint: 4 } as const;
-const BLINK_EVERY_MS = 3200;
-const BLINK_MS = 130;
+const FRONT = 0;
+const UNDO_MS = 120;
+/** Below this step time the legs would blur, so he takes longer strides instead. */
+const FASTEST_FOOT_MS = 120;
+/** While nothing happens the worker only breathes; fewer pictures save battery. */
+const IDLE_FRAME_MS = 33;
+const NEVER = -Infinity;
 
-/** The light wave of a solved level: delay per cell of distance, and time per cell. */
-const WAVE_STEP_MS = 55;
-const WAVE_MS = 420;
-
-class BoardScene extends Phaser.Scene {
+/**
+ * The 3D board. It only draws: all input and UI live in the DOM. The game state is shown
+ * at once by the counters and sounds, and the picture follows through a `Trail` of steps.
+ */
+export class BoardView {
+  private readonly renderer: WebGLRenderer;
+  private readonly scene = new Scene();
+  private readonly view = new View(new PerspectiveCamera(26, 1, 0.1, 300));
+  private readonly trail = new Trail<Crate>();
+  private readonly pointer = { x: 0, y: 0, shownX: 0, shownY: 0 };
   private state: GameState | null = null;
-  private ready = false;
-  private cell = 0;
-  private originX = 0;
-  private originY = 0;
-  /**
-   * The container moves between cells and the figure inside it hops, leans and turns, so
-   * the two never fight over the same position.
-   */
-  private player: Phaser.GameObjects.Container | null = null;
-  private figure: Image | null = null;
-  private facing: Facing = 'down';
-  private foot: Pose = 'left';
+  private plan: Plan | null = null;
+  private world: World | null = null;
+  private worker: Worker | null = null;
+  private effects: Effects | null = null;
   private crates: Crate[] = [];
-  private dust: Emitter | null = null;
-  private sparks: Emitter | null = null;
-  /** The push a hint points at, until the player acts on it. */
+  private jobs: Job[] = [];
   private hint: { crate: number; dir: Direction } | null = null;
-  private hintObjects: Image[] = [];
-  private shown: Phaser.GameObjects.GameObject[] = [];
 
+  private heading = FRONT;
+  private phase = 0;
+  private walk = 0;
+  private push = 0;
+  private bumpAt = NEVER;
+  private refuseAt = NEVER;
+  private cheerAt = NEVER;
+
+  private frame = 0;
+  private lastTime = 0;
+  private lastDrawn = 0;
+  private drawn = 0;
+
+  /** Throws where WebGL is missing. */
   constructor(
-    private colors: BoardColors,
+    private readonly parent: HTMLElement,
+    private theme: ThemeId,
     private style: StyleId,
   ) {
-    super('board');
+    this.renderer = new WebGLRenderer({ antialias: true, alpha: true });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = PCFShadowMap;
+    this.renderer.shadowMap.autoUpdate = false;
+    parent.append(this.renderer.domElement);
+    new ResizeObserver(() => this.resize()).observe(parent);
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType !== 'mouse') return;
+        this.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        this.pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
+      },
+      { passive: true },
+    );
   }
 
-  /** Redraws every tile in new colors or a new style, keeping the current position. */
-  setLook(colors: BoardColors, style: StyleId): void {
-    this.colors = colors;
-    this.style = style;
-    if (this.ready) this.rebuild();
-  }
-
-  create(): void {
-    this.ready = true;
-    this.scale.on(Phaser.Scale.Events.RESIZE, () => this.rebuild());
-    this.time.addEvent({ delay: BLINK_EVERY_MS, loop: true, callback: () => this.blink() });
-    this.rebuild();
-  }
-
-  /** Draws a new level from scratch. */
+  /** Builds a level and starts drawing. */
   show(state: GameState): void {
     this.state = state;
     this.hint = null;
-    this.facing = 'down';
-    if (this.ready) this.rebuild();
+    this.heading = FRONT;
+    this.build();
+    this.resume();
+  }
+
+  /** Stops drawing while the board is hidden. */
+  pause(): void {
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
+  }
+
+  setLook(theme: ThemeId, style: StyleId): void {
+    this.theme = theme;
+    this.style = style;
+    if (this.state) this.build();
   }
 
   /**
-   * Animates from the current picture to the given state. `events` say what happened.
-   * `pace` is the time per step inside a longer walk, which runs evenly through the cells.
+   * Shows what happened on the way to the given state. `pace` is the time per step inside
+   * a longer walk.
    */
   sync(state: GameState, events: readonly GameEvent[], pace?: number): void {
-    const previous = this.state;
+    const before = this.state;
     this.state = state;
-    if (!this.ready || !this.player || !previous || previous.level !== state.level) {
-      this.rebuild();
+    if (!before || before.level !== state.level) {
+      this.show(state);
       return;
     }
-    const event = (type: GameEvent['type']) => events.some((e) => e.type === type);
-    const blocked = events.find((e) => e.type === 'blocked');
+    const find = <T extends GameEvent['type']>(type: T) =>
+      events.find((e): e is Extract<GameEvent, { type: T }> => e.type === type);
+
+    const blocked = find('blocked');
     if (blocked) {
       this.bump(blocked.dir, blocked.crate);
       return;
     }
-    const push = events.find((e) => e.type === 'push');
-    // Walking to the crate keeps the hint; anything that changes the crates ends it.
-    if (push || event('undo') || event('restart')) this.clearHint();
-    const walk = push ?? events.find((e) => e.type === 'step');
-    const ms = push ? PUSH_MS : (pace ?? WALK_MS);
+    const push = find('push');
+    if (push || find('undo') || find('restart')) this.clearHint();
 
-    this.moveCrates(state, ms, event('dock'), event('solved'));
-
-    const from = previous.position.player;
-    const to = state.position.player;
-    const near = Math.abs(to - from) === 1 || Math.abs(to - from) === state.level.width;
-    this.slide(this.player, to, near ? ms : 0, undefined, pace ? 'Linear' : undefined);
-    if (walk) this.walk(walk.dir, ms, push !== undefined);
-    if (push) this.kickDust(push.from, push.dir);
-    if (event('restart')) this.popIn(this.player, ...this.crates.map((c) => c.sprite));
-    // Undoing a whole walk jumps back over several cells.
-    else if (!near && to !== from) this.popIn(this.player);
-  }
-
-  /** Softens a jump to another cell. */
-  private popIn(...targets: (Image | Phaser.GameObjects.Container)[]): void {
-    if (reducedMotion()) return;
-    for (const target of targets) {
-      this.tweens.add({
-        targets: target,
-        scale: { from: 0.7, to: 1 },
-        duration: 220,
-        ease: 'Back.easeOut',
-      });
+    const from = this.floor(before.position.player);
+    const to = this.floor(state.position.player);
+    if (push) {
+      this.pushCrate(from, to, push, find('dock') !== undefined, find('solved') !== undefined);
+    } else if (find('step')) {
+      this.trail.push({ from, to, ms: pace ?? WALK_MS });
+    } else if (find('undo') && from.distanceTo(to) < 1.01) {
+      this.stepBack(from, to);
+    } else {
+      this.settle();
+      this.popIn(this.worker?.root);
+      if (find('restart')) for (const { mesh } of this.crates) this.popIn(mesh);
     }
-  }
-
-  private moveCrates(state: GameState, ms: number, docks: boolean, solved: boolean): void {
-    const { goals } = state.level;
-    const next = state.position.crates;
-    const gone = this.crates.filter((c) => !next.includes(c.at));
-    const added = next.filter((i) => !this.crates.some((c) => c.at === i));
-    let landing: Crate | null = null;
-    if (gone.length === 1 && added.length === 1) {
-      const crate = gone[0]!;
-      const to = added[0]!;
-      crate.at = to;
-      if (docks) landing = crate;
-      this.slide(crate.sprite, to, ms, () => {
-        if (docks) this.land(crate);
-        if (solved) this.celebrate(crate);
-      });
-    } else if (gone.length) {
-      // Several crates changed at once (restart): place them without a slide.
-      this.crates.forEach((c, i) => {
-        c.at = next[i]!;
-        this.slide(c.sprite, c.at, 0);
-      });
-    }
-    // A landing crate changes its look when it arrives, not when it sets off.
-    for (const c of this.crates) {
-      if (c !== landing)
-        c.sprite.setTexture(goals.includes(c.at) ? TEXTURE.crateDone : TEXTURE.crate);
-    }
-  }
-
-  /** Moves to a cell, starting from wherever the object is now. 0 ms jumps there. */
-  private slide(
-    obj: Image | Phaser.GameObjects.Container,
-    index: number,
-    ms: number,
-    onComplete: () => void = () => undefined,
-    ease = 'Quad.easeOut',
-  ): void {
-    const { x, y } = this.toScreen(index);
-    this.tweens.killTweensOf(obj);
-    obj.setScale(1);
-    if (ms) this.tweens.add({ targets: obj, x, y, duration: ms, ease, onComplete });
-    else obj.setPosition(x, y);
-  }
-
-  private look(pose: Pose): void {
-    this.figure?.setTexture(playerTexture(this.facing, pose));
-  }
-
-  private turn(dir: Direction): void {
-    this.facing = dir === 'up' || dir === 'down' ? dir : 'side';
-    this.figure?.setFlipX(dir === 'left');
-  }
-
-  /** Puts the figure back to its resting position, dropping any unfinished hop or bump. */
-  private settle(): void {
-    if (!this.figure) return;
-    this.tweens.killTweensOf(this.figure);
-    this.figure.setPosition(0, this.cell / 2).setScale(1);
-  }
-
-  private walk(dir: Direction, ms: number, pushing: boolean): void {
-    this.turn(dir);
-    this.settle();
-    this.foot = this.foot === 'left' ? 'right' : 'left';
-    this.look(this.foot);
-    // Stays in the stride a little longer than the move, so quick steps join into a walk.
-    this.tweens.add({
-      targets: this.figure,
-      // Pushing leans into the crate, walking hops.
-      ...(reducedMotion()
-        ? { alpha: 1 }
-        : pushing
-          ? { scaleY: 0.9, yoyo: true }
-          : { y: this.cell / 2 - this.cell * 0.09, yoyo: true }),
-      duration: ms / 2,
-      ease: 'Sine.easeOut',
-      completeDelay: 40,
-      onComplete: () => this.look('stand'),
-    });
-  }
-
-  /** The board cell at a point on the page, or null outside the level's rectangle. */
-  cellAt(x: number, y: number): number | null {
-    if (!this.state || !this.cell) return null;
-    const { width, height } = this.state.level;
-    const col = Math.floor((x - this.originX) / this.cell);
-    const row = Math.floor((y - this.originY) / this.cell);
-    return col >= 0 && col < width && row >= 0 && row < height ? row * width + col : null;
-  }
-
-  /** Lights up the cell the player is walking to. */
-  mark(index: number): void {
-    if (!this.ready) return;
-    const { x, y } = this.toScreen(index);
-    const glow = this.add.image(x, y, EFFECT.glow).setDepth(DEPTH.effects);
-    this.shown.push(glow);
-    this.tweens.add({
-      targets: glow,
-      alpha: { from: 0.55, to: 0 },
-      ...(reducedMotion() ? {} : { scale: { from: 0.55, to: 1 } }),
-      duration: 450,
-      ease: 'Quad.easeOut',
-      onComplete: () => this.discard(glow),
-    });
-  }
-
-  /** Marks a crate and the way to push it. */
-  showHint(crate: number, dir: Direction): void {
-    this.clearHint();
-    this.hint = { crate, dir };
-    this.drawHint();
-  }
-
-  private clearHint(): void {
-    this.hint = null;
-    for (const obj of this.hintObjects) {
-      this.tweens.killTweensOf(obj);
-      this.discard(obj);
-    }
-    this.hintObjects = [];
-  }
-
-  private drawHint(): void {
-    if (!this.hint || !this.ready || !this.state) return;
-    const { crate, dir } = this.hint;
-    const from = this.toScreen(crate);
-    const to = this.toScreen(crate + offset(this.state.level, dir));
-    const { x, y } = STEP[dir];
-    const ring = this.add.image(from.x, from.y, EFFECT.ring).setDepth(DEPTH.hint).setScale(0.6);
-    const arrow = this.add.image(to.x, to.y, EFFECT.arrow).setDepth(DEPTH.hint);
-    arrow.setRotation(Math.atan2(y, x));
-    this.hintObjects = [ring, arrow];
-    this.shown.push(ring, arrow);
-    if (reducedMotion()) return;
-    const pulse = { duration: 480, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' };
-    this.tweens.add({ targets: ring, scale: 0.7, ...pulse });
-    this.tweens.add({
-      targets: arrow,
-      x: to.x + x * this.cell * 0.14,
-      y: to.y + y * this.cell * 0.14,
-      ...pulse,
-    });
-  }
-
-  /** The player shakes their head: that cell cannot be reached. A tapped crate trembles. */
-  refuse(index: number): void {
-    const { figure } = this;
-    if (!figure || reducedMotion()) return;
-    this.settle();
-    this.turn('down');
-    this.look('stand');
-    this.tweens.add({
-      targets: figure,
-      x: { from: -this.cell * 0.07, to: this.cell * 0.07 },
-      duration: 55,
-      yoyo: true,
-      repeat: 1,
-      onComplete: () => this.settle(),
-    });
-    this.tremble(index, 1, 0);
-  }
-
-  private discard(obj: Phaser.GameObjects.GameObject): void {
-    this.shown = this.shown.filter((o) => o !== obj);
-    obj.destroy();
-  }
-
-  private bump(dir: Direction, crateCell: number | null): void {
-    const { figure } = this;
-    if (!figure) return;
-    this.turn(dir);
-    this.settle();
-    this.look('stand');
-    if (reducedMotion()) return;
-    const { x, y } = STEP[dir];
-    const reach = this.cell * 0.12;
-    this.tweens.add({
-      targets: figure,
-      x: x * reach,
-      y: this.cell / 2 + y * reach,
-      duration: 55,
-      yoyo: true,
-      ease: 'Quad.easeOut',
-    });
-    if (crateCell !== null) this.tremble(crateCell, x, y);
-  }
-
-  /** A crate that stays put shivers along the given direction. */
-  private tremble(cell: number, x: number, y: number): void {
-    const crate = this.crates.find((c) => c.at === cell);
-    // Leave a crate alone that is still arriving, or its landing would be lost.
-    if (!crate || this.tweens.isTweening(crate.sprite)) return;
-    const home = this.toScreen(crate.at);
-    this.tweens.add({
-      targets: crate.sprite,
-      x: home.x + x * this.cell * 0.04,
-      y: home.y + y * this.cell * 0.04,
-      delay: 40,
-      duration: 40,
-      yoyo: true,
-      repeat: 1,
-    });
-  }
-
-  /** A crate arrives on its goal: it lights up, pops, and sends out a ring and sparks. */
-  private land(crate: Crate): void {
-    crate.sprite.setTexture(TEXTURE.crateDone);
-    if (reducedMotion()) return;
-    const { x, y } = crate.sprite;
-    this.tweens.add({
-      targets: crate.sprite,
-      scale: { from: 1.18, to: 1 },
-      duration: 320,
-      ease: 'Back.easeOut',
-    });
-    const ring = this.add.image(x, y, EFFECT.ring).setDepth(DEPTH.effects).setScale(0.4);
-    this.shown.push(ring);
-    this.tweens.add({
-      targets: ring,
-      scale: 1.1,
-      alpha: { from: 0.9, to: 0 },
-      duration: 420,
-      ease: 'Cubic.easeOut',
-      onComplete: () => this.discard(ring),
-    });
-    this.sparks?.explode(18, x, y);
-  }
-
-  /** The solved board: light runs out from the last crate, crates hop, the player cheers. */
-  private celebrate(last: Crate): void {
-    const { state, figure } = this;
-    if (!state || !figure) return;
-    this.settle();
-    this.turn('down');
-    this.look('cheer');
-    if (reducedMotion()) return;
-
-    const { width } = state.level;
-    const distance = (at: number) => {
-      const dx = (at % width) - (last.at % width);
-      const dy = Math.floor(at / width) - Math.floor(last.at / width);
-      return Math.hypot(dx, dy);
-    };
-    const inside = playableCells(state.level);
-    for (const at of [...inside, ...visibleWalls(state.level, inside)]) {
-      const { x, y } = this.toScreen(at);
-      const glow = this.add.image(x, y, EFFECT.glow).setDepth(DEPTH.effects).setAlpha(0);
-      this.shown.push(glow);
-      this.tweens.add({
-        targets: glow,
-        alpha: { from: 0, to: 0.55 },
-        scale: { from: 0.6, to: 1 },
-        delay: distance(at) * WAVE_STEP_MS,
-        duration: WAVE_MS / 2,
-        yoyo: true,
-        ease: 'Sine.easeOut',
-        onComplete: () => glow.setVisible(false),
-      });
-    }
-
-    const order = [...this.crates].sort((a, b) => distance(a.at) - distance(b.at));
-    order.forEach(({ sprite, at }, i) => {
-      this.tweens.add({
-        targets: sprite,
-        y: this.toScreen(at).y - this.cell * 0.3,
-        delay: 380 + i * 110,
-        duration: 150,
-        yoyo: true,
-        ease: 'Quad.easeOut',
-      });
-    });
-    this.tweens.add({
-      targets: figure,
-      y: this.cell / 2 - this.cell * 0.32,
-      delay: 120,
-      duration: 170,
-      yoyo: true,
-      repeat: 3,
-      repeatDelay: 40,
-      ease: 'Quad.easeOut',
-    });
-  }
-
-  /** Dust from under both sides of a pushed crate as it scrapes off its cell. */
-  private kickDust(from: number, dir: Direction): void {
-    if (!this.dust || reducedMotion()) return;
-    const { x, y } = this.toScreen(from);
-    const across = STEP[dir].x === 0;
-    const half = this.cell / 2;
-    for (const side of [-1, 1]) {
-      for (const along of [-0.6, 0.1, 0.8]) {
-        const [dx, dy] = across ? [side, along * STEP[dir].y] : [along * STEP[dir].x, side];
-        this.dust.explode(1, x + dx * half, y + dy * half);
-      }
-    }
-  }
-
-  private blink(): void {
-    const { figure } = this;
-    if (!figure || reducedMotion() || this.tweens.isTweening(figure)) return;
-    this.look('blink');
-    this.time.delayedCall(BLINK_MS, () => {
-      // A step may have started, or the level may have been redrawn, in the meantime.
-      if (this.figure === figure && !this.tweens.isTweening(figure)) this.look('stand');
-    });
-  }
-
-  /** Center of a cell. */
-  private toScreen(index: number): { x: number; y: number } {
-    const { width } = this.state!.level;
-    const x = index % width;
-    const y = (index - x) / width;
-    return {
-      x: this.originX + (x + 0.5) * this.cell,
-      y: this.originY + (y + 0.5) * this.cell,
-    };
-  }
-
-  private rebuild(): void {
-    // Before destroying: a finished tween would otherwise touch a destroyed object.
-    this.tweens.killAll();
-    for (const obj of this.shown) obj.destroy();
-    this.shown = [];
-    this.crates = [];
-    this.player = null;
-    this.figure = null;
-    this.dust = null;
-    this.sparks = null;
-    this.hintObjects = [];
-    const state = this.state;
-    if (!state) return;
-
-    const { width, height, goals } = state.level;
-    const viewW = this.scale.width;
-    const viewH = this.scale.height;
-    const dpr = window.devicePixelRatio || 1;
-    let cell = Math.floor(Math.min(viewW / width, viewH / height, 72 * dpr));
-    // Multiples of 10 keep the 10-unit pixel figure and the cell centers on whole pixels.
-    if (cell >= 20) cell -= cell % 10;
-    this.cell = Math.max(cell, 4);
-    this.originX = Math.floor((viewW - width * this.cell) / 2);
-    this.originY = Math.floor((viewH - height * this.cell) / 2);
-    createTextures(this, this.cell, this.colors, this.style);
-
-    const add = (key: string, index: number) => {
-      const { x, y } = this.toScreen(index);
-      const img = this.add.image(x, y, key);
-      this.shown.push(img);
-      return img;
-    };
-
-    const inside = playableCells(state.level);
-    for (const i of visibleWalls(state.level, inside)) add(TEXTURE.wall, i);
-    for (const i of inside) add(TEXTURE.floor, i);
-    for (const g of goals) add(TEXTURE.goal, g);
-    this.dust = this.add.particles(0, 0, EFFECT.dust, {
-      emitting: false,
-      speed: { min: this.cell * 0.2, max: this.cell * 0.8 },
-      lifespan: { min: 260, max: 460 },
-      scale: { start: 1.1, end: 0.3 },
-      alpha: { start: 1, end: 0 },
-    });
-    this.sparks = this.add.particles(0, 0, EFFECT.spark, {
-      emitting: false,
-      speed: { min: this.cell * 2, max: this.cell * 4.5 },
-      lifespan: { min: 320, max: 620 },
-      scale: { start: 1, end: 0 },
-      gravityY: this.cell * 5,
-    });
-    this.dust.setDepth(DEPTH.effects);
-    this.sparks.setDepth(DEPTH.effects);
-    this.shown.push(this.dust, this.sparks);
-    for (const at of state.position.crates) {
-      const sprite = add(goals.includes(at) ? TEXTURE.crateDone : TEXTURE.crate, at);
-      sprite.setDepth(DEPTH.crates);
-      this.crates.push({ sprite, at });
-    }
-    const { x, y } = this.toScreen(state.position.player);
-    // Anchored at the feet, so the figure squashes towards the floor.
-    this.figure = this.add.image(0, this.cell / 2, playerTexture('down', 'stand'));
-    this.figure.setOrigin(0.5, 1);
-    this.look('stand');
-    this.player = this.add.container(x, y, this.figure);
-    this.player.setDepth(DEPTH.player);
-    this.shown.push(this.player);
-    this.drawHint();
-  }
-}
-
-/**
- * Phaser canvas that only draws the board. All input and UI live in the DOM.
- * The canvas renders at device resolution so tiles stay sharp on phones.
- */
-export class BoardView {
-  private readonly game: Phaser.Game;
-  private readonly scene: BoardScene;
-  private readonly observer: ResizeObserver;
-
-  constructor(parent: HTMLElement, colors: BoardColors, style: StyleId) {
-    this.scene = new BoardScene(colors, style);
-    const dpr = window.devicePixelRatio || 1;
-    const size = () => ({
-      w: Math.max(1, Math.round(parent.clientWidth * dpr)),
-      h: Math.max(1, Math.round(parent.clientHeight * dpr)),
-    });
-    const { w, h } = size();
-    this.game = new Phaser.Game({
-      type: Phaser.AUTO,
-      parent,
-      transparent: true,
-      banner: false,
-      roundPixels: true,
-      input: { keyboard: false, mouse: false, touch: false, gamepad: false },
-      // Sound goes through the platform layer, so menus have it before Phaser starts.
-      audio: { noAudio: true },
-      scale: { mode: Phaser.Scale.NONE, width: w, height: h, zoom: 1 / dpr },
-      scene: this.scene,
-    });
-    this.observer = new ResizeObserver(() => {
-      const next = size();
-      this.game.scale.resize(next.w, next.h);
-    });
-    this.observer.observe(parent);
-  }
-
-  show(state: GameState): void {
-    this.scene.show(state);
-  }
-
-  sync(state: GameState, events: readonly GameEvent[], pace?: number): void {
-    this.scene.sync(state, events, pace);
   }
 
   /** The board cell at a point in the browser window, or null. */
   cellAt(clientX: number, clientY: number): number | null {
-    const { canvas } = this.game;
-    const rect = canvas.getBoundingClientRect();
-    const scale = canvas.width / rect.width;
-    return this.scene.cellAt((clientX - rect.left) * scale, (clientY - rect.top) * scale);
+    if (!this.plan || !this.state) return null;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const point = new Vector2(
+      ((clientX - rect.left) / rect.width) * 2 - 1,
+      1 - ((clientY - rect.top) / rect.height) * 2,
+    );
+    const { level, position } = this.state;
+    const crates = position.crates.map((i) => cellAt(level, i));
+    return pickCell(this.view.camera, point, this.plan, crates);
   }
 
+  /** Lights up the cell the worker is walking to. */
   mark(cell: number): void {
-    this.scene.mark(cell);
+    this.effects?.mark(this.floor(cell));
   }
 
-  showHint(crate: number, dir: Direction): void {
-    this.scene.showHint(crate, dir);
-  }
-
+  /** The worker shakes his head: that cell cannot be reached. A tapped crate trembles. */
   refuse(cell: number): void {
-    this.scene.refuse(cell);
+    this.refuseAt = this.lastTime;
+    this.heading = FRONT;
+    this.tremble(cell, 'right');
   }
 
-  setLook(colors: BoardColors, style: StyleId): void {
-    this.scene.setLook(colors, style);
+  /** Marks a crate and the way to push it, until the player acts on it. */
+  showHint(crate: number, dir: Direction): void {
+    this.hint = { crate, dir };
+    this.effects?.showHint(this.floor(crate), ALONG[dir]);
+  }
+
+  private clearHint(): void {
+    this.hint = null;
+    this.effects?.clearHint();
+  }
+
+  // Building
+
+  private build(): void {
+    const { state } = this;
+    if (!state) return;
+    this.clear();
+    const theme = THEMES[this.theme];
+    this.plan = planLevel(state.level);
+    this.world = new World(this.plan, theme, this.style);
+    this.worker = new Worker(theme, this.style, this.world.solid);
+    this.effects = new Effects(theme, this.style);
+    this.crates = state.position.crates.map((at) => {
+      const mesh = new Mesh(this.world!.crateShapes.plain, this.world!.solid);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      return { at, mesh };
+    });
+    this.scene.add(this.world.root, this.worker.root, this.effects.root);
+    this.scene.add(...this.crates.map((c) => c.mesh));
+    this.settle();
+    if (this.hint) this.showHint(this.hint.crate, this.hint.dir);
+    this.resize();
+  }
+
+  private clear(): void {
+    this.scene.clear();
+    this.world?.dispose();
+    this.worker?.dispose();
+    this.effects?.dispose();
+    this.trail.clear();
+    this.jobs = [];
+    this.walk = this.push = 0;
+    this.bumpAt = this.refuseAt = this.cheerAt = NEVER;
+  }
+
+  private resize(): void {
+    const { clientWidth, clientHeight } = this.parent;
+    if (!clientWidth || !clientHeight || !this.plan) return;
+    this.renderer.setSize(clientWidth, clientHeight);
+    this.view.fit(this.plan, clientWidth / clientHeight);
+    this.lastDrawn = 0;
+  }
+
+  private floor(cell: number): Vector3 {
+    return toVector(cellAt(this.state!.level, cell));
+  }
+
+  // Moves
+
+  private pushCrate(
+    from: Vector3,
+    to: Vector3,
+    push: Extract<GameEvent, { type: 'push' }>,
+    docks: boolean,
+    solves: boolean,
+  ): void {
+    const crate = this.crates.find((c) => c.at === push.from);
+    if (!crate) {
+      this.settle();
+      return;
+    }
+    crate.at = push.to;
+    if (!docks) this.dress(crate);
+    this.trail.push({
+      from,
+      to,
+      ms: PUSH_MS,
+      crate: { crate, from: this.floor(push.from), to: this.floor(push.to) },
+      onArrive: () => {
+        if (docks) this.land(crate);
+        if (solves) this.celebrate(crate);
+      },
+    });
+    if (!reducedMotion()) this.effects?.kickDust(this.floor(push.from), ALONG[push.dir]);
+  }
+
+  /** Undo of a single step: walks backwards, and takes the crate along if it was pushed. */
+  private stepBack(from: Vector3, to: Vector3): void {
+    const next = this.state!.position.crates;
+    const moved = this.crates.find((c) => !next.includes(c.at));
+    const home = next.find((i) => !this.crates.some((c) => c.at === i));
+    const start = moved && this.floor(moved.at);
+    this.settle();
+    this.worker?.root.position.copy(from);
+    const heading = this.heading;
+    if (moved && start && home !== undefined) {
+      moved.at = home;
+      this.dress(moved);
+      moved.mesh.position.copy(start);
+    }
+    this.trail.push({
+      from,
+      to,
+      ms: UNDO_MS,
+      back: true,
+      ...(moved && start && home !== undefined
+        ? { crate: { crate: moved, from: start, to: this.floor(home) } }
+        : {}),
+    });
+    this.heading = heading;
+  }
+
+  /** Puts everything where the game state says, ending all moves. */
+  private settle(): void {
+    const { state, worker } = this;
+    if (!state || !worker) return;
+    this.trail.clear();
+    this.jobs = [];
+    this.cheerAt = NEVER;
+    worker.root.position.copy(this.floor(state.position.player));
+    worker.root.scale.setScalar(1);
+    const missing = state.position.crates.filter((i) => !this.crates.some((c) => c.at === i));
+    for (const crate of this.crates) {
+      if (!state.position.crates.includes(crate.at)) crate.at = missing.pop()!;
+      crate.mesh.position.copy(this.floor(crate.at));
+      crate.mesh.scale.setScalar(1);
+      this.dress(crate);
+    }
+  }
+
+  private dress(crate: Crate): void {
+    const done = this.state!.level.goals.includes(crate.at);
+    crate.mesh.geometry = this.world!.crateShapes[done ? 'done' : 'plain'];
+  }
+
+  private bump(dir: Direction, crate: number | null): void {
+    this.heading = Math.atan2(ALONG[dir].x, ALONG[dir].z);
+    this.bumpAt = this.lastTime;
+    if (crate !== null) this.tremble(crate, dir);
+  }
+
+  // Effects
+
+  private land(crate: Crate): void {
+    this.dress(crate);
+    if (reducedMotion()) return;
+    this.effects?.land(crate.mesh.position);
+    const { scale } = crate.mesh;
+    this.animate(420, (t) => {
+      const wobble = Math.sin(t * Math.PI * 2.2) * 0.13 * (1 - t);
+      scale.set(1 + wobble, 1 - wobble, 1 + wobble);
+    });
+  }
+
+  /** Light runs out from the last crate, crates hop one after the other, the worker cheers. */
+  private celebrate(last: Crate): void {
+    if (reducedMotion()) return;
+    const center = last.mesh.position;
+    this.world?.startWave(center.x, center.z);
+    this.heading = FRONT;
+    this.cheerAt = this.lastTime + 120;
+    const order = [...this.crates].sort(
+      (a, b) => a.mesh.position.distanceTo(center) - b.mesh.position.distanceTo(center),
+    );
+    order.forEach(({ mesh }, i) => {
+      const hop = (t: number) => {
+        mesh.position.y = Math.sin(t * Math.PI) * 0.4;
+        mesh.rotation.y = t * Math.PI * 0.5;
+        if (t === 1) mesh.rotation.y = 0;
+      };
+      this.animate(420, hop, 420 + i * 130);
+    });
+  }
+
+  private tremble(cell: number, dir: Direction): void {
+    const crate = this.crates.find((c) => c.at === cell);
+    if (!crate || this.trail.length || reducedMotion()) return;
+    const home = this.floor(cell);
+    const along = ALONG[dir];
+    const shake = (t: number) =>
+      crate.mesh.position
+        .copy(home)
+        .addScaledVector(along, Math.sin(t * Math.PI * 4) * 0.035 * (1 - t));
+    this.animate(240, shake, BUMP_LEAD_MS);
+  }
+
+  /** Softens a jump to another cell. */
+  private popIn(object: Object3D | undefined): void {
+    if (!object || reducedMotion()) return;
+    this.animate(240, (t) => object.scale.setScalar(1 - 0.35 * (1 - t) ** 2 * Math.cos(t * 5)));
+  }
+
+  private animate(ms: number, run: (part: number) => void, delay = 0): void {
+    this.jobs.push({ ms, run, age: -delay });
+  }
+
+  // Drawing
+
+  private resume(): void {
+    if (this.frame) return;
+    this.lastTime = performance.now();
+    const loop = (now: number) => {
+      this.frame = requestAnimationFrame(loop);
+      this.tick(now);
+    };
+    this.frame = requestAnimationFrame(loop);
+  }
+
+  private tick(now: number): void {
+    const { worker, world, effects } = this;
+    if (!worker || !world || !effects) return;
+    const calm = reducedMotion();
+    const acting =
+      now - Math.max(this.bumpAt, this.refuseAt) < 700 || now - this.cheerAt < CHEER_MS + 200;
+    const busy =
+      this.trail.length > 0 ||
+      this.jobs.length > 0 ||
+      effects.busy ||
+      acting ||
+      this.walk + this.push > 0.01;
+    if (!busy && now - this.lastDrawn < IDLE_FRAME_MS) return;
+
+    const ms = Math.min(100, Math.max(0, now - this.lastTime));
+    this.lastTime = now;
+    this.moveAlong(ms, now, calm);
+    this.runJobs(ms);
+    const waving = world.moveWave(ms);
+    effects.update(ms, now, calm);
+    this.moveCamera(now, calm);
+
+    // The shadows of a breathing man hardly change, so they are redrawn less often.
+    this.drawn++;
+    if (busy || waving || this.drawn % 4 === 0 || this.lastDrawn === 0) {
+      this.renderer.shadowMap.needsUpdate = true;
+    }
+    this.renderer.render(this.scene, this.view.camera);
+    this.lastDrawn = now;
+  }
+
+  private moveAlong(ms: number, now: number, calm: boolean): void {
+    const worker = this.worker!;
+    const step = this.trail.current;
+    if (step && !step.back) {
+      this.heading = Math.atan2(step.to.x - step.from.x, step.to.z - step.from.z);
+    }
+    const walked = this.trail.advance(ms);
+    const current = this.trail.current;
+    if (current) {
+      worker.root.position.lerpVectors(current.from, current.to, this.trail.part);
+      current.crate?.crate.mesh.position.lerpVectors(
+        current.crate.from,
+        current.crate.to,
+        this.trail.part,
+      );
+    } else if (walked && this.state) {
+      worker.root.position.copy(this.floor(this.state.position.player));
+    }
+    // A step that just ended leaves its crate exactly on the cell.
+    for (const crate of this.crates) {
+      const waiting = this.trail.has(crate);
+      if (walked && !waiting) crate.mesh.position.copy(this.floor(crate.at));
+    }
+
+    if (step) this.phase += walked * Math.PI * Math.min(1, step.ms / FASTEST_FOOT_MS);
+    // The weights follow a little late, so single steps join into one walk.
+    const pushing = step?.crate !== undefined && !step.back;
+    const follow = 1 - Math.exp(-ms / (step ? 45 : 90));
+    this.push += ((pushing ? 1 : 0) - this.push) * follow;
+    this.walk += ((step && !pushing ? 1 : 0) - this.walk) * follow;
+
+    const turn = this.heading - worker.root.rotation.y;
+    const shortest = Math.atan2(Math.sin(turn), Math.cos(turn));
+    worker.root.rotation.y += shortest * (calm ? 1 : 1 - Math.exp(-ms / 45));
+    worker.pose({
+      now,
+      phase: this.phase,
+      walk: this.walk,
+      push: this.push,
+      bumpAt: calm ? NEVER : this.bumpAt,
+      refuseAt: calm ? NEVER : this.refuseAt,
+      cheerAt: this.cheerAt,
+      calm,
+    });
+  }
+
+  private runJobs(ms: number): void {
+    for (const job of [...this.jobs]) {
+      job.age += ms;
+      if (job.age >= 0) job.run(Math.min(1, job.age / job.ms));
+    }
+    this.jobs = this.jobs.filter((job) => job.age < job.ms);
+  }
+
+  /** A slow sway, and with a mouse a slight turn towards it, make the depth visible. */
+  private moveCamera(now: number, calm: boolean): void {
+    if (calm) {
+      this.view.place();
+      return;
+    }
+    const p = this.pointer;
+    p.shownX += (p.x - p.shownX) * 0.05;
+    p.shownY += (p.y - p.shownY) * 0.05;
+    this.view.place(
+      p.shownX * 0.055 + Math.sin(now / 3100) * 0.025,
+      -p.shownY * 0.03 + Math.cos(now / 3900) * 0.01,
+    );
   }
 }

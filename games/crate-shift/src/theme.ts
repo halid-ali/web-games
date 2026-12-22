@@ -1,8 +1,9 @@
 /**
  * The single source of every color in Crate Shift. The player picks one of these themes.
  *
- * - `board` colors are drawn by Phaser (render/textures.ts) and by the level card
- *   previews (ui/thumbnail.ts).
+ * - `board` colors build the 3D board (render/) and the level card previews
+ *   (ui/thumbnail.ts).
+ * - `scene` holds what only the 3D board needs: light, plants and the worker's clothes.
  * - `ui` colors become CSS custom properties (`--bg`, `--panel-strong`, ...). A Vite
  *   plugin writes one block per theme into index.html at build time, so style.css only
  *   uses `var(...)`. The chosen theme is the `data-theme` attribute on `<html>`.
@@ -22,7 +23,26 @@ export interface BoardColors {
   readonly crateDoneEdge: string;
   readonly playerSkin: string;
   readonly playerShirt: string;
-  readonly playerEye: string;
+}
+
+export type Decor = 'crystals' | 'barrels' | 'bushes' | 'pines';
+
+export interface SceneColors {
+  /** The lamp or sun: color and strength. */
+  readonly keyLight: string;
+  readonly keyPower: number;
+  /** Soft light from above and below. */
+  readonly skyLight: string;
+  readonly groundLight: string;
+  readonly skyPower: number;
+  /** The block of earth under the board. */
+  readonly soil: string;
+  /** What grows or stands on the outer walls, with its colors from dark to light. */
+  readonly decor: Decor;
+  readonly decorColors: readonly [string, string, string];
+  readonly helmet: string;
+  readonly denim: string;
+  readonly denimDark: string;
 }
 
 export interface UiColors {
@@ -44,6 +64,7 @@ export interface Theme {
   /** Tells the browser how to draw scrollbars and form controls. */
   readonly colorScheme: 'dark' | 'light';
   readonly board: BoardColors;
+  readonly scene: SceneColors;
   readonly ui: UiColors;
 }
 
@@ -61,7 +82,19 @@ export const THEMES = {
       crateDoneEdge: '#0f6a75',
       playerSkin: '#f5f7fa',
       playerShirt: '#3fd0e0',
-      playerEye: '#15181d',
+    },
+    scene: {
+      keyLight: '#ffe2bd',
+      keyPower: 2.9,
+      skyLight: '#9db8ff',
+      groundLight: '#1a2036',
+      skyPower: 1.8,
+      soil: '#39424f',
+      decor: 'crystals',
+      decorColors: ['#3f7dff', '#6fb8ff', '#a9d6ff'],
+      helmet: '#ffcb2e',
+      denim: '#3f63b8',
+      denimDark: '#34539c',
     },
     ui: {
       bg: '#15181d',
@@ -90,8 +123,20 @@ export const THEMES = {
       crateDone: '#8fe0d2',
       crateDoneEdge: '#1e5c53',
       playerSkin: '#f0cfa8',
-      playerShirt: '#5cc8b8',
-      playerEye: '#231a15',
+      playerShirt: '#46b3a4',
+    },
+    scene: {
+      keyLight: '#ffd08a',
+      keyPower: 3.1,
+      skyLight: '#ffcf9e',
+      groundLight: '#3a2114',
+      skyPower: 1.2,
+      soil: '#6e3a29',
+      decor: 'barrels',
+      decorColors: ['#5b5f66', '#a56a35', '#c98b4e'],
+      helmet: '#ffcb2e',
+      denim: '#3f5f94',
+      denimDark: '#344f7c',
     },
     ui: {
       bg: '#231a15',
@@ -120,8 +165,20 @@ export const THEMES = {
       crateDone: '#237558',
       crateDoneEdge: '#0f3d2d',
       playerSkin: '#2d4b73',
-      playerShirt: '#237558',
-      playerEye: '#f4efe6',
+      playerShirt: '#d9573f',
+    },
+    scene: {
+      keyLight: '#fff1da',
+      keyPower: 2.15,
+      skyLight: '#eef3ff',
+      groundLight: '#cdbb97',
+      skyPower: 1.45,
+      soil: '#736a5f',
+      decor: 'bushes',
+      decorColors: ['#4c8553', '#5d9a63', '#74b277'],
+      helmet: '#ffcb2e',
+      denim: '#2f558c',
+      denimDark: '#274775',
     },
     ui: {
       bg: '#f4efe6',
@@ -151,7 +208,19 @@ export const THEMES = {
       crateDoneEdge: '#6b5410',
       playerSkin: '#f2e8d5',
       playerShirt: '#d96c4f',
-      playerEye: '#142420',
+    },
+    scene: {
+      keyLight: '#fff0b8',
+      keyPower: 2.8,
+      skyLight: '#a9e0c4',
+      groundLight: '#12291f',
+      skyPower: 1.45,
+      soil: '#5a4630',
+      decor: 'pines',
+      decorColors: ['#2f6b4d', '#3a7d58', '#4a9266'],
+      helmet: '#ff9b3d',
+      denim: '#3d6390',
+      denimDark: '#325279',
     },
     ui: {
       bg: '#142420',
@@ -169,6 +238,21 @@ export const THEMES = {
     },
   },
 } as const satisfies Record<string, Theme>;
+
+/** The worker looks the same in every theme, apart from shirt, dungarees and helmet. */
+export const WORKER = {
+  skin: '#eeb58a',
+  nose: '#e39a70',
+  hair: '#5a3825',
+  eye: '#241a16',
+  glove: '#f4e7c6',
+  boot: '#6b452c',
+  sole: '#3a2619',
+  belt: '#8a5a32',
+  wood: '#c98b4e',
+  metal: '#d9dde4',
+  stripe: '#fff6dc',
+} as const;
 
 export type ThemeId = keyof typeof THEMES;
 

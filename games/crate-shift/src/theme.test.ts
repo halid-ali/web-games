@@ -3,6 +3,7 @@ import {
   DEFAULT_THEME,
   THEMES,
   THEME_IDS,
+  WORKER,
   contrast,
   cssVariableName,
   isThemeId,
@@ -16,7 +17,7 @@ const sources = import.meta.glob(['./**/*.{ts,css}', '../vite.config.ts', '!./th
   eager: true,
 }) as Record<string, string>;
 
-/** Hex (#3c3489), Phaser numbers (0x3c3489) and rgb()/hsl() color functions. */
+/** Hex (#3c3489), numbers (0x3c3489) and rgb()/hsl() color functions. */
 const COLOR_LITERAL = /#[0-9a-f]{3,8}\b|0x[0-9a-f]{6}\b|\b(?:rgba?|hsla?)\(/gi;
 
 /**
@@ -50,11 +51,25 @@ describe('themes', () => {
 
   it('uses 6-digit hex colors', () => {
     for (const id of THEME_IDS) {
-      const { board, ui } = THEMES[id];
-      for (const color of [...Object.values(board), ...Object.values(ui)]) {
+      const { board, ui, scene } = THEMES[id];
+      const sceneColors = Object.entries(scene)
+        .filter(([key]) => key !== 'decor' && !key.endsWith('Power'))
+        .flatMap(([, value]) => value as string | string[]);
+      for (const color of [
+        ...Object.values(board),
+        ...Object.values(ui),
+        ...sceneColors,
+        ...Object.values(WORKER),
+      ]) {
         expect(color, id).toMatch(/^#[0-9a-f]{6}$/);
       }
     }
+  });
+
+  it.each(THEME_IDS)('%s shows the worker clearly on the floor', (id) => {
+    const { board, scene } = THEMES[id];
+    const best = Math.max(contrast(scene.helmet, board.floor), contrast(scene.denim, board.floor));
+    expect(best).toBeGreaterThanOrEqual(4.5);
   });
 
   it.each(THEME_IDS)('%s passes the contrast checks', (id) => {
