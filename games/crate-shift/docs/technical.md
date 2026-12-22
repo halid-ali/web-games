@@ -24,6 +24,7 @@ games/crate-shift/
    │  ├─ level.ts                  bölüm formatı, oyun alanı, görünür duvarlar
    │  ├─ game.ts                   state, action, reduce
    │  ├─ events.ts                 bir hamlede ne oldu: itme, oturma, çarpma
+   │  ├─ hint.ts                   sıradaki doğru itme ya da kaç geri al gerektiği
    │  ├─ path.ts                   en kısa yürüyüş, dokunuşun anlamı
    │  ├─ solver.ts                 BFS çözücü, ölü kareler, en az hamle
    │  ├─ stars.ts                  hamle sayısından yıldız
@@ -34,6 +35,7 @@ games/crate-shift/
    └─ ui/
       ├─ app.ts                    ekranlar, durum, navigasyon
       ├─ confetti.ts               ekranı kaplayan konfeti (2D canvas)
+      ├─ hints.ts, hint-worker.ts  ipucunu arka planda arar
       ├─ skippable.ts              atlanabilen bekleme
       ├─ input.ts                  klavye, kaydırma ve dokunma
       ├─ thumbnail.ts              kartlardaki SVG harita
@@ -128,9 +130,17 @@ flowchart LR
 
 Bugünkü 30 bölümün en ağırı bilgisayarda yaklaşık 0,4 saniyede çözülüyor.
 
+## İpucu
+
+`findHint` bulunulan durumdan en az hamleli çözümü arar ve içindeki ilk itmeyi döndürür. Çözüm yoksa geçmişte ikili arama yapar: çözülemeyen bir durum sonradan çözülür hale gelmediği için son çözülebilir an birkaç aramayla bulunur.
+
+`shortestSolution` adım adım genişlik öncelikli arama yapar. Her durum (oyuncu ve kasalar) tek bir sayıya paketlenir, ölü karelere itme hiç denenmez. 30 bölümde rastgele oyun ortası durumlarla ölçüldü: bilgisayarda en uzun arama 0,23 saniye, çözülemeyen durumlar neredeyse anında.
+
+Arama bir Web Worker'da çalışır (`ui/hints.ts`). Süren arama yarıda kesilemediği için yeni bir hamle gelince worker kapatılır. İpucu, oyuncu kasaya yürürken ekranda kalır; itme, geri al ya da baştan onu siler.
+
 ## Yıldızlar
 
-`starsFor(hamle, bestMoves)` en iyi çözümle karşılaştırır: en fazla %10 fazlası 3, en fazla %50 fazlası 2, gerisi 1 yıldız. `bestMoves` her bölümün verisinde yazılıdır. `fewestMoves` bütün konumları adım adım tarar ve test her bölümün değerini bununla doğrular. Oyun sırasında bu hesap yapılmaz.
+`starsFor(hamle, bestMoves)` en iyi çözümle karşılaştırır: en fazla %10 fazlası 3, en fazla %50 fazlası 2, gerisi 1 yıldız. `bestMoves` her bölümün verisinde yazılıdır. Test her değeri `shortestSolution` ile doğrular.
 
 ## Bölüm sonu
 
@@ -180,7 +190,7 @@ flowchart LR
 - **Dokunma:** En fazla 12 piksel oynayan ve 500 ms'den kısa süren basış dokunmadır. 12 ile 24 piksel arası yarım kalmış kaydırma sayılır ve yok sayılır.
 - **Dokunuşun anlamı** `planTap` ile bulunur (saf ve test edilmiş): boş kare yürüyüş, yandaki kasa tek itme, gerisi "ulaşılamaz".
 - **Yürüyüş** zamanlayıcıyla adım adım ilerler. Toplam süre yaklaşık 480 ms, adım başına en az 45, en fazla 90 ms. Her yeni komut zamanlayıcıyı iptal eder.
-- **Klavye:** Ok tuşları ve WASD hareket, Z / U / Backspace geri al, R baştan.
+- **Klavye:** Ok tuşları ve WASD hareket, Z / U / Backspace geri al, R baştan, H ipucu.
 - **Navigasyon:** Bölüm açılınca `history.pushState` ile bir geçmiş kaydı eklenir. Geri tuşu (`popstate`) bölüm listesini açar.
 
 ## Kayıt
@@ -243,6 +253,7 @@ flowchart LR
 | `logic/game.test.ts` | Yürüme, itme, engeller, bitirme, geri al, baştan, JSON |
 | `logic/events.test.ts` | Adım, itme, oturma, çıkma, çarpma, geri al, bitiş olayları |
 | `audio/audio.test.ts` | Her sette bütün sesler, kırpılma ve tık sesi yok, melodi sırası |
+| `logic/hint.test.ts` | Sıradaki itme, kaç geri al gerektiği, bir bölümü sadece ipuçlarıyla en az hamlede bitirme |
 | `logic/path.test.ts` | En kısa yol, kasalara dokunmama, yandaki kasayı itme, bağlı hamleler |
 | `logic/solver.test.ts` | En az itme, çözümsüz durumlar, ara durumdan çözme, ölü kareler |
 | `logic/levels.test.ts` | Her bölüm benzersiz, çözülebilir, zorluk sırasında, en az hamle sayısı doğru |

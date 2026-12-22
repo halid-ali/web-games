@@ -38,3 +38,6 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | Yeni bölümlerin kaynağı | Hepsini elle çizmek; hazır koleksiyonlar | **Kendi üreticimiz, seçim elle.** Özgün ve zor bölümler hızla çıkıyor. Hazır koleksiyonlar başkasının eseri. Bedeli: eğlenceyi ölçemiyor, oynayarak ayıklamak gerekiyor | #13 |
 | Bölüm kilidi | Sırayla açılır (#2); hepsi açık | **Çözülmemiş ilk üç bölüm açık.** Tek zor bölüm oyunu bitirmiyor, zorluk sırası da korunuyor | #13 |
 | Masaüstünde kaydırma | Kaydırmasız liste ([C6](/crate-shift/issues#c6)) | **30 bölümle kaydırma kaçınılmaz.** Onun yerine liste doğru yerde açılıyor | #13 |
+| İpucunun bedeli | Yıldız düşürmek; sınırlı sayı | **Ücretsiz ve sınırsız.** Tek kişilik oyunda takılıp bırakmaktansa yardım almak daha iyi | #14 |
+| İpucunun izlediği çözüm | En az itme (`solve`) | **En az hamle** (`shortestSolution`). Yıldızlar hamleye bakıyor. Arama da yaklaşık üç kat hızlı çıktı | #14 |
+| İpucu hesabının yeri | Ana iş parçacığı | **Web Worker.** Telefonda uzun sürse bile oyun akıcı kalıyor. Worker açılamazsa ana iş parçacığında hesaplanıyor | #14 |

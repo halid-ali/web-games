@@ -8,6 +8,13 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 22 Aralık · PR #14 · İpucu
+
+- Yeni **İpucu** butonu (klavyede H). Sıradaki doğru kasa parlıyor, itileceği yönde bir ok beliriyor. Hamleyi oyuncu yapıyor.
+- Bölüm bulunulan durumdan çözülemiyorsa bunu söylüyor ve kaç kez geri almak gerektiğini yazıyor.
+- İpuçları en az hamleli çözümü izliyor, yani 3 yıldıza götürüyor. Sınırsız ve yıldız düşürmüyor.
+- Hesap arka planda yapılıyor, oyun bu sırada takılmıyor.
+
 ### 22 Aralık · PR #13 · 20 yeni bölüm
 
 - Bölüm sayısı 10'dan 30'a çıktı. Yeni bölümler 17 ile 32 arası itme istiyor, önceki en zor bölüm 16'ydı.

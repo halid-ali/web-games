@@ -14,11 +14,13 @@ const KEYS: Record<string, Action> = {
   Backspace: { type: 'undo' },
   KeyR: { type: 'restart' },
 };
+const HINT_KEY = 'KeyH';
 
 /** Returns a function that removes the listener. */
-export function bindKeyboard(onAction: (action: Action) => void): () => void {
+export function bindKeyboard(onAction: (action: Action) => void, onHint: () => void): () => void {
   const handler = (e: KeyboardEvent) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.code === HINT_KEY && !e.repeat) onHint();
     const action = KEYS[e.code];
     if (!action) return;
     e.preventDefault();

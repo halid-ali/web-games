@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import {
+  offset,
   playableCells,
   visibleWalls,
   type Direction,
@@ -28,7 +29,7 @@ const STEP: Readonly<Record<Direction, { x: number; y: number }>> = {
   right: { x: 1, y: 0 },
 };
 /** Drawing order above the tiles. Effects burst out from behind crates instead of covering them. */
-const DEPTH = { effects: 1, crates: 2, player: 3 } as const;
+const DEPTH = { effects: 1, crates: 2, player: 3, hint: 4 } as const;
 const BLINK_EVERY_MS = 3200;
 const BLINK_MS = 130;
 
@@ -53,6 +54,9 @@ class BoardScene extends Phaser.Scene {
   private crates: Crate[] = [];
   private dust: Emitter | null = null;
   private sparks: Emitter | null = null;
+  /** The push a hint points at, until the player acts on it. */
+  private hint: { crate: number; dir: Direction } | null = null;
+  private hintObjects: Image[] = [];
   private shown: Phaser.GameObjects.GameObject[] = [];
 
   constructor(
@@ -79,6 +83,7 @@ class BoardScene extends Phaser.Scene {
   /** Draws a new level from scratch. */
   show(state: GameState): void {
     this.state = state;
+    this.hint = null;
     this.facing = 'down';
     if (this.ready) this.rebuild();
   }
@@ -101,6 +106,8 @@ class BoardScene extends Phaser.Scene {
       return;
     }
     const push = events.find((e) => e.type === 'push');
+    // Walking to the crate keeps the hint; anything that changes the crates ends it.
+    if (push || event('undo') || event('restart')) this.clearHint();
     const walk = push ?? events.find((e) => e.type === 'step');
     const ms = push ? PUSH_MS : (pace ?? WALK_MS);
 
@@ -233,6 +240,44 @@ class BoardScene extends Phaser.Scene {
       duration: 450,
       ease: 'Quad.easeOut',
       onComplete: () => this.discard(glow),
+    });
+  }
+
+  /** Marks a crate and the way to push it. */
+  showHint(crate: number, dir: Direction): void {
+    this.clearHint();
+    this.hint = { crate, dir };
+    this.drawHint();
+  }
+
+  private clearHint(): void {
+    this.hint = null;
+    for (const obj of this.hintObjects) {
+      this.tweens.killTweensOf(obj);
+      this.discard(obj);
+    }
+    this.hintObjects = [];
+  }
+
+  private drawHint(): void {
+    if (!this.hint || !this.ready || !this.state) return;
+    const { crate, dir } = this.hint;
+    const from = this.toScreen(crate);
+    const to = this.toScreen(crate + offset(this.state.level, dir));
+    const { x, y } = STEP[dir];
+    const ring = this.add.image(from.x, from.y, EFFECT.ring).setDepth(DEPTH.hint).setScale(0.6);
+    const arrow = this.add.image(to.x, to.y, EFFECT.arrow).setDepth(DEPTH.hint);
+    arrow.setRotation(Math.atan2(y, x));
+    this.hintObjects = [ring, arrow];
+    this.shown.push(ring, arrow);
+    if (reducedMotion()) return;
+    const pulse = { duration: 480, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' };
+    this.tweens.add({ targets: ring, scale: 0.7, ...pulse });
+    this.tweens.add({
+      targets: arrow,
+      x: to.x + x * this.cell * 0.14,
+      y: to.y + y * this.cell * 0.14,
+      ...pulse,
     });
   }
 
@@ -420,6 +465,7 @@ class BoardScene extends Phaser.Scene {
     this.figure = null;
     this.dust = null;
     this.sparks = null;
+    this.hintObjects = [];
     const state = this.state;
     if (!state) return;
 
@@ -476,6 +522,7 @@ class BoardScene extends Phaser.Scene {
     this.player = this.add.container(x, y, this.figure);
     this.player.setDepth(DEPTH.player);
     this.shown.push(this.player);
+    this.drawHint();
   }
 }
 
@@ -533,6 +580,10 @@ export class BoardView {
 
   mark(cell: number): void {
     this.scene.mark(cell);
+  }
+
+  showHint(crate: number, dir: Direction): void {
+    this.scene.showHint(crate, dir);
   }
 
   refuse(cell: number): void {

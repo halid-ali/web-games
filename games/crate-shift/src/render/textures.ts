@@ -33,6 +33,7 @@ export const EFFECT = {
   dust: 'fx-dust',
   ring: 'fx-ring',
   glow: 'fx-glow',
+  arrow: 'fx-arrow',
 } as const;
 
 export function playerTexture(facing: Facing, pose: Pose): string {
@@ -151,6 +152,13 @@ export function createTextures(
     g.fillStyle(color('goal'));
     if (round) g.fillRoundedRect(inset, inset, size, size, inset * 4);
     else g.fillRect(inset, inset, size, size);
+  });
+  // Points right; the board turns it.
+  replace(EFFECT.arrow, cell, () => {
+    const u = cell / 20;
+    g.fillStyle(color('goal'));
+    g.fillRect(3 * u, 8 * u, 8 * u, 4 * u);
+    g.fillTriangle(10 * u, 3.5 * u, 10 * u, 16.5 * u, 17.5 * u, 10 * u);
   });
   g.destroy();
 }

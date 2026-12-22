@@ -17,7 +17,7 @@ Oyun doğru çalışıyor ama oyuncuya az tepki veriyordu. Her paket ayrı bir P
 2. ~~Zafer anı~~ Yapıldı (PR #11): ışık dalgası, konfeti, 3 yıldız.
 3. ~~Dokunarak yürüme~~ Yapıldı (PR #12): boş kareye dokununca yürür, yandaki kasaya dokununca iter.
 4. **Atmosfer:** gölge, derinlik, temaya özel arka plan, canlı açılış, müzik.
-5. **İçerik:** 20 yeni bölüm yapıldı (PR #13). Sırada ipucu butonu var.
+5. ~~İçerik~~ Yapıldı: 20 yeni bölüm (PR #13) ve ipucu butonu (PR #14).
 6. **Yeni mekanik:** örneğin buzlu zemin.
 
 ## Renk teması ve stil {#renk-temasi}
@@ -29,9 +29,6 @@ Mor tema ilk taslaklardan seçilmişti (B stili). Oynandıktan sonra beğenilmed
 3. ~~Kasa ve duvar stilinin piksel adamla uyumu~~ Yapıldı (PR #9): iki çizim stili, Vektör (varsayılan) ve Yarı piksel. Oyuncu seçiyor.
 
 ## Fikirler
-
-> [!TIP]
-> **İpucu butonu:** Çözücü zaten var. Oyuncu takıldığında mevcut durumdan bir sonraki doğru hamleyi gösterebilir. Küçük bir iş, büyük bir kolaylık.
 
 - **Otomatik tema:** Cihaz açık moddayken Gündüz, koyu moddayken Gece. Seçicide beşinci bir seçenek olarak eklenebilir.
 - **Kilitlenme uyarısı:** Kutu, hedefe hiç ulaşamayacağı bir köşeye itilirse hafif bir uyarı. Çözücüdeki "ölü kareler" hesabı bunu bugünden yapabiliyor.

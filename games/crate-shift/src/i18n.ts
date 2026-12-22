@@ -1,5 +1,5 @@
 import type { SoundSetId } from './audio/sound-sets.ts';
-import type { ChapterId } from './logic/index.ts';
+import type { ChapterId, Direction } from './logic/index.ts';
 import type { StyleId } from './sprites.ts';
 import type { ThemeId } from './theme.ts';
 
@@ -19,9 +19,18 @@ const en = {
     `${moves} ${moves === 1 ? 'move' : 'moves'} · ${pushes} ${pushes === 1 ? 'push' : 'pushes'}`,
   undo: 'Undo',
   restart: 'Restart',
+  hint: 'Hint',
+  hintPush: {
+    up: 'Push the marked crate up',
+    down: 'Push the marked crate down',
+    left: 'Push the marked crate left',
+    right: 'Push the marked crate right',
+  } satisfies Record<Direction, string>,
+  hintStuck: (undos: number) =>
+    `No way to solve it from here. Undo ${undos} ${undos === 1 ? 'time' : 'times'}`,
   locked: 'Locked',
   hintTouch: 'Tap to walk · Swipe to push',
-  hintKeys: 'Click to walk · Arrow keys or WASD · Z undo · R restart',
+  hintKeys: 'Click to walk · Arrow keys or WASD · Z undo · R restart · H hint',
   solved: 'Level solved',
   stars: (n: number) => `${n} of 3 stars`,
   starTotal: (stars: number, total: number) => `${stars} of ${total} stars`,
@@ -63,9 +72,17 @@ const tr: Strings = {
   score: (moves, pushes) => `${moves} hamle · ${pushes} itme`,
   undo: 'Geri al',
   restart: 'Baştan',
+  hint: 'İpucu',
+  hintPush: {
+    up: 'Parlayan kasayı yukarı it',
+    down: 'Parlayan kasayı aşağı it',
+    left: 'Parlayan kasayı sola it',
+    right: 'Parlayan kasayı sağa it',
+  },
+  hintStuck: (undos) => `Buradan çözülemez. ${undos} kez geri al`,
   locked: 'Kilitli',
   hintTouch: 'Dokun: yürü · Kaydır: it',
-  hintKeys: 'Tıkla: yürü · Ok tuşları veya WASD · Z geri al · R baştan',
+  hintKeys: 'Tıkla: yürü · Ok tuşları veya WASD · Z geri al · R baştan · H ipucu',
   solved: 'Bölüm tamam',
   stars: (n) => `3 yıldızdan ${n}`,
   starTotal: (stars, total) => `${total} yıldızdan ${stars}`,
