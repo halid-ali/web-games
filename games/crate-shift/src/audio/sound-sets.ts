@@ -21,6 +21,7 @@ export const SOUND_IDS = [
   'step2',
   'push',
   'bump',
+  'nope',
   'dock1',
   'dock2',
   'dock3',
@@ -40,8 +41,8 @@ export const SOUND_IDS = [
 export type SoundId = (typeof SOUND_IDS)[number];
 
 // C major pentatonic: any order of these notes sounds good together.
-const [G4, C5, D5, E5, G5, A5, C6, D6, E6, G6] = [
-  392, 523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98,
+const [G3, B3, G4, C5, D5, E5, G5, A5, C6, D6, E6, G6] = [
+  196, 246.94, 392, 523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98,
 ] as const;
 const DOCK_FREQS = [C5, D5, E5, G5, A5, C6] as const;
 
@@ -247,6 +248,7 @@ export function soundMakers(set: SoundSetId): Record<SoundId, () => Samples> {
     step2: () => finish(play.step(1), 0.16),
     push: () => finish(play.push(), 0.34),
     bump: () => finish(play.bump(), 0.34),
+    nope: () => finish(mix(...run(play, [B3, G3], 0.075, 0.25)), 0.24),
     dock1: () => dock(DOCK_FREQS[0]),
     dock2: () => dock(DOCK_FREQS[1]),
     dock3: () => dock(DOCK_FREQS[2]),

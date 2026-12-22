@@ -15,7 +15,7 @@ Oyun doğru çalışıyor ama oyuncuya az tepki veriyordu. Her paket ayrı bir P
 
 1. ~~His ve ses~~ Yapıldı (PR #10): olaylar, animasyonlar, efektler, sesler.
 2. ~~Zafer anı~~ Yapıldı (PR #11): ışık dalgası, konfeti, 3 yıldız.
-3. **Dokunarak yürüme:** boş kareye dokununca oyuncu oraya yürür, kasa itmez. Böylece [C4](/crate-shift/issues#c4)'teki yanlış itme riski doğmaz.
+3. ~~Dokunarak yürüme~~ Yapıldı (PR #12): boş kareye dokununca yürür, yandaki kasaya dokununca iter.
 4. **Atmosfer:** gölge, derinlik, temaya özel arka plan, canlı açılış, müzik.
 5. **İçerik:** daha çok ve daha zor bölüm, ipucu butonu.
 6. **Yeni mekanik:** örneğin buzlu zemin.

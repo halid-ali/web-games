@@ -70,6 +70,8 @@ Zemin üzerinde iki yatay ve dört dikey harç çizgisi. Desen, renk farkı az o
 | Yürüme | Küçük zıplama, adım pozu | Hafif tıkırtı, iki çeşit |
 | İtme | Öne eğilme, kasanın iki yanından toz | Sürtünme ve tok vuruş |
 | Hedefe oturma | Kasa büyüyüp yerine oturur, halka ve kıvılcım | Melodinin sıradaki notası |
+| Dokunarak yürüme | Hedef kare kısaca parlar, oyuncu kareler arasında eşit hızla yürür | Ayak sesleri, uzun yolda seyrek |
+| Ulaşılamayan yer | Oyuncu başını sallar, dokunulan kasa titrer | İnen iki kısa nota |
 | Çarpma | İleri atılıp geri gelme, kasa titrer | Boğuk vuruş |
 | Bölüm sonu | Işık dalgası, zıplayan kasalar, kollarını kaldıran oyuncu, konfeti | Yükselen ezgi ve akor |
 | Yıldız | Dönerek yerine oturur, etrafına ışık halkası yayılır | Her yıldızda daha tiz bir nota |

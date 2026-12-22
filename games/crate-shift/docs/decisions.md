@@ -33,3 +33,5 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | Yıldız payı | 3 yıldız için tam en iyi çözüm | **%10 pay.** Tek hamle yüzünden yıldız kaçırmak keyif kaçırır | #11 |
 | Yıldızların kaydı | Yıldızları ayrıca kaydetmek | **Kayıtlı en iyi hamleden hesaplanır.** Eski kayıtlar da yıldız alıyor, kural değişirse kayıt değişmiyor | #11 |
 | Konfeti | Phaser parçacıkları | **Ekranı kaplayan ayrı bir 2D canvas** (`ui/confetti.ts`). Panelin önünde yağması gerekiyor, panel ise Phaser tahtasını örtüyor | #11 |
+| Dokunarak yürüme ve kasalar | Yol üstündeki kasayı itmek | **Yürüyüş kasaya hiç dokunmaz.** Sadece yandaki kasa, tek kare itilir. [C4](/crate-shift/issues#c4)'teki istenmeyen itme riski geri gelmiyor | #12 |
+| Uzun yürüyüşün state'i | Tek bir "yürü" action'ı, oyuncu hemen hedefte | **Adım adım, bağlı hamleler** (`joined`). Yeni komut oyuncuyu olduğu yerde durduruyor ve atılmayan adımlar sayılmıyor. Geri al yine tek seferde | #12 |

@@ -1,5 +1,8 @@
 /** Animation times in milliseconds, shared so that sounds land together with the picture. */
 export const WALK_MS = 90;
+/** A tapped walk takes about this long in all, but no step is faster than the shortest one. */
+export const LONG_WALK_MS = 480;
+export const SHORTEST_STEP_MS = 45;
 export const PUSH_MS = 120;
 /** How long the board celebrates before the result panel covers it. */
 export const CELEBRATION_MS = 1600;

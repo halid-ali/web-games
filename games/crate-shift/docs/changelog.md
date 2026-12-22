@@ -8,6 +8,16 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 22 Aralık · PR #12 · Dokunarak yürüme
+
+- Boş bir kareye dokununca oyuncu en kısa yoldan oraya yürüyor. Yürüyüş hiçbir kasayı itmiyor.
+- Oyuncunun yanındaki kasaya dokununca kasa bir kare itiliyor. Oyun artık sadece dokunarak bitirilebiliyor.
+- Ulaşılamayan bir yere dokununca oyuncu başını sallıyor ve kısa bir ses geliyor.
+- "Geri al" bir yürüyüşü tek seferde geri alıyor. Her adım yine hamle sayılıyor.
+- Yürürken verilen yeni komut yürüyüşü olduğu yerde kesiyor, sadece atılan adımlar sayılıyor.
+- Çözücünün çözümleriyle 10 bölüm 385 kaydırma yerine 133 dokunuş ve kaydırmayla bitiyor.
+- Kaydırma ve klavye aynı. Bilgisayarda fareyle tıklamak da çalışıyor.
+
 ### 22 Aralık · PR #11 · Zafer anı ve yıldızlar
 
 - Bölüm bitince tahta kutluyor: son kasadan ışık dalgası yayılıyor, kasalar sırayla zıplıyor, oyuncu kollarını kaldırıyor ve konfeti yağıyor.

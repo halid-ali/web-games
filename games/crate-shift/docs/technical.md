@@ -23,6 +23,7 @@ games/crate-shift/
    │  ├─ level.ts                  bölüm formatı, oyun alanı, görünür duvarlar
    │  ├─ game.ts                   state, action, reduce
    │  ├─ events.ts                 bir hamlede ne oldu: itme, oturma, çarpma
+   │  ├─ path.ts                   en kısa yürüyüş, dokunuşun anlamı
    │  ├─ solver.ts                 BFS çözücü, ölü kareler, en az hamle
    │  ├─ stars.ts                  hamle sayısından yıldız
    │  └─ levels.ts                 10 bölüm
@@ -33,7 +34,7 @@ games/crate-shift/
       ├─ app.ts                    ekranlar, durum, navigasyon
       ├─ confetti.ts               ekranı kaplayan konfeti (2D canvas)
       ├─ skippable.ts              atlanabilen bekleme
-      ├─ input.ts                  klavye ve kaydırma
+      ├─ input.ts                  klavye, kaydırma ve dokunma
       ├─ thumbnail.ts              kartlardaki SVG harita
       ├─ sprite-svg.ts             sprites.ts şekillerini SVG'ye çevirir (seçici)
       └─ icons.ts                  satır içi ikonlar
@@ -80,12 +81,13 @@ interface GameState {
 }
 
 type Action =
-  | { type: 'move'; dir: 'up' | 'down' | 'left' | 'right' }
+  | { type: 'move'; dir: 'up' | 'down' | 'left' | 'right'; joined?: boolean }
   | { type: 'undo' }
   | { type: 'restart' };
 ```
 
 - `reduce` hiçbir şeyi yerinde değiştirmez. Hamle yapılamıyorsa aynı state nesnesini döndürür, arayüz bunu "değişiklik yok" diye anlar.
+- `joined` işaretli hamle uzun bir yürüyüşün devamıdır: `history`'ye yeni kayıt eklemez, bu yüzden "Geri al" bütün yürüyüşü geri alır. Kasa itemez.
 - Bölüm bittikten sonra hamle kabul edilmez.
 - State JSON'a çevrilebilir. Bu, ileride ağ üzerinden göndermeyi ve kaydetmeyi mümkün kılar.
 
@@ -174,6 +176,9 @@ flowchart LR
 ## Girdi
 
 - **Kaydırma:** 24 CSS piksel sonra yön belirlenir, adım atılır, parmak kalkana kadar başka adım atılmaz. Yön, `swipeDirection(dx, dy, eşik)` ile hesaplanır (test edilmiş).
+- **Dokunma:** En fazla 12 piksel oynayan ve 500 ms'den kısa süren basış dokunmadır. 12 ile 24 piksel arası yarım kalmış kaydırma sayılır ve yok sayılır.
+- **Dokunuşun anlamı** `planTap` ile bulunur (saf ve test edilmiş): boş kare yürüyüş, yandaki kasa tek itme, gerisi "ulaşılamaz".
+- **Yürüyüş** zamanlayıcıyla adım adım ilerler. Toplam süre yaklaşık 480 ms, adım başına en az 45, en fazla 90 ms. Her yeni komut zamanlayıcıyı iptal eder.
 - **Klavye:** Ok tuşları ve WASD hareket, Z / U / Backspace geri al, R baştan.
 - **Navigasyon:** Bölüm açılınca `history.pushState` ile bir geçmiş kaydı eklenir. Geri tuşu (`popstate`) bölüm listesini açar.
 
@@ -237,11 +242,12 @@ flowchart LR
 | `logic/game.test.ts` | Yürüme, itme, engeller, bitirme, geri al, baştan, JSON |
 | `logic/events.test.ts` | Adım, itme, oturma, çıkma, çarpma, geri al, bitiş olayları |
 | `audio/audio.test.ts` | Her sette bütün sesler, kırpılma ve tık sesi yok, melodi sırası |
+| `logic/path.test.ts` | En kısa yol, kasalara dokunmama, yandaki kasayı itme, bağlı hamleler |
 | `logic/solver.test.ts` | En az itme, çözümsüz durumlar, ara durumdan çözme, ölü kareler |
 | `logic/levels.test.ts` | Her bölüm benzersiz, çözülebilir, zorluk sırasında, en az hamle sayısı doğru |
 | `logic/stars.test.ts` | Yıldız sınırları |
 | `progress.test.ts` | Daha iyi skor, kilitler, kaydet / yükle, bozuk veri |
-| `ui/input.test.ts` | Kaydırma yönü ve eşik |
+| `ui/input.test.ts` | Kaydırma yönü ve eşik, dokunma ile kaydırmanın ayrılması |
 | `ui/thumbnail.test.ts` | Önizleme SVG'si |
 | `theme.test.ts` | Her temanın kontrastı, renk biçimi, CSS blokları, renklerin tek dosyada kalması |
 | `settings.test.ts` | Tema, stil, ses ve ses seti kaydı, eski kayıtlar, bilinmeyen değer ve bozuk veri |

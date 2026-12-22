@@ -83,8 +83,11 @@ class BoardScene extends Phaser.Scene {
     if (this.ready) this.rebuild();
   }
 
-  /** Animates from the current picture to the given state. `events` say what happened. */
-  sync(state: GameState, events: readonly GameEvent[]): void {
+  /**
+   * Animates from the current picture to the given state. `events` say what happened.
+   * `pace` is the time per step inside a longer walk, which runs evenly through the cells.
+   */
+  sync(state: GameState, events: readonly GameEvent[], pace?: number): void {
     const previous = this.state;
     this.state = state;
     if (!this.ready || !this.player || !previous || previous.level !== state.level) {
@@ -99,25 +102,31 @@ class BoardScene extends Phaser.Scene {
     }
     const push = events.find((e) => e.type === 'push');
     const walk = push ?? events.find((e) => e.type === 'step');
-    const ms = push ? PUSH_MS : WALK_MS;
+    const ms = push ? PUSH_MS : (pace ?? WALK_MS);
 
     this.moveCrates(state, ms, event('dock'), event('solved'));
 
     const from = previous.position.player;
     const to = state.position.player;
     const near = Math.abs(to - from) === 1 || Math.abs(to - from) === state.level.width;
-    this.slide(this.player, to, near ? ms : 0);
+    this.slide(this.player, to, near ? ms : 0, undefined, pace ? 'Linear' : undefined);
     if (walk) this.walk(walk.dir, ms, push !== undefined);
     if (push) this.kickDust(push.from, push.dir);
-    if (event('restart') && !reducedMotion()) {
-      for (const target of [this.player, ...this.crates.map((c) => c.sprite)]) {
-        this.tweens.add({
-          targets: target,
-          scale: { from: 0.7, to: 1 },
-          duration: 220,
-          ease: 'Back.easeOut',
-        });
-      }
+    if (event('restart')) this.popIn(this.player, ...this.crates.map((c) => c.sprite));
+    // Undoing a whole walk jumps back over several cells.
+    else if (!near && to !== from) this.popIn(this.player);
+  }
+
+  /** Softens a jump to another cell. */
+  private popIn(...targets: (Image | Phaser.GameObjects.Container)[]): void {
+    if (reducedMotion()) return;
+    for (const target of targets) {
+      this.tweens.add({
+        targets: target,
+        scale: { from: 0.7, to: 1 },
+        duration: 220,
+        ease: 'Back.easeOut',
+      });
     }
   }
 
@@ -156,11 +165,12 @@ class BoardScene extends Phaser.Scene {
     index: number,
     ms: number,
     onComplete: () => void = () => undefined,
+    ease = 'Quad.easeOut',
   ): void {
     const { x, y } = this.toScreen(index);
     this.tweens.killTweensOf(obj);
     obj.setScale(1);
-    if (ms) this.tweens.add({ targets: obj, x, y, duration: ms, ease: 'Quad.easeOut', onComplete });
+    if (ms) this.tweens.add({ targets: obj, x, y, duration: ms, ease, onComplete });
     else obj.setPosition(x, y);
   }
 
@@ -201,6 +211,54 @@ class BoardScene extends Phaser.Scene {
     });
   }
 
+  /** The board cell at a point on the page, or null outside the level's rectangle. */
+  cellAt(x: number, y: number): number | null {
+    if (!this.state || !this.cell) return null;
+    const { width, height } = this.state.level;
+    const col = Math.floor((x - this.originX) / this.cell);
+    const row = Math.floor((y - this.originY) / this.cell);
+    return col >= 0 && col < width && row >= 0 && row < height ? row * width + col : null;
+  }
+
+  /** Lights up the cell the player is walking to. */
+  mark(index: number): void {
+    if (!this.ready) return;
+    const { x, y } = this.toScreen(index);
+    const glow = this.add.image(x, y, EFFECT.glow).setDepth(DEPTH.effects);
+    this.shown.push(glow);
+    this.tweens.add({
+      targets: glow,
+      alpha: { from: 0.55, to: 0 },
+      ...(reducedMotion() ? {} : { scale: { from: 0.55, to: 1 } }),
+      duration: 450,
+      ease: 'Quad.easeOut',
+      onComplete: () => this.discard(glow),
+    });
+  }
+
+  /** The player shakes their head: that cell cannot be reached. A tapped crate trembles. */
+  refuse(index: number): void {
+    const { figure } = this;
+    if (!figure || reducedMotion()) return;
+    this.settle();
+    this.turn('down');
+    this.look('stand');
+    this.tweens.add({
+      targets: figure,
+      x: { from: -this.cell * 0.07, to: this.cell * 0.07 },
+      duration: 55,
+      yoyo: true,
+      repeat: 1,
+      onComplete: () => this.settle(),
+    });
+    this.tremble(index, 1, 0);
+  }
+
+  private discard(obj: Phaser.GameObjects.GameObject): void {
+    this.shown = this.shown.filter((o) => o !== obj);
+    obj.destroy();
+  }
+
   private bump(dir: Direction, crateCell: number | null): void {
     const { figure } = this;
     if (!figure) return;
@@ -218,10 +276,14 @@ class BoardScene extends Phaser.Scene {
       yoyo: true,
       ease: 'Quad.easeOut',
     });
-    const crate = this.crates.find((c) => c.at === crateCell);
+    if (crateCell !== null) this.tremble(crateCell, x, y);
+  }
+
+  /** A crate that stays put shivers along the given direction. */
+  private tremble(cell: number, x: number, y: number): void {
+    const crate = this.crates.find((c) => c.at === cell);
     // Leave a crate alone that is still arriving, or its landing would be lost.
     if (!crate || this.tweens.isTweening(crate.sprite)) return;
-    // The crate trembles but stays put.
     const home = this.toScreen(crate.at);
     this.tweens.add({
       targets: crate.sprite,
@@ -253,10 +315,7 @@ class BoardScene extends Phaser.Scene {
       alpha: { from: 0.9, to: 0 },
       duration: 420,
       ease: 'Cubic.easeOut',
-      onComplete: () => {
-        this.shown = this.shown.filter((o) => o !== ring);
-        ring.destroy();
-      },
+      onComplete: () => this.discard(ring),
     });
     this.sparks?.explode(18, x, y);
   }
@@ -460,8 +519,24 @@ export class BoardView {
     this.scene.show(state);
   }
 
-  sync(state: GameState, events: readonly GameEvent[]): void {
-    this.scene.sync(state, events);
+  sync(state: GameState, events: readonly GameEvent[], pace?: number): void {
+    this.scene.sync(state, events, pace);
+  }
+
+  /** The board cell at a point in the browser window, or null. */
+  cellAt(clientX: number, clientY: number): number | null {
+    const { canvas } = this.game;
+    const rect = canvas.getBoundingClientRect();
+    const scale = canvas.width / rect.width;
+    return this.scene.cellAt((clientX - rect.left) * scale, (clientY - rect.top) * scale);
+  }
+
+  mark(cell: number): void {
+    this.scene.mark(cell);
+  }
+
+  refuse(cell: number): void {
+    this.scene.refuse(cell);
   }
 
   setLook(colors: BoardColors, style: StyleId): void {

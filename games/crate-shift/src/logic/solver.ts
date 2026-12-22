@@ -1,4 +1,5 @@
 import type { Level } from './level.ts';
+import { findPath } from './path.ts';
 import { DIRECTIONS, offset, type Direction, type Position } from './game.ts';
 
 export interface Solution {
@@ -45,37 +46,6 @@ function reachable(level: Level, player: number, crates: ReadonlySet<number>): S
     }
   }
   return seen;
-}
-
-function walkPath(
-  level: Level,
-  from: number,
-  to: number,
-  crates: ReadonlySet<number>,
-): Direction[] {
-  const prev = new Map<number, [number, Direction]>();
-  const queue = [from];
-  const seen = new Set([from]);
-  while (queue.length) {
-    const i = queue.shift()!;
-    if (i === to) break;
-    for (const dir of DIRECTIONS) {
-      const n = i + offset(level, dir);
-      if (!level.walls[n] && !crates.has(n) && !seen.has(n)) {
-        seen.add(n);
-        prev.set(n, [i, dir]);
-        queue.push(n);
-      }
-    }
-  }
-  const path: Direction[] = [];
-  for (let i = to; i !== from;) {
-    const step = prev.get(i);
-    if (!step) throw new Error('No walking path');
-    path.push(step[1]);
-    i = step[0];
-  }
-  return path.reverse();
 }
 
 interface Node {
@@ -147,7 +117,9 @@ function buildSolution(level: Level, first: Node, last: Node): Solution {
   for (const push of pushes) {
     const d = offset(level, push.dir);
     const before = push.crate - d;
-    moves.push(...walkPath(level, player, before - d, crates), push.dir);
+    const walk = findPath(level, player, before - d, crates);
+    if (!walk) throw new Error('No walking path');
+    moves.push(...walk, push.dir);
     crates = new Set([...crates].map((c) => (c === before ? push.crate : c)));
     player = before;
   }
