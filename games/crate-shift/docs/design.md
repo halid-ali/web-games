@@ -76,6 +76,16 @@ Zemin üzerinde iki yatay ve dört dikey harç çizgisi. Desen, renk farkı az o
 
 Efektler temanın kendi renklerini kullanır: kıvılcım ve halka hedef renginde, toz duvar renginde. Yarı piksel stilinde ikisi de karedir.
 
+### Ses setleri
+
+Üçü de aynı melodileri çalar, sadece çalgı değişir. Oyuncu "Görünüm ve ses" panelinden seçer.
+
+| Set | Karakter |
+| --- | --- |
+| **Retro** (varsayılan) | 8-bit konsol, kare dalga |
+| Ahşap | Marimba, tahta tıkırtısı |
+| Kristal | Cam çan, yumuşak hava sesi |
+
 ## Ekranlar
 
 | Ekran | Telefon | Masaüstü |
@@ -98,6 +108,7 @@ Her tasarım kararı taslaklarla verildi. İlk genel stil tam ekran taslaklarla,
 | Skor etiketi | "23 · 4", "23 hamle · 4 itme", sadece "23 hamle" | **"23 hamle · 4 itme"** | 18 Aralık 2026 |
 | Renk teması | Mor (eski), Depo, Gece, Gündüz, Orman | **Dördü de, oyuncu seçer.** Varsayılan Gece. Mor kontrast kontrollerinden kaldı ([C12](/crate-shift/issues#c12)) | 19 Aralık 2026 |
 | Stil uyumu | A: hepsi piksel, B: yarı piksel, C: hepsi vektör | **B ve C, oyuncu seçer.** Varsayılan C (Vektör). Şimdiki karışık görünüm kalktı | 19 Aralık 2026 |
+| Ses seti | Ahşap, Kristal, Retro | **Üçü de, oyuncu seçer.** Varsayılan Retro | 22 Aralık 2026 |
 | Vektör oyuncu | Yumuşak piksel, kapsül, depocu, çizgili | **Yumuşak piksel.** İlk vektör figürün kolları ve bacakları yoktu, piksel adama benzemiyordu | 19 Aralık 2026 |
 
 > [!NOTE]

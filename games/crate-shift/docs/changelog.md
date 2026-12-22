@@ -11,7 +11,7 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 ### 22 Aralık · PR #10 · Oyun hissi ve ses
 
 - Oyunda artık ses var: yürüme, itme, çarpma, geri al, baştan ve menü. Hedefe oturan her kasa melodinin bir sonraki notasını çalıyor, son kasa bölüm sonu ezgisini başlatıyor.
-- Sesler kodla üretiliyor, ses dosyası yok. Üç set hazır: Ahşap (varsayılan), Kristal ve Retro.
+- Sesler kodla üretiliyor, ses dosyası yok. Oyuncu üç set arasından seçiyor: **Retro** (varsayılan), **Ahşap** ve **Kristal**. Seçim, palet butonuyla açılan "Görünüm ve ses" panelinde. Dokununca set kısa bir melodiyle duyuluyor.
 - Ses butonu hem bölüm listesinde hem oyun ekranında. Tercih cihazda saklanıyor.
 - Oyuncu yürüdüğü yöne bakıyor, adım atıyor, kasayı iterken eğiliyor, dururken göz kırpıyor.
 - İtilen kasa toz kaldırıyor. Hedefe oturunca parlıyor, halka ve kıvılcım saçıyor.

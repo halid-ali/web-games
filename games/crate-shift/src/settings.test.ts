@@ -9,7 +9,12 @@ describe('settings', () => {
 
   it('saves and loads every setting', async () => {
     const storage = createMemoryStorage();
-    const settings = { theme: 'forest', style: 'halfPixel', sound: false } as const;
+    const settings = {
+      theme: 'forest',
+      style: 'halfPixel',
+      sound: false,
+      soundSet: 'crystal',
+    } as const;
     await saveSettings(storage, settings);
     expect(await loadSettings(storage)).toEqual(settings);
   });
@@ -24,7 +29,7 @@ describe('settings', () => {
     const storage = createMemoryStorage();
     for (const raw of [
       '{"theme":"purple","style":"pixel"}',
-      '{"theme":3,"style":null,"sound":"no"}',
+      '{"theme":3,"style":null,"sound":"no","soundSet":"jazz"}',
       'null',
       '[]',
       '{not json',

@@ -1,6 +1,6 @@
 import type { Platform } from '@web-games/core';
 import { cuesFor } from '../audio/game-sounds.ts';
-import { DEFAULT_SOUND_SET, soundMakers } from '../audio/sound-sets.ts';
+import { SOUND_SET_IDS, soundMakers, type SoundSetId } from '../audio/sound-sets.ts';
 import { SAMPLE_RATE } from '../audio/synth.ts';
 import {
   LEVELS,
@@ -100,6 +100,7 @@ export class App {
   private readonly themeDialog = h('dialog', { class: 'theme-dialog' });
   private readonly themeOptions = new Map<ThemeId, PickerOption>();
   private readonly styleOptions = new Map<StyleId, PickerOption>();
+  private readonly soundSetOptions = new Map<SoundSetId, PickerOption>();
   private themeButton: HTMLButtonElement | null = null;
   /** One on each screen. */
   private readonly soundButtons = [this.soundButton(), this.soundButton()] as const;
@@ -138,12 +139,31 @@ export class App {
     await this.loadSounds();
   }
 
-  /** Computes the sounds one by one, letting the page respond in between. */
-  private async loadSounds(): Promise<void> {
-    for (const [id, make] of Object.entries(soundMakers(DEFAULT_SOUND_SET))) {
+  /**
+   * Computes the chosen set's sounds one by one, letting the page respond in between.
+   * Resolves to false if the player picked another set in the meantime.
+   */
+  private async loadSounds(): Promise<boolean> {
+    const set = this.settings.soundSet;
+    for (const [id, make] of Object.entries(soundMakers(set))) {
       await new Promise((resolve) => window.setTimeout(resolve));
+      if (this.settings.soundSet !== set) return false;
       this.platform.audio.load({ [id]: { sampleRate: SAMPLE_RATE, samples: make() } });
     }
+    return true;
+  }
+
+  private async setSoundSet(soundSet: SoundSetId): Promise<void> {
+    const changed = soundSet !== this.settings.soundSet;
+    // Picking a sound is a wish to hear it, so this also turns the sound on.
+    this.settings = { ...this.settings, soundSet, sound: true };
+    this.updateSound();
+    this.updatePicker();
+    void saveSettings(this.platform.storage, this.settings);
+    if (changed && !(await this.loadSounds())) return;
+    (['dock1', 'dock3', 'dock5'] as const).forEach((id, i) =>
+      this.platform.audio.play(id, { delay: i * 0.13 }),
+    );
   }
 
   private soundButton(): HTMLButtonElement {
@@ -196,7 +216,7 @@ export class App {
     const { t } = this;
     const dialog = this.themeDialog;
     dialog.setAttribute('aria-labelledby', 'theme-title');
-    const title = h('h2', { text: t.theme });
+    const title = h('h2', { text: t.look });
     title.id = 'theme-title';
 
     const colorList = h('div', { class: 'theme-list' });
@@ -217,6 +237,15 @@ export class App {
       styleList.append(option.button);
     }
 
+    const soundList = h('div', { class: 'theme-list sounds' });
+    for (const id of SOUND_SET_IDS) {
+      const option = this.pickerOption(t.soundSetNames[id], () => void this.setSoundSet(id));
+      option.button.dataset.ownSound = 'true';
+      option.preview.innerHTML = ICONS[id];
+      this.soundSetOptions.set(id, option);
+      soundList.append(option.button);
+    }
+
     const section = (id: string, label: string, list: HTMLElement) => {
       const heading = h('h3', { class: 'picker-label', text: label });
       heading.id = id;
@@ -234,6 +263,7 @@ export class App {
         title,
         section('picker-color', t.color, colorList),
         section('picker-style', t.style, styleList),
+        section('picker-sound', t.sound, soundList),
         h('div', { class: 'actions' }, close),
       ),
     );
@@ -262,6 +292,9 @@ export class App {
     for (const [id, { button, preview }] of this.styleOptions) {
       button.setAttribute('aria-pressed', String(id === style));
       preview.innerHTML = spritesSvg(cells(id), THEMES[theme].board);
+    }
+    for (const [id, { button }] of this.soundSetOptions) {
+      button.setAttribute('aria-pressed', String(id === this.settings.soundSet));
     }
   }
 
@@ -345,7 +378,7 @@ export class App {
     progress.setAttribute('aria-label', t.solvedCount(solved, IDS.length));
     progress.setAttribute('role', 'img');
 
-    const themeButton = h('button', { class: 'icon-btn', html: ICONS.palette, label: t.theme });
+    const themeButton = h('button', { class: 'icon-btn', html: ICONS.palette, label: t.look });
     themeButton.type = 'button';
     themeButton.setAttribute('aria-haspopup', 'dialog');
     themeButton.addEventListener('click', () => this.themeDialog.showModal());

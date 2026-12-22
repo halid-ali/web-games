@@ -5,8 +5,13 @@
 import { finish, mix, noise, pulse, room, tone, type Layer, type Samples } from './synth.ts';
 
 export type SoundSetId = 'wood' | 'crystal' | 'retro';
-export const SOUND_SET_IDS: readonly SoundSetId[] = ['wood', 'crystal', 'retro'];
-export const DEFAULT_SOUND_SET: SoundSetId = 'wood';
+/** Picker order. */
+export const SOUND_SET_IDS: readonly SoundSetId[] = ['retro', 'wood', 'crystal'];
+export const DEFAULT_SOUND_SET: SoundSetId = 'retro';
+
+export function isSoundSetId(value: unknown): value is SoundSetId {
+  return typeof value === 'string' && (SOUND_SET_IDS as readonly string[]).includes(value);
+}
 
 /** Notes for crates landing on goals, in order. The last crate plays the `solved` tune. */
 export const DOCK_NOTES = 6;

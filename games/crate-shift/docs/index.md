@@ -38,7 +38,7 @@ Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **i
 - 10 özgün bölüm. Bir bölüm, öncekini bitirince açılır.
 - Her bölüm için en iyi skor: önce daha az hamle, eşitlikte daha az itme. Hem bölüm kartında hem oyun ekranında görünür.
 - Yürüme, itme ve çarpma animasyonları. Hedefe oturan kutu renk değiştirir, halka ve kıvılcım saçar.
-- Sesler: her kutu melodinin bir notasını çalar. Ses butonuyla kapatılabilir.
+- Sesler: her kutu melodinin bir notasını çalar. Üç ses seti var, ses butonuyla kapatılabilir.
 - Telefonda 2, masaüstünde 5 sütunlu, haritalı bölüm kartları.
 - Türkçe ve İngilizce arayüz (cihazın diline göre).
 - PWA: ana ekrana eklenebilir, offline çalışacak şekilde hazırlandı (gerçek cihazda doğrulama bekliyor, [C10](/crate-shift/issues#c10)).

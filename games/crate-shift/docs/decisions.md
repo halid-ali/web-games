@@ -28,3 +28,4 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | Ses çıkışı | Phaser'ın ses yöneticisi (#2'deki karar) | **Platform katmanında Web Audio.** Phaser ilk bölüm açılınca başlıyor, menüler ise DOM'da. Phaser ile menülerde ses olmazdı. Bedeli: iOS'ta sesi açma işi artık bizde | #10 |
 | Seslerin kaynağı | Ses dosyaları, hazır ses kütüphaneleri | **Kodla üretim** (`audio/synth.ts`). Özgün, indirme yok, offline hazır, testle denetleniyor. Bedeli: ahşap sürtünmesi gerçek kayıt kadar doğal olmayabilir | #10 |
 | Efektlerin tetiklenmesi | Çizim, ses ve titreşim state farkını ayrı ayrı bulsun | **Tek olay listesi** (`logic/events.ts`). Üçü aynı olaya tepki veriyor, saf olduğu için test ediliyor | #10 |
+| Ses setleri | Tek set seçmek | **Üç set, oyuncu seçer. Varsayılan Retro.** Setler bir dinleme sayfasında karşılaştırıldı. Melodiler ortak olduğu için ek setin maliyeti sadece yeni bir çalgı tanımı | #10 |

@@ -18,6 +18,12 @@ export const ICONS = {
   soundOff: icon(
     '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
   ),
+  // Sound sets: a square wave, marimba bars and a bell.
+  retro: icon('<path d="M2 16h4V8h5v8h5V8h6"/>'),
+  wood: icon('<path d="M5 4v16M10 6v12M15 7.5v9M20 9v6"/>'),
+  crystal: icon(
+    '<path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 1.5h-15z"/><path d="M12 5V3M10.5 21h3"/>',
+  ),
   trophy: icon(
     '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M17 6h2.5a1.5 1.5 0 010 3H17M7 6H4.5a1.5 1.5 0 000 3H7"/>',
   ),

@@ -476,6 +476,26 @@ svg {
   padding: 8px 4px 0;
 }
 
+.theme-list.sounds {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sounds .thumb {
+  aspect-ratio: auto;
+  height: 52px;
+  color: var(--accent-soft);
+}
+
+.sounds .thumb svg {
+  width: 28px;
+  height: 28px;
+}
+
+.sounds .theme-check {
+  top: 2px;
+  right: 2px;
+}
+
 /* Each option sets its own theme's custom properties, so these show that theme. */
 .theme-option {
   position: relative;

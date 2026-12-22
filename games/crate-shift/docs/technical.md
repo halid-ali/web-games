@@ -10,7 +10,7 @@ games/crate-shift/
    ├─ main.ts                      dil seçimi, platform, App başlatma
    ├─ i18n.ts                      Türkçe ve İngilizce metinler
    ├─ progress.ts                  en iyi skorlar, kilitler, kayıt
-   ├─ settings.ts                  oyuncu ayarları (renk teması, stil, ses)
+   ├─ settings.ts                  oyuncu ayarları (renk teması, stil, ses, ses seti)
    ├─ sprites.ts                   karo ve oyuncu şekilleri, iki stil için veri
    ├─ theme.ts                     dört tema, kontrast hesabı
    ├─ timing.ts                    ses ve animasyonun ortak süreleri
@@ -142,7 +142,7 @@ flowchart LR
   C --> P
 ```
 
-- **Dosya yok:** Her ses açılışta örnek dizisi olarak hesaplanır. Sayfa takılmasın diye sesler tek tek üretilir.
+- **Dosya yok:** Her ses açılışta örnek dizisi olarak hesaplanır. Sayfa takılmasın diye sesler tek tek üretilir. Sadece seçili set hesaplanır, set değişince yenisi üretilir.
 - **Melodi:** Notalar Do majör pentatonik dizide, hangi sırayla çalınırsa çalınsın uyumlu. Kaçıncı kasa oturduysa o nota çalınır, son kasada bölüm sonu ezgisi başlar.
 - **Zamanlama:** Oturma sesi, kasanın hedefe vardığı ana denk gelecek kadar gecikir (`timing.ts`).
 - **Tekrar yormasın diye** yürüme ve itme her seferinde biraz farklı hızda çalınır. Duvara basılı tutunca çarpma en fazla 220 ms'de bir tekrarlanır.
@@ -220,6 +220,6 @@ flowchart LR
 | `ui/input.test.ts` | Kaydırma yönü ve eşik |
 | `ui/thumbnail.test.ts` | Önizleme SVG'si |
 | `theme.test.ts` | Her temanın kontrastı, renk biçimi, CSS blokları, renklerin tek dosyada kalması |
-| `settings.test.ts` | Tema, stil ve ses kaydı, eski kayıtlar, bilinmeyen değer ve bozuk veri |
+| `settings.test.ts` | Tema, stil, ses ve ses seti kaydı, eski kayıtlar, bilinmeyen değer ve bozuk veri |
 | `sprites.test.ts` | Her stilde bütün şekiller ve oyuncu pozları, karenin içinde kalma, geçerli renk anahtarları |
 | `ui/sprite-svg.test.ts` | Şekillerin SVG'ye çevrilmesi |

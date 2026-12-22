@@ -1,3 +1,4 @@
+import type { SoundSetId } from './audio/sound-sets.ts';
 import type { StyleId } from './sprites.ts';
 import type { ThemeId } from './theme.ts';
 
@@ -20,7 +21,7 @@ const en = {
   newBest: 'New best',
   next: 'Next level',
   allDone: 'You solved every level',
-  theme: 'Theme',
+  look: 'Look and sound',
   themeNames: {
     night: 'Night',
     warehouse: 'Warehouse',
@@ -31,6 +32,11 @@ const en = {
   style: 'Style',
   styleNames: { vector: 'Smooth', halfPixel: 'Blocky' } satisfies Record<StyleId, string>,
   sound: 'Sound',
+  soundSetNames: {
+    retro: 'Retro',
+    wood: 'Wood',
+    crystal: 'Crystal',
+  } satisfies Record<SoundSetId, string>,
   close: 'Close',
 };
 
@@ -54,12 +60,13 @@ const tr: Strings = {
   newBest: 'Yeni rekor',
   next: 'Sonraki bölüm',
   allDone: 'Bütün bölümleri bitirdin',
-  theme: 'Tema',
+  look: 'Görünüm ve ses',
   themeNames: { night: 'Gece', warehouse: 'Depo', day: 'Gündüz', forest: 'Orman' },
   color: 'Renk',
   style: 'Stil',
   styleNames: { vector: 'Vektör', halfPixel: 'Yarı piksel' },
   sound: 'Ses',
+  soundSetNames: { retro: 'Retro', wood: 'Ahşap', crystal: 'Kristal' },
   close: 'Kapat',
 };
 
