@@ -5,3 +5,4 @@ export * from './levels.ts';
 export * from './events.ts';
 export * from './stars.ts';
 export * from './path.ts';
+export * from './hint.ts';

@@ -127,40 +127,63 @@ function buildSolution(level: Level, first: Node, last: Node): Solution {
 }
 
 /**
- * Fewest player steps that solve the level, or null if there is no solution. `solve` finds
- * the fewest pushes, which can take a longer walk. Only tests need this: it visits every
- * reachable position, so it is slower.
+ * The shortest solution in player steps, or null if there is none. `solve` finds the fewest
+ * pushes instead, which can take a longer walk. Stars count steps, so hints use this one.
+ *
+ * Searches single steps breadth first. Each position is packed into one number, which keeps
+ * the search fast and small enough for a phone.
  */
-export function fewestMoves(level: Level): number | null {
-  const goals = new Set(level.goals);
-  const live = liveCells(level);
-  // One number per position: much faster than text, and exact up to seven crates.
+export function shortestSolution(level: Level, start?: Position): Direction[] | null {
+  const from = start ?? { player: level.player, crates: level.crates };
   const cells = level.walls.length;
-  const keyOf = (player: number, crates: readonly number[]) =>
+  const count = from.crates.length;
+  const live = Array.from({ length: cells }, () => false);
+  for (const cell of liveCells(level)) live[cell] = true;
+  if (from.crates.some((c) => !live[c])) return null;
+  const goal = Array.from({ length: cells }, (_, i) => level.goals.includes(i));
+  const offsets = DIRECTIONS.map((dir) => offset(level, dir));
+
+  // Exact while cells ** (crates + 1) stays below 2 ** 53: six crates on a 10 x 10 board.
+  const pack = (player: number, crates: readonly number[]) =>
     crates.reduce((key, c) => key * cells + c, player);
-  let edge = [{ player: level.player, crates: level.crates }];
-  const seen = new Set([keyOf(level.player, level.crates)]);
-  for (let moves = 0; edge.length; moves++) {
-    const next: typeof edge = [];
-    for (const { player, crates } of edge) {
-      if (crates.every((c) => goals.has(c))) return moves;
-      for (const dir of DIRECTIONS) {
-        const d = offset(level, dir);
-        const target = player + d;
-        if (level.walls[target]) continue;
-        let after = crates;
-        if (crates.includes(target)) {
-          const beyond = target + d;
-          if (level.walls[beyond] || crates.includes(beyond) || !live.has(beyond)) continue;
-          after = crates.map((c) => (c === target ? beyond : c)).sort((a, b) => a - b);
-        }
-        const key = keyOf(target, after);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        next.push({ player: target, crates: after });
-      }
+  const keys = [pack(from.player, from.crates)];
+  const parents = [-1];
+  const steps = [-1];
+  const seen = new Set(keys);
+  const crates = new Array<number>(count);
+
+  for (let head = 0; head < keys.length; head++) {
+    let rest = keys[head]!;
+    let done = true;
+    for (let i = count - 1; i >= 0; i--) {
+      const cell = rest % cells;
+      crates[i] = cell;
+      rest = (rest - cell) / cells;
+      if (!goal[cell]) done = false;
     }
-    edge = next;
+    const player = rest;
+    if (done) {
+      const moves: Direction[] = [];
+      for (let i = head; parents[i]! >= 0; i = parents[i]!) moves.push(DIRECTIONS[steps[i]!]!);
+      return moves.reverse();
+    }
+    for (let d = 0; d < 4; d++) {
+      const target = player + offsets[d]!;
+      if (level.walls[target]) continue;
+      let after: readonly number[] = crates;
+      const pushed = crates.indexOf(target);
+      if (pushed >= 0) {
+        const beyond = target + offsets[d]!;
+        if (!live[beyond] || crates.includes(beyond)) continue;
+        after = crates.map((c, i) => (i === pushed ? beyond : c)).sort((a, b) => a - b);
+      }
+      const key = pack(target, after);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      keys.push(key);
+      parents.push(head);
+      steps.push(d);
+    }
   }
   return null;
 }

@@ -44,6 +44,7 @@ import {
 } from '../timing.ts';
 import { THEMES, THEME_IDS, cssVariableName, type ThemeId } from '../theme.ts';
 import { Confetti } from './confetti.ts';
+import { HintFinder } from './hints.ts';
 import { bindKeyboard, bindPointer } from './input.ts';
 import { ICONS } from './icons.ts';
 import { skippablePause, type Pause } from './skippable.ts';
@@ -141,6 +142,11 @@ export class App {
   private lastBump = 0;
   /** Timer of the walk the player is on, 0 when standing. */
   private walkTimer = 0;
+  private readonly hints = new HintFinder();
+  private readonly hintButton = h('button', { class: 'btn', html: ICONS.bulb });
+  /** Says how to play, or what the hint found. */
+  private readonly hintLine = h('p', { class: 'hint' });
+  private hintDefault = '';
 
   constructor(
     private readonly root: HTMLElement,
@@ -160,7 +166,10 @@ export class App {
     this.buildThemeDialog();
     this.levelsScreen.hidden = true;
     this.root.append(this.levelsScreen, this.gameScreen, this.themeDialog, this.confetti.element);
-    bindKeyboard((a) => this.dispatch(a));
+    bindKeyboard(
+      (a) => this.dispatch(a),
+      () => void this.askHint(),
+    );
     bindPointer(
       this.boardEl,
       (dir) => this.dispatch({ type: 'move', dir }),
@@ -372,6 +381,7 @@ export class App {
     this.overlay.hidden = true;
     this.endCelebration();
     this.stopWalk();
+    this.clearHint();
     this.game = null;
     const { t } = this;
     const { scrollTop } = this.levelsScreen;
@@ -500,9 +510,15 @@ export class App {
     const restart = button('btn', ICONS.restart, t.restart);
     restart.addEventListener('click', () => this.dispatch({ type: 'restart' }));
 
-    for (const b of [undo, restart]) b.dataset.ownSound = 'true';
+    this.hintButton.type = 'button';
+    this.hintButton.append(h('span', { text: t.hint }));
+    this.hintButton.addEventListener('click', () => void this.askHint());
+    for (const b of [undo, restart, this.hintButton]) b.dataset.ownSound = 'true';
 
     const touch = window.matchMedia('(pointer: coarse)').matches;
+    this.hintDefault = touch ? t.hintTouch : t.hintKeys;
+    this.hintLine.setAttribute('aria-live', 'polite');
+    this.clearHint();
     this.boardEl.setAttribute('role', 'img');
 
     this.gameScreen.replaceChildren(
@@ -515,8 +531,8 @@ export class App {
       ),
       h('div', { class: 'stats' }, this.moves, this.pushes, this.bestChip),
       this.boardEl,
-      h('p', { class: 'hint', text: touch ? t.hintTouch : t.hintKeys }),
-      h('div', { class: 'actions' }, undo, restart),
+      this.hintLine,
+      h('div', { class: 'actions' }, undo, this.hintButton, restart),
       this.overlay,
     );
     this.overlay.hidden = true;
@@ -535,6 +551,7 @@ export class App {
     if (this.gameScreen.hidden) history.pushState({ screen: 'game' }, '');
     this.endCelebration();
     this.stopWalk();
+    this.clearHint();
     this.levelIndex = index;
     this.lastPlayed = index;
     this.game = newGame(info.level);
@@ -608,6 +625,34 @@ export class App {
     this.apply(action);
   }
 
+  private async askHint(): Promise<void> {
+    if (!this.game || !this.playing) return;
+    this.stopWalk();
+    this.clearHint();
+    this.hintButton.classList.add('busy');
+    const hint = await this.hints.find(this.game);
+    this.hintButton.classList.remove('busy');
+    if (!hint) return;
+    const { audio } = this.platform;
+    if (hint.type === 'push') {
+      this.board?.showHint(hint.crate, hint.dir);
+      this.hintLine.textContent = this.t.hintPush[hint.dir];
+      audio.play('hint');
+    } else {
+      this.hintLine.textContent = this.t.hintStuck(hint.undos);
+      audio.play('nope');
+    }
+    this.hintLine.classList.add('active');
+  }
+
+  /** Drops the hint text and any search that no longer fits the board. */
+  private clearHint(): void {
+    this.hints.cancel();
+    this.hintButton.classList.remove('busy');
+    this.hintLine.textContent = this.hintDefault;
+    this.hintLine.classList.remove('active');
+  }
+
   /** `quiet` leaves out the sound, for every other step of a quick walk. */
   private apply(action: Action, walk?: { pace: number; quiet: boolean }): void {
     const before = this.game;
@@ -619,6 +664,12 @@ export class App {
       const now = performance.now();
       if (now - this.lastBump < BUMP_PAUSE_MS) return;
       this.lastBump = now;
+    }
+    // A hint stays while the player walks to the crate. A search still running started from
+    // the old position, so any move drops it.
+    const searching = this.hintButton.classList.contains('busy');
+    if (searching || events.some((e) => e.type !== 'step' && e.type !== 'blocked')) {
+      this.clearHint();
     }
     this.game = after;
     this.board?.sync(after, events, walk?.pace);
