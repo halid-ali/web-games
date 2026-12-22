@@ -1,10 +1,16 @@
 import type { SoundSetId } from './audio/sound-sets.ts';
+import type { ChapterId } from './logic/index.ts';
 import type { StyleId } from './sprites.ts';
 import type { ThemeId } from './theme.ts';
 
 const en = {
   games: 'Games',
   levels: 'Levels',
+  chapterNames: {
+    warmUp: 'Warm-up',
+    warehouse: 'Warehouse',
+    expert: 'Expert',
+  } satisfies Record<ChapterId, string>,
   solvedCount: (solved: number, total: number) => `${solved} of ${total} levels solved`,
   level: (n: number) => `Level ${n}`,
   moves: 'Moves',
@@ -49,6 +55,7 @@ export type Strings = typeof en;
 const tr: Strings = {
   games: 'Oyunlar',
   levels: 'Bölümler',
+  chapterNames: { warmUp: 'Isınma', warehouse: 'Depo', expert: 'Usta' },
   solvedCount: (solved, total) => `${total} bölümden ${solved} tanesi tamam`,
   level: (n) => `Bölüm ${n}`,
   moves: 'Hamle',

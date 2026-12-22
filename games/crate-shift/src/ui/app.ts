@@ -3,6 +3,7 @@ import { cuesFor } from '../audio/game-sounds.ts';
 import { SOUND_SET_IDS, soundMakers, type SoundSetId } from '../audio/sound-sets.ts';
 import { SAMPLE_RATE } from '../audio/synth.ts';
 import {
+  CHAPTERS,
   LEVELS,
   MAX_STARS,
   eventsFor,
@@ -113,6 +114,7 @@ export class App {
   private settings: Settings = DEFAULT_SETTINGS;
   private thumbnails: string[] = [];
   private levelIndex = 0;
+  private lastPlayed: number | null = null;
   private game: GameState | null = null;
   private board: BoardView | null = null;
 
@@ -156,6 +158,7 @@ export class App {
     this.thumbnails = this.makeThumbnails();
     this.buildGameScreen();
     this.buildThemeDialog();
+    this.levelsScreen.hidden = true;
     this.root.append(this.levelsScreen, this.gameScreen, this.themeDialog, this.confetti.element);
     bindKeyboard((a) => this.dispatch(a));
     bindPointer(
@@ -371,13 +374,13 @@ export class App {
     this.stopWalk();
     this.game = null;
     const { t } = this;
+    const { scrollTop } = this.levelsScreen;
     const solved = solvedCount(this.progress, IDS);
     const firstOpen = IDS.findIndex(
       (id, i) => !(id in this.progress.best) && isUnlocked(this.progress, IDS, i),
     );
 
-    const grid = h('div', { class: 'level-grid' });
-    LEVELS.forEach((level, i) => {
+    const cards = LEVELS.map((level, i) => {
       const best = this.progress.best[level.id];
       const open = isUnlocked(this.progress, IDS, i);
       const card = h('button', { class: 'card' });
@@ -409,7 +412,28 @@ export class App {
         );
         card.addEventListener('click', () => this.openLevel(i));
       }
-      grid.append(card);
+      return card;
+    });
+
+    let first = 0;
+    const chapters = CHAPTERS.map(({ id, count }) => {
+      const from = first;
+      first += count;
+      const stars = LEVELS.slice(from, first).reduce(
+        (sum, _, i) => sum + this.starsOf(from + i),
+        0,
+      );
+      const heading = h(
+        'h2',
+        { class: 'chapter-title', text: t.chapterNames[id] },
+        h('span', { class: 'chapter-stars', text: `${stars} / ${count * MAX_STARS}` }),
+      );
+      return h(
+        'section',
+        { class: 'chapter' },
+        heading,
+        h('div', { class: 'level-grid' }, ...cards.slice(from, first)),
+      );
     });
 
     const titleBlock = h('div');
@@ -454,9 +478,16 @@ export class App {
         titleBlock,
         h('div', { class: 'head-tools' }, progress, this.soundButtons[0], themeButton),
       ),
-      grid,
+      ...chapters,
     );
-    this.levelsScreen.hidden = false;
+    if (this.levelsScreen.hidden) {
+      this.levelsScreen.hidden = false;
+      // Coming back from a level shows it again; the first visit shows where to go on.
+      const shown = cards[this.lastPlayed ?? firstOpen];
+      shown?.scrollIntoView({ block: 'center' });
+    } else {
+      this.levelsScreen.scrollTop = scrollTop;
+    }
   }
 
   private buildGameScreen(): void {
@@ -505,6 +536,7 @@ export class App {
     this.endCelebration();
     this.stopWalk();
     this.levelIndex = index;
+    this.lastPlayed = index;
     this.game = newGame(info.level);
     this.levelLabel.textContent = this.t.level(index + 1);
     this.levelName.textContent = info.name;
@@ -624,6 +656,8 @@ export class App {
     const best = this.progress.best[id]!;
     const isNewBest = previous !== undefined && best !== previous;
     const isLast = this.levelIndex + 1 === LEVELS.length;
+    // The last level can be solved while earlier ones are still open.
+    const allDone = isLast && solvedCount(this.progress, IDS) === LEVELS.length;
     const stars = starsFor(score.moves, bestMoves);
     void saveProgress(this.platform.storage, this.progress);
 
@@ -661,7 +695,7 @@ export class App {
     const panel = h(
       'div',
       { class: 'panel' },
-      h('h2', { text: isLast ? t.allDone : t.solved }),
+      h('h2', { text: allDone ? t.allDone : t.solved }),
       row,
       h('p', { text: this.scoreText(score) }),
       h('p', {
@@ -684,8 +718,8 @@ export class App {
       audio.play((['star1', 'star2', 'star3'] as const)[i]!, { delay: starTime(i) });
     }
     if (isNewBest) audio.play('record', { delay: starTime(stars) });
-    // Records and the last level get a second round.
-    if (isNewBest || isLast) this.throwConfetti(isLast ? 2 : 1);
+    // Records and finishing the whole game get a second round.
+    if (isNewBest || allDone) this.throwConfetti(allDone ? 2 : 1);
   }
 
   private throwConfetti(strength = 1): void {

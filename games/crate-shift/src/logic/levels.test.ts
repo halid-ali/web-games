@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { isSolved, newGame, reduce } from './game.ts';
-import { LEVELS } from './levels.ts';
+import { CHAPTERS, LEVELS, type LevelInfo } from './levels.ts';
 import { fewestMoves, solve } from './solver.ts';
+
+/** Solving takes most of the time here, so each level is solved once. */
+const solutions = new Map<string, ReturnType<typeof solve>>();
+function solution({ id, level }: LevelInfo): ReturnType<typeof solve> {
+  if (!solutions.has(id)) solutions.set(id, solve(level));
+  return solutions.get(id)!;
+}
 
 describe('LEVELS', () => {
   it('has unique ids, names and maps', () => {
@@ -10,17 +17,19 @@ describe('LEVELS', () => {
     expect(new Set(LEVELS.map((l) => JSON.stringify(l.level))).size).toBe(LEVELS.length);
   });
 
+  it('belong to exactly one chapter each', () => {
+    expect(CHAPTERS.reduce((sum, c) => sum + c.count, 0)).toBe(LEVELS.length);
+  });
+
   it('does not start already solved', () => {
     for (const { level } of LEVELS) expect(isSolved(level, newGame(level).position)).toBe(false);
   });
 
-  it.each(LEVELS.map((l) => [l.id, l] as const))('%s is solvable', (_, { level }) => {
-    const solution = solve(level);
-    expect(solution).not.toBeNull();
-    const end = solution!.moves.reduce(
-      (s, dir) => reduce(s, { type: 'move', dir }),
-      newGame(level),
-    );
+  it.each(LEVELS.map((l) => [l.id, l] as const))('%s is solvable', (_, info) => {
+    const { level } = info;
+    const found = solution(info);
+    expect(found).not.toBeNull();
+    const end = found!.moves.reduce((s, dir) => reduce(s, { type: 'move', dir }), newGame(level));
     expect(isSolved(level, end.position)).toBe(true);
   });
 
@@ -29,7 +38,7 @@ describe('LEVELS', () => {
   });
 
   it('is ordered from fewest to most pushes', () => {
-    const pushes = LEVELS.map((l) => solve(l.level)!.pushes);
+    const pushes = LEVELS.map((l) => solution(l)!.pushes);
     expect(pushes).toEqual([...pushes].sort((a, b) => a - b));
   });
 });

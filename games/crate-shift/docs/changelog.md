@@ -8,6 +8,16 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 22 Aralık · PR #13 · 20 yeni bölüm
+
+- Bölüm sayısı 10'dan 30'a çıktı. Yeni bölümler 17 ile 32 arası itme istiyor, önceki en zor bölüm 16'ydı.
+- Bölümler üç grupta: **Isınma**, **Depo** ve **Usta**. Her grubun yıldızları ayrıca görünüyor.
+- Çözülmemiş ilk üç bölüm hep açık. Bir bölümde takılan oyuncu artık ilerleyebiliyor.
+- Bölümden dönünce liste, oynanan bölümün olduğu yerde açılıyor. İlk açılışta sıradaki bölüme kayıyor.
+- Kart önizlemeleri sabit oranda, uzun haritalar kartı uzatmıyor.
+- Yeni araç: `tools/generate-levels.mjs` özgün bölüm adayları üretiyor.
+- "Bütün bölümleri bitirdin" yazısı ancak 30 bölümün hepsi çözülünce çıkıyor.
+
 ### 22 Aralık · PR #12 · Dokunarak yürüme
 
 - Boş bir kareye dokununca oyuncu en kısa yoldan oraya yürüyor. Yürüyüş hiçbir kasayı itmiyor.

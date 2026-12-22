@@ -24,13 +24,15 @@ export function recordSolve(progress: Progress, id: string, score: Score): Progr
   return { best: { ...progress.best, [id]: { moves: score.moves, pushes: score.pushes } } };
 }
 
-/** The first level is always open; every other level opens once the one before it is solved. */
+/** Unsolved levels a player can choose from, so one hard level does not end the game. */
+export const OPEN_LEVELS = 3;
+
+/** Open are all solved levels and the first few unsolved ones. */
 export function isUnlocked(progress: Progress, ids: readonly string[], index: number): boolean {
   const id = ids[index];
   if (id === undefined) return false;
-  if (index === 0 || id in progress.best) return true;
-  const previous = ids[index - 1];
-  return previous !== undefined && previous in progress.best;
+  if (id in progress.best) return true;
+  return ids.slice(0, index).filter((other) => !(other in progress.best)).length < OPEN_LEVELS;
 }
 
 export function solvedCount(progress: Progress, ids: readonly string[]): number {

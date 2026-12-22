@@ -134,7 +134,10 @@ function buildSolution(level: Level, first: Node, last: Node): Solution {
 export function fewestMoves(level: Level): number | null {
   const goals = new Set(level.goals);
   const live = liveCells(level);
-  const keyOf = (player: number, crates: readonly number[]) => `${player}|${crates.join(',')}`;
+  // One number per position: much faster than text, and exact up to seven crates.
+  const cells = level.walls.length;
+  const keyOf = (player: number, crates: readonly number[]) =>
+    crates.reduce((key, c) => key * cells + c, player);
   let edge = [{ player: level.player, crates: level.crates }];
   const seen = new Set([keyOf(level.player, level.crates)]);
   for (let moves = 0; edge.length; moves++) {

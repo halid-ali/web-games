@@ -17,7 +17,7 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   {
     // Build scripts run in Node.
-    files: ['scripts/**/*.mjs'],
+    files: ['scripts/**/*.mjs', 'games/*/tools/**/*.mjs'],
     languageOptions: { globals: { URL: 'readonly', console: 'readonly', process: 'readonly' } },
   },
   {

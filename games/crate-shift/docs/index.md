@@ -2,13 +2,13 @@
 
 Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **iter**, çekemez. Bütün kutular hedeflere oturunca bölüm biter. Mekanik türün genel kuralı. İsim, bölümler, görseller ve kod tamamen bu projeye ait.
 
-<Badge type="tip">Oynanabilir</Badge> <Badge type="info">10 bölüm</Badge> <Badge type="info">PWA</Badge>
+<Badge type="tip">Oynanabilir</Badge> <Badge type="info">30 bölüm</Badge> <Badge type="info">PWA</Badge>
 
 [Oyunu aç →](https://halid-ali.github.io/web-games/crate-shift/)
 
 <StatGrid :items="[
-  { label: 'Bölüm', value: 10, icon: 'grid-dots', tone: 'brand' },
-  { label: 'Test', value: 109, icon: 'flask', tone: 'tip' },
+  { label: 'Bölüm', value: 30, icon: 'grid-dots', tone: 'brand' },
+  { label: 'Test', value: 150, icon: 'flask', tone: 'tip' },
   { label: 'Çözülen sorun', value: 12, icon: 'circle-check', tone: 'tip' },
   { label: 'Açık sorun', value: 1, icon: 'alert-circle', tone: 'warning' },
 ]" />
@@ -17,11 +17,11 @@ Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **i
 
 <LinkCards :items="[
   { title: 'Yol haritası', text: 'Sıradaki işler: cihaz testleri, zorluk ayarı, yeni bölümler.', link: '/crate-shift/roadmap', icon: 'map' },
-  { title: 'Değişiklikler', text: 'PR #1 ile #12 arasında oyuna neler eklendi.', link: '/crate-shift/changelog', icon: 'history' },
+  { title: 'Değişiklikler', text: 'PR #1 ile #13 arasında oyuna neler eklendi.', link: '/crate-shift/changelog', icon: 'history' },
   { title: 'Sorunlar', text: 'Kaydırma, kontrast, navigasyon ve diğerleri: neden ve çözüm.', link: '/crate-shift/issues', icon: 'bug' },
   { title: 'Tasarım', text: 'Dört renk teması, iki çizim stili, oyuncu, kasa, tuğla duvar ve seçilen taslaklar.', link: '/crate-shift/design', icon: 'palette' },
   { title: 'Teknik yapı', text: 'Katmanlar, veri akışı, çözücü, çizim ve kayıt.', link: '/crate-shift/technical', icon: 'cpu' },
-  { title: 'Bölümler', text: '10 bölümün listesi, zorluk sırası ve tasarım kuralları.', link: '/crate-shift/levels', icon: 'grid-dots' },
+  { title: 'Bölümler', text: '30 bölümün listesi, zorluk sırası ve tasarım kuralları.', link: '/crate-shift/levels', icon: 'grid-dots' },
 ]" />
 
 ## Nasıl oynanır
@@ -36,7 +36,7 @@ Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **i
 
 ## Özellikler
 
-- 10 özgün bölüm. Bir bölüm, öncekini bitirince açılır.
+- Üç grupta 30 özgün bölüm. Çözülmemiş ilk üç bölüm hep açık.
 - Her bölüm için en iyi skor: önce daha az hamle, eşitlikte daha az itme. Hem bölüm kartında hem oyun ekranında görünür.
 - Bölüm başına 3 yıldız: hamle sayısı en iyi çözüme ne kadar yakınsa o kadar çok.
 - Bölüm sonunda ışık dalgası, konfeti ve yıldızlar.
