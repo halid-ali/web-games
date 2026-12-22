@@ -18,14 +18,13 @@ Repo geneli için durum, sıradaki işler ve açık kararlar. Oyunlara özel iş
 
 1. **Gerçek cihaz kontrolü:** iPhone'da ana ekrana ekleme, uçak modunda açılma, Türkçe metinler ve kurulu uygulamada "Oyunlar" bağlantısının gizlenmesi.
 2. **İkinci oyun:** Tür ve fikir henüz seçilmedi. Bulmaca ya da aksiyon, tek oyunculu başlayıp ileride çok oyunculuya açılabilecek bir oyun.
-3. **Ortak kodu büyütmek:** İkinci oyunda gerçekten tekrar eden parçalar (ekran ölçekleme, ses, ilerleme kaydı) `packages/core` altına alınacak. İlk oyunda erken soyutlama yapılmadı.
+3. **Ortak kodu büyütmek:** İkinci oyunda gerçekten tekrar eden parçalar (ekran ölçekleme, ses üretimi, ilerleme kaydı) `packages/core` altına alınacak. İlk oyunda erken soyutlama yapılmadı.
 
 ## Açık kararlar
 
 | Konu | Seçenekler | Not |
 | --- | --- | --- |
 | İkinci oyunun türü | Bulmaca, aksiyon, hafif 3D | 3D gerekiyorsa Three.js |
-| Ses efektleri | Phaser ses yöneticisi | iOS'ta ilk dokunuşta ses açma sorununu Phaser çözüyor |
 
 ## Bilinen teknik borç
 

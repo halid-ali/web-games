@@ -51,6 +51,10 @@ Keskin görünmesi için kare boyutu 10'un katına yuvarlanıyor. Böylece her f
 
 Piksel adamın aynı silüeti, yuvarlatılmış parçalarla: geniş kafa ve iki göz, gömlek, yanlarda kollar, ayakkabılı iki bacak. Stil değiştiren oyuncu aynı karakteri tanır. 20 piksellik karede de kafa, kollar ve bacaklar seçiliyor.
 
+### Pozlar
+
+Oyuncunun üç yönü (aşağı, yukarı, yan; sol, yanın aynası) ve dört pozu var: duruş, sol adım, sağ adım, göz kırpma. Yukarı bakarken yüzü görünmez. Pozlar iki stilde de aynı fikirle çizilir.
+
 ### Kasa: çapraz takviyeli
 
 Çerçeve ve köşeden köşeye "X". 20 piksel gibi küçük bir boyutta bile kasa olarak okunuyor. Hedefe oturunca rengi değişiyor. Bu iki renk arasında hem ton hem açıklık farkı var.
@@ -58,6 +62,19 @@ Piksel adamın aynı silüeti, yuvarlatılmış parçalarla: geniş kafa ve iki 
 ### Duvar: tuğla
 
 Zemin üzerinde iki yatay ve dört dikey harç çizgisi. Desen, renk farkı az olsa bile duvarı zeminden ayırıyor.
+
+## Hareket ve efektler
+
+| Olay | Görüntü | Ses |
+| --- | --- | --- |
+| Yürüme | Küçük zıplama, adım pozu | Hafif tıkırtı, iki çeşit |
+| İtme | Öne eğilme, kasanın iki yanından toz | Sürtünme ve tok vuruş |
+| Hedefe oturma | Kasa büyüyüp yerine oturur, halka ve kıvılcım | Melodinin sıradaki notası |
+| Çarpma | İleri atılıp geri gelme, kasa titrer | Boğuk vuruş |
+| Bölüm sonu | Son kasanın efekti, sonra panel | Yükselen ezgi ve akor |
+| Baştan | Kasalar ve oyuncu büyüyerek belirir | İnen notalar |
+
+Efektler temanın kendi renklerini kullanır: kıvılcım ve halka hedef renginde, toz duvar renginde. Yarı piksel stilinde ikisi de karedir.
 
 ## Ekranlar
 

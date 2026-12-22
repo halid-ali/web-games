@@ -1,3 +1,5 @@
+import { createWebAudio, type AudioOutput } from './audio.ts';
+
 /**
  * Everything that differs between the web and a native app shell lives behind
  * this interface. Games never call localStorage or navigator directly, so a
@@ -13,11 +15,14 @@ export interface KeyValueStorage {
 export interface Haptics {
   /** Short tap feedback. Does nothing where unsupported. */
   tap(): void;
+  /** Stronger, two-part feedback for reaching a goal. */
+  success(): void;
 }
 
 export interface Platform {
   readonly storage: KeyValueStorage;
   readonly haptics: Haptics;
+  readonly audio: AudioOutput;
 }
 
 export function createMemoryStorage(): KeyValueStorage {
@@ -60,6 +65,10 @@ export function createWebPlatform(storagePrefix: string): Platform {
       tap() {
         globalThis.navigator?.vibrate?.(10);
       },
+      success() {
+        globalThis.navigator?.vibrate?.([14, 40, 24]);
+      },
     },
+    audio: createWebAudio(),
   };
 }

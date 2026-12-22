@@ -4,11 +4,12 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 
 <StatGrid :items="[
   { label: 'Açık', value: 1, icon: 'alert-circle', tone: 'warning' },
-  { label: 'Çözüldü', value: 11, icon: 'circle-check', tone: 'tip' },
+  { label: 'Çözüldü', value: 12, icon: 'circle-check', tone: 'tip' },
 ]" />
 
 | No | Sorun | Kaynak | Önem | Durum |
 | --- | --- | --- | --- | --- |
+| [C13](#c13) | Son kasanın efektleri görünmüyor | Tarayıcı testi | Orta | <Badge type="tip">Çözüldü</Badge> PR #10 |
 | [C12](#c12) | Mor temada kilitli kart yazısı ve hedefteki kasa zor seçiliyor | Kontrast ölçümü | Orta | <Badge type="tip">Çözüldü</Badge> PR #8 |
 | [C11](#c11) | Renkler üç ayrı dosyada tekrar ediyor | Kod incelemesi | Düşük | <Badge type="tip">Çözüldü</Badge> PR #7 |
 | [C10](#c10) | Offline ve ana ekrana ekleme doğrulanmadı | Test | Orta | <Badge type="warning">Doğrulama bekliyor</Badge> |
@@ -21,6 +22,19 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 | [C3](#c3) | Test haritasında kutu ve hedef sayısı tutmuyordu | Test | Düşük | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C2](#c2) | İki bölüm baştan çözülemezdi | Çözücü | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C1](#c1) | Bir bölümde oyuncu yoktu | Ayrıştırıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #1 |
+
+## C13 · Son kasanın efektleri görünmüyor {#c13}
+
+**Tarih:** 22 Aralık 2026 · **Önem:** Orta · **Durum:** Çözüldü (PR #10)
+
+**Belirti:** Bölümü bitiren kasa hedefe oturunca halka ve kıvılcım hiç çıkmıyordu. Diğer kasalarda çıkıyordu.
+
+**Kök neden:** Bölüm bitince "En iyi" etiketi hemen gösteriliyordu. Etiket başlığı 5 piksel uzatıyor, tahta alanı küçülüyor, boyut değişince de sahne baştan çiziliyordu. Yeni çizim, süren bütün animasyonları siliyordu.
+
+**Çözüm:** Etiket artık bölüm sonu paneliyle birlikte, efektler bittikten sonra güncelleniyor. Tahta yüksekliği hamleden önce, efekt sırasında ve panelden sonra ölçülerek doğrulandı.
+
+> [!IMPORTANT]
+> **Ders:** Tahtanın çevresindeki her yerleşim değişikliği tahtayı yeniden çizdirir. Animasyon sürerken çevredeki öğelerin boyutu değişmemeli.
 
 ## C12 · Mor temada kilitli kart yazısı ve hedefteki kasa zor seçiliyor {#c12}
 

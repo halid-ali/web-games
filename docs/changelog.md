@@ -8,6 +8,11 @@ Repo genelindeki değişiklikler, yeniden eskiye. Oyunlara özel değişiklikler
 
 ## Aralık 2026
 
+### 22 Aralık · PR #10 · Platform katmanında ses
+
+- `@web-games/core`: `Platform.audio` eklendi. Web sürümü Web Audio kullanıyor, sesi ilk dokunuşta açıyor ve arka planda durduruyor.
+- `Platform.haptics` artık `success()` da sunuyor: hedefe ulaşma için iki vuruşlu titreşim.
+
 ### 19 Aralık · PR #7 · Vitest CSS dosyalarını okuyor
 
 - Vitest artık `.css` dosyalarını işliyor. `?raw` ile import edilen bir CSS dosyası boş değil, içeriğiyle geliyor ([R8](/issues#r8)).

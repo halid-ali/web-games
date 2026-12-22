@@ -30,6 +30,7 @@ const en = {
   color: 'Color',
   style: 'Style',
   styleNames: { vector: 'Smooth', halfPixel: 'Blocky' } satisfies Record<StyleId, string>,
+  sound: 'Sound',
   close: 'Close',
 };
 
@@ -58,6 +59,7 @@ const tr: Strings = {
   color: 'Renk',
   style: 'Stil',
   styleNames: { vector: 'Vektör', halfPixel: 'Yarı piksel' },
+  sound: 'Ses',
   close: 'Kapat',
 };
 

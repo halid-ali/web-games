@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createMemoryStorage, createWebStorage } from './platform.ts';
+import { createMemoryStorage, createWebPlatform, createWebStorage } from './platform.ts';
 
 describe('storage', () => {
   it('stores, reads and removes values', async () => {
@@ -15,5 +15,14 @@ describe('storage', () => {
     const s = createWebStorage('test:');
     await s.set('k', 'v');
     expect(await s.get('k')).toBe('v');
+  });
+});
+
+describe('audio', () => {
+  it('stays silent instead of failing where Web Audio is missing', () => {
+    const { audio } = createWebPlatform('test:');
+    audio.load({ tick: { sampleRate: 44100, samples: new Float32Array(10) } });
+    expect(() => audio.play('tick')).not.toThrow();
+    expect(() => audio.setEnabled(false)).not.toThrow();
   });
 });

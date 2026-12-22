@@ -69,36 +69,82 @@ export function isStyleId(value: unknown): value is StyleId {
   return typeof value === 'string' && (STYLE_IDS as readonly string[]).includes(value);
 }
 
+/** Where the player looks. 'side' faces right; the renderer mirrors it for left. */
+export type Facing = 'down' | 'up' | 'side';
+export const FACINGS: readonly Facing[] = ['down', 'up', 'side'];
+/** Standing, a foot lifted, or eyes closed. */
+export type Pose = 'stand' | 'left' | 'right' | 'blink';
+export const POSES: readonly Pose[] = ['stand', 'left', 'right', 'blink'];
+
+const PIXEL_EYES: Readonly<Record<Facing, string>> = {
+  down: '.XoXXoX.',
+  up: '.XXXXXX.',
+  side: '.XXXoXo.',
+};
+const PIXEL_LEGS: Readonly<Record<Pose, readonly [string, string]>> = {
+  stand: ['..B..B..', '.BB..BB.'],
+  left: ['.BB..B..', '.....BB.'],
+  right: ['..B..BB.', '.BB.....'],
+  blink: ['..B..B..', '.BB..BB.'],
+};
+
 /** 8 x 9 pixel figure. X = skin, o = eye, B = shirt. */
-const PIXEL_MAN: Shape = {
-  kind: 'pixels',
-  rows: [
-    '..XXXX..',
-    '.XXXXXX.',
-    '.XoXXoX.',
-    '..XXXX..',
-    'XXBBBBXX',
-    'X.BBBB.X',
-    '..BBBB..',
-    '..B..B..',
-    '.BB..BB.',
-  ],
-  colors: { X: 'playerSkin', o: 'playerEye', B: 'playerShirt' },
+function pixelMan(facing: Facing, pose: Pose): Shape {
+  return {
+    kind: 'pixels',
+    rows: [
+      '..XXXX..',
+      '.XXXXXX.',
+      pose === 'blink' ? PIXEL_EYES.up : PIXEL_EYES[facing],
+      '..XXXX..',
+      'XXBBBBXX',
+      'X.BBBB.X',
+      '..BBBB..',
+      ...PIXEL_LEGS[pose],
+    ],
+    colors: { X: 'playerSkin', o: 'playerEye', B: 'playerShirt' },
+  };
+}
+
+const SOFT_EYES: Readonly<Record<Facing, readonly number[]>> = {
+  down: [7.6, 12.4],
+  up: [],
+  side: [9.8, 14],
 };
 
 /** The pixel man's silhouette with rounded parts: head, eyes, shirt, arms, legs and shoes. */
-const SOFT_MAN: readonly Shape[] = [
-  { kind: 'rect', x: 1.6, y: 8.6, w: 3, h: 5.8, r: 1.5, fill: 'playerSkin' },
-  { kind: 'rect', x: 15.4, y: 8.6, w: 3, h: 5.8, r: 1.5, fill: 'playerSkin' },
-  { kind: 'rect', x: 6, y: 13.5, w: 3, h: 4.6, r: 1, fill: 'playerShirt' },
-  { kind: 'rect', x: 11, y: 13.5, w: 3, h: 4.6, r: 1, fill: 'playerShirt' },
-  { kind: 'rect', x: 4.3, y: 16.6, w: 4.7, h: 2.2, r: 1.1, fill: 'playerShirt' },
-  { kind: 'rect', x: 11, y: 16.6, w: 4.7, h: 2.2, r: 1.1, fill: 'playerShirt' },
-  { kind: 'rect', x: 5, y: 8.2, w: 10, h: 7, r: 2.2, fill: 'playerShirt' },
-  { kind: 'rect', x: 3.6, y: 0.8, w: 12.8, h: 7.6, r: 3.6, fill: 'playerSkin' },
-  { kind: 'circle', cx: 7.6, cy: 4.6, r: 1.15, fill: 'playerEye' },
-  { kind: 'circle', cx: 12.4, cy: 4.6, r: 1.15, fill: 'playerEye' },
-];
+function softMan(facing: Facing, pose: Pose): readonly Shape[] {
+  const lift = (foot: Pose) => (pose === foot ? 1.8 : 0);
+  const [l, r] = [lift('left'), lift('right')];
+  // Arms swing against the legs.
+  return [
+    { kind: 'rect', x: 1.6, y: 8.6 - r / 2, w: 3, h: 5.8, r: 1.5, fill: 'playerSkin' },
+    { kind: 'rect', x: 15.4, y: 8.6 - l / 2, w: 3, h: 5.8, r: 1.5, fill: 'playerSkin' },
+    { kind: 'rect', x: 6, y: 13.5 - l, w: 3, h: 4.6, r: 1, fill: 'playerShirt' },
+    { kind: 'rect', x: 11, y: 13.5 - r, w: 3, h: 4.6, r: 1, fill: 'playerShirt' },
+    { kind: 'rect', x: 4.3, y: 16.6 - l, w: 4.7, h: 2.2, r: 1.1, fill: 'playerShirt' },
+    { kind: 'rect', x: 11, y: 16.6 - r, w: 4.7, h: 2.2, r: 1.1, fill: 'playerShirt' },
+    { kind: 'rect', x: 5, y: 8.2, w: 10, h: 7, r: 2.2, fill: 'playerShirt' },
+    { kind: 'rect', x: 3.6, y: 0.8, w: 12.8, h: 7.6, r: 3.6, fill: 'playerSkin' },
+    ...SOFT_EYES[facing].map((cx): Shape =>
+      pose === 'blink'
+        ? {
+            kind: 'line',
+            x1: cx - 1.2,
+            y1: 4.8,
+            x2: cx + 1.2,
+            y2: 4.8,
+            stroke: 'playerEye',
+            lineWidth: 0.8,
+          }
+        : { kind: 'circle', cx, cy: 4.6, r: 1.15, fill: 'playerEye' },
+    ),
+  ];
+}
+
+export function playerSprite(style: StyleId, facing: Facing, pose: Pose): readonly Shape[] {
+  return style === 'vector' ? softMan(facing, pose) : [pixelMan(facing, pose)];
+}
 
 function lines(stroke: ColorKey, lineWidth: number, coords: number[][]): Shape[] {
   return coords.map(([x1, y1, x2, y2]) => ({
@@ -151,7 +197,7 @@ const SPRITES: Readonly<Record<StyleId, Readonly<Record<SpriteId, readonly Shape
     goal: [{ kind: 'circle', cx: 10, cy: 10, r: 5, stroke: 'goal', lineWidth: 2 }],
     crate: vectorCrate('crate', 'crateEdge'),
     crateDone: vectorCrate('crateDone', 'crateDoneEdge'),
-    player: SOFT_MAN,
+    player: playerSprite('vector', 'down', 'stand'),
   },
   // Square corners and lines one figure pixel (2 units) thick, next to the pixel man.
   halfPixel: {
@@ -170,7 +216,7 @@ const SPRITES: Readonly<Record<StyleId, Readonly<Record<SpriteId, readonly Shape
     goal: [{ kind: 'rect', x: 6, y: 6, w: 8, h: 8, stroke: 'goal', lineWidth: 2 }],
     crate: halfPixelCrate('crate', 'crateEdge'),
     crateDone: halfPixelCrate('crateDone', 'crateDoneEdge'),
-    player: [PIXEL_MAN],
+    player: playerSprite('halfPixel', 'down', 'stand'),
   },
 };
 

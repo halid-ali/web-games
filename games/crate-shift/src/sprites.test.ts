@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_STYLE,
+  FACINGS,
+  POSES,
   SPRITE_IDS,
   STYLE_IDS,
   isStyleId,
+  playerSprite,
   sprite,
   type ColorKey,
   type Shape,
@@ -59,8 +62,13 @@ describe('sprites', () => {
   });
 
   it.each(STYLE_IDS)('%s draws every sprite inside its cell with theme colors', (style) => {
-    for (const id of SPRITE_IDS) {
-      const shapes = sprite(style, id);
+    const player = FACINGS.flatMap((facing) =>
+      POSES.map((pose) => [`player ${facing} ${pose}`, playerSprite(style, facing, pose)] as const),
+    );
+    for (const [id, shapes] of [
+      ...SPRITE_IDS.map((id) => [id, sprite(style, id)] as const),
+      ...player,
+    ]) {
       expect(shapes.length, `${style} ${id}`).toBeGreaterThan(0);
       for (const shape of shapes) {
         const [x0, y0, x1, y1] = bounds(shape);
@@ -86,6 +94,17 @@ describe('sprites', () => {
     expect(sprite('vector', 'player')).toHaveLength(10);
     const pixels = sprite('halfPixel', 'player')[0];
     expect(pixels?.kind).toBe('pixels');
+  });
+
+  it('changes the player with every walking pose and direction', () => {
+    for (const style of STYLE_IDS) {
+      const looks = FACINGS.flatMap((facing) =>
+        (['stand', 'left', 'right'] as const).map((pose) =>
+          JSON.stringify(playerSprite(style, facing, pose)),
+        ),
+      );
+      expect(new Set(looks).size).toBe(looks.length);
+    }
   });
 
   it('draws crates on a goal in their own colors', () => {

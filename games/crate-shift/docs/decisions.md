@@ -7,7 +7,7 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | Oyunun adı ve içeriği | Orijinal oyunun adı ve bölümleri | **Crate Shift**, özgün bölümler. Mekanik bir tür, ama ad tescilli ve bölümler başkasının eseri | #1 |
 | Çizim ve arayüz ayrımı | Her şeyi Phaser'da çizmek | **Phaser sadece tahta, arayüz DOM.** Keskin yazı, erişilebilirlik, kolay yerleşim | #2 |
 | Phaser sürümü | Phaser 3 | **Phaser 4** (en güncel sürüm 4.3) | #2 |
-| Ses | Platform katmanında ses servisi | **Phaser'ın ses yöneticisi.** iOS'ta ilk dokunuşta sesi açma sorununu çözüyor, Capacitor'da da çalışıyor | #2 |
+| Ses (PR #10 ile değişti) | Platform katmanında ses servisi | **Phaser'ın ses yöneticisi.** iOS'ta ilk dokunuşta sesi açma sorununu çözüyor, Capacitor'da da çalışıyor | #2 |
 | Piksel figürün keskinliği | Serbest ölçek | **Kare boyutu 10'un katı**, en yakın komşu filtresi | #2 |
 | En iyi skor | Sadece hamle, sadece itme | **Önce hamle, eşitlikte itme** | #2 |
 | Bölüm kilitleri | Hepsi açık | **Sırayla açılır.** Zorluk sırasını korur | #2 |
@@ -25,3 +25,6 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | Varsayılan stil | Yarı piksel | **Vektör.** Karolar ve oyuncu aynı tekniği kullanıyor, karışık görünüm sorununu tamamen çözüyor. Mevcut oyuncular için de en az değişiklik | #9 |
 | Şekillerin kaynağı | Phaser ve SVG için ayrı çizim kodu | **`sprites.ts` içinde saf veri, iki çizici.** Seçicideki önizleme ile tahta hep aynı. Dosya Phaser'a bağlı değil, testle sınırları denetleniyor | #9 |
 | Renklerin kaynağı | CSS değişkenleri kaynak olsun, JS onları okusun; değişkenler çalışma anında JS ile eklensin | **`theme.ts` kaynak, CSS değişkenleri build sırasında yazılır.** Testler ve Vite ayarları da okuyabiliyor, ilk açılışta renksiz ekran yok | #7 |
+| Ses çıkışı | Phaser'ın ses yöneticisi (#2'deki karar) | **Platform katmanında Web Audio.** Phaser ilk bölüm açılınca başlıyor, menüler ise DOM'da. Phaser ile menülerde ses olmazdı. Bedeli: iOS'ta sesi açma işi artık bizde | #10 |
+| Seslerin kaynağı | Ses dosyaları, hazır ses kütüphaneleri | **Kodla üretim** (`audio/synth.ts`). Özgün, indirme yok, offline hazır, testle denetleniyor. Bedeli: ahşap sürtünmesi gerçek kayıt kadar doğal olmayabilir | #10 |
+| Efektlerin tetiklenmesi | Çizim, ses ve titreşim state farkını ayrı ayrı bulsun | **Tek olay listesi** (`logic/events.ts`). Üçü aynı olaya tepki veriyor, saf olduğu için test ediliyor | #10 |

@@ -1,5 +1,16 @@
 import type { Platform } from '@web-games/core';
-import { LEVELS, isSolved, newGame, reduce, type Action, type GameState } from '../logic/index.ts';
+import { cuesFor } from '../audio/game-sounds.ts';
+import { DEFAULT_SOUND_SET, soundMakers } from '../audio/sound-sets.ts';
+import { SAMPLE_RATE } from '../audio/synth.ts';
+import {
+  LEVELS,
+  eventsFor,
+  newGame,
+  reduce,
+  type Action,
+  type GameEvent,
+  type GameState,
+} from '../logic/index.ts';
 import type { Strings } from '../i18n.ts';
 import {
   isUnlocked,
@@ -13,6 +24,7 @@ import {
 import { BoardView } from '../render/board-view.ts';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from '../settings.ts';
 import { STYLE_IDS, sprite, type StyleId } from '../sprites.ts';
+import { SOLVED_PAUSE_MS } from '../timing.ts';
 import { THEMES, THEME_IDS, cssVariableName, type ThemeId } from '../theme.ts';
 import { bindKeyboard, bindSwipe } from './input.ts';
 import { ICONS } from './icons.ts';
@@ -20,6 +32,8 @@ import { spritesSvg } from './sprite-svg.ts';
 import { levelThumbnail } from './thumbnail.ts';
 
 const IDS = LEVELS.map((l) => l.id);
+/** Holding a key against a wall repeats the move many times a second; one bump is enough. */
+const BUMP_PAUSE_MS = 220;
 
 interface PickerOption {
   readonly button: HTMLButtonElement;
@@ -87,6 +101,10 @@ export class App {
   private readonly themeOptions = new Map<ThemeId, PickerOption>();
   private readonly styleOptions = new Map<StyleId, PickerOption>();
   private themeButton: HTMLButtonElement | null = null;
+  /** One on each screen. */
+  private readonly soundButtons = [this.soundButton(), this.soundButton()] as const;
+  private actionCount = 0;
+  private lastBump = 0;
 
   constructor(
     private readonly root: HTMLElement,
@@ -100,6 +118,7 @@ export class App {
       loadSettings(this.platform.storage),
     ]);
     applyTheme(this.settings.theme);
+    this.updateSound();
     this.thumbnails = this.makeThumbnails();
     this.buildGameScreen();
     this.buildThemeDialog();
@@ -110,7 +129,47 @@ export class App {
     window.addEventListener('popstate', () => {
       if (!this.gameScreen.hidden) this.showLevels();
     });
+    // Undo, restart and the sound switch have a sound of their own.
+    this.root.addEventListener('click', (e) => {
+      const button = (e.target as Element).closest<HTMLElement>('button');
+      if (button && !button.dataset.ownSound) this.platform.audio.play('tap');
+    });
     this.showLevels();
+    await this.loadSounds();
+  }
+
+  /** Computes the sounds one by one, letting the page respond in between. */
+  private async loadSounds(): Promise<void> {
+    for (const [id, make] of Object.entries(soundMakers(DEFAULT_SOUND_SET))) {
+      await new Promise((resolve) => window.setTimeout(resolve));
+      this.platform.audio.load({ [id]: { sampleRate: SAMPLE_RATE, samples: make() } });
+    }
+  }
+
+  private soundButton(): HTMLButtonElement {
+    const b = h('button', { class: 'icon-btn' });
+    b.type = 'button';
+    b.dataset.ownSound = 'true';
+    b.addEventListener('click', () => void this.toggleSound());
+    return b;
+  }
+
+  private updateSound(): void {
+    const { sound } = this.settings;
+    this.platform.audio.setEnabled(sound);
+    for (const b of this.soundButtons) {
+      b.innerHTML = sound ? ICONS.soundOn : ICONS.soundOff;
+      b.setAttribute('aria-label', this.t.sound);
+      b.setAttribute('aria-pressed', String(sound));
+    }
+  }
+
+  private async toggleSound(): Promise<void> {
+    this.settings = { ...this.settings, sound: !this.settings.sound };
+    this.updateSound();
+    // Lets the player hear that it is on.
+    this.platform.audio.play('dock3');
+    await saveSettings(this.platform.storage, this.settings);
   }
 
   private makeThumbnails(): string[] {
@@ -297,7 +356,7 @@ export class App {
         'header',
         { class: 'levels-head' },
         titleBlock,
-        h('div', { class: 'head-tools' }, progress, themeButton),
+        h('div', { class: 'head-tools' }, progress, this.soundButtons[0], themeButton),
       ),
       grid,
     );
@@ -314,6 +373,8 @@ export class App {
     const restart = button('btn', ICONS.restart, t.restart);
     restart.addEventListener('click', () => this.dispatch({ type: 'restart' }));
 
+    for (const b of [undo, restart]) b.dataset.ownSound = 'true';
+
     const touch = window.matchMedia('(pointer: coarse)').matches;
     this.boardEl.setAttribute('role', 'img');
 
@@ -323,7 +384,7 @@ export class App {
         { class: 'game-head' },
         h('div', { class: 'side' }, back),
         h('div', { class: 'title' }, this.levelLabel, this.levelName),
-        h('div', { class: 'side' }),
+        h('div', { class: 'side end' }, this.soundButtons[1]),
       ),
       h('div', { class: 'stats' }, this.moves, this.pushes, this.bestChip),
       this.boardEl,
@@ -367,16 +428,26 @@ export class App {
     const before = this.game;
     if (!before || !this.overlay.hidden) return;
     const after = reduce(before, action);
-    if (after === before) return;
+    const events = eventsFor(before, action, after);
+    if (!events.length) return;
+    if (events.some((e) => e.type === 'blocked')) {
+      const now = performance.now();
+      if (now - this.lastBump < BUMP_PAUSE_MS) return;
+      this.lastBump = now;
+    }
     this.game = after;
-    this.board?.sync(after);
+    this.board?.sync(after, events);
+    this.react(events);
     this.updateStats();
-    if (after.position.pushes > before.position.pushes && action.type === 'move') {
-      this.platform.haptics.tap();
-    }
-    if (isSolved(after.level, after.position) && !isSolved(before.level, before.position)) {
-      void this.onSolved(after);
-    }
+    if (events.some((e) => e.type === 'solved')) void this.onSolved(after);
+  }
+
+  /** Sound and vibration for what just happened. */
+  private react(events: readonly GameEvent[]): void {
+    const { audio, haptics } = this.platform;
+    for (const { id, ...options } of cuesFor(events, this.actionCount++)) audio.play(id, options);
+    if (events.some((e) => e.type === 'dock')) haptics.success();
+    else if (events.some((e) => e.type === 'push')) haptics.tap();
   }
 
   private updateStats(): void {
@@ -397,7 +468,6 @@ export class App {
     const previous = this.progress.best[id];
     this.progress = recordSolve(this.progress, id, score);
     await saveProgress(this.platform.storage, this.progress);
-    this.updateStats();
     const best = this.progress.best[id]!;
     const isNewBest = previous !== undefined && best !== previous;
     const { t } = this;
@@ -426,12 +496,15 @@ export class App {
         buttons,
       ),
     );
-    // Let the last move finish animating before the panel covers the board.
+    // Let the player enjoy the finished board before the panel covers it.
     window.setTimeout(() => {
+      // Not earlier: the best score can make the header taller, which resizes and redraws
+      // the board and would cut off the effects of the last crate.
+      this.updateStats();
       if (this.game === state) {
         this.overlay.hidden = false;
         (buttons.querySelector<HTMLButtonElement>('.primary') ?? toLevels).focus();
       }
-    }, 250);
+    }, SOLVED_PAUSE_MS);
   }
 }

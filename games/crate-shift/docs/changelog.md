@@ -8,6 +8,18 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 22 Aralık · PR #10 · Oyun hissi ve ses
+
+- Oyunda artık ses var: yürüme, itme, çarpma, geri al, baştan ve menü. Hedefe oturan her kasa melodinin bir sonraki notasını çalıyor, son kasa bölüm sonu ezgisini başlatıyor.
+- Sesler kodla üretiliyor, ses dosyası yok. Üç set hazır: Ahşap (varsayılan), Kristal ve Retro.
+- Ses butonu hem bölüm listesinde hem oyun ekranında. Tercih cihazda saklanıyor.
+- Oyuncu yürüdüğü yöne bakıyor, adım atıyor, kasayı iterken eğiliyor, dururken göz kırpıyor.
+- İtilen kasa toz kaldırıyor. Hedefe oturunca parlıyor, halka ve kıvılcım saçıyor.
+- Duvara ya da sıkışmış kasaya yürüyünce oyuncu çarpıp geri geliyor.
+- Bölüm sonu paneli 750 ms sonra açılıyor. Önceden 250 ms'ydi ve son hamlenin üstünü kapatıyordu ([C13](/crate-shift/issues#c13)).
+- Cihazda "hareketi azalt" açıksa sadece kayma animasyonu kalıyor.
+- Dar telefonlarda başlık, ses butonuna yer açacak şekilde küçüldü.
+
 ### 19 Aralık · PR #9 · Seçilebilir çizim stili
 
 - Tema panelinde yeni bir "Stil" bölümü: **Vektör** (varsayılan) ve **Yarı piksel**. Stil renkten bağımsız, dört rengin her biri iki stille kullanılabiliyor.
