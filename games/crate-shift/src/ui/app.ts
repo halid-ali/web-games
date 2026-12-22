@@ -8,9 +8,11 @@ import {
   eventsFor,
   moveLimit,
   newGame,
+  planTap,
   reduce,
   starsFor,
   type Action,
+  type Direction,
   type GameEvent,
   type GameState,
   type Stars,
@@ -32,13 +34,16 @@ import { reducedMotion } from '../motion.ts';
 import {
   CELEBRATION_MS,
   CELEBRATION_REDUCED_MS,
+  LONG_WALK_MS,
+  SHORTEST_STEP_MS,
   SKIP_AFTER_MS,
   STAR_GAP_MS,
   STAR_START_MS,
+  WALK_MS,
 } from '../timing.ts';
 import { THEMES, THEME_IDS, cssVariableName, type ThemeId } from '../theme.ts';
 import { Confetti } from './confetti.ts';
-import { bindKeyboard, bindSwipe } from './input.ts';
+import { bindKeyboard, bindPointer } from './input.ts';
 import { ICONS } from './icons.ts';
 import { skippablePause, type Pause } from './skippable.ts';
 import { spritesSvg } from './sprite-svg.ts';
@@ -132,6 +137,8 @@ export class App {
   private celebration: Pause | null = null;
   private actionCount = 0;
   private lastBump = 0;
+  /** Timer of the walk the player is on, 0 when standing. */
+  private walkTimer = 0;
 
   constructor(
     private readonly root: HTMLElement,
@@ -151,7 +158,11 @@ export class App {
     this.buildThemeDialog();
     this.root.append(this.levelsScreen, this.gameScreen, this.themeDialog, this.confetti.element);
     bindKeyboard((a) => this.dispatch(a));
-    bindSwipe(this.boardEl, (dir) => this.dispatch({ type: 'move', dir }));
+    bindPointer(
+      this.boardEl,
+      (dir) => this.dispatch({ type: 'move', dir }),
+      (x, y) => this.tap(x, y),
+    );
     // Browser and Android back button: from a level, go back to the level list.
     window.addEventListener('popstate', () => {
       if (!this.gameScreen.hidden) this.showLevels();
@@ -357,6 +368,7 @@ export class App {
     this.gameScreen.hidden = true;
     this.overlay.hidden = true;
     this.endCelebration();
+    this.stopWalk();
     this.game = null;
     const { t } = this;
     const solved = solvedCount(this.progress, IDS);
@@ -491,6 +503,7 @@ export class App {
     if (!info) return;
     if (this.gameScreen.hidden) history.pushState({ screen: 'game' }, '');
     this.endCelebration();
+    this.stopWalk();
     this.levelIndex = index;
     this.game = newGame(info.level);
     this.levelLabel.textContent = this.t.level(index + 1);
@@ -509,9 +522,64 @@ export class App {
     this.updateStats();
   }
 
+  /** The board takes input only while a level is being played. */
+  private get playing(): boolean {
+    return this.game !== null && this.celebration === null && this.overlay.hidden !== false;
+  }
+
+  private tap(clientX: number, clientY: number): void {
+    const cell = this.board?.cellAt(clientX, clientY) ?? null;
+    if (!this.game || !this.playing || cell === null) return;
+    const plan = planTap(this.game.level, this.game.position, cell);
+    if (plan?.type === 'push') {
+      this.dispatch({ type: 'move', dir: plan.dir });
+    } else if (plan?.type === 'walk') {
+      this.board?.mark(cell);
+      this.walk(plan.path);
+    } else if (plan) {
+      this.stopWalk();
+      this.board?.refuse(cell);
+      this.platform.audio.play('nope');
+    }
+  }
+
+  /**
+   * Takes the steps one by one, so a new command stops the walk where the player is and
+   * only the steps really taken count as moves.
+   */
+  private walk(path: readonly Direction[]): void {
+    this.stopWalk();
+    const pace = Math.min(WALK_MS, Math.max(SHORTEST_STEP_MS, LONG_WALK_MS / path.length));
+    // Every footstep of a quick walk would run together into a rattle.
+    const quick = pace < WALK_MS * 0.75;
+    const started = performance.now();
+    const step = (i: number) => {
+      this.walkTimer = 0;
+      const dir = path[i];
+      if (!dir) return;
+      this.apply({ type: 'move', dir, joined: i > 0 }, { pace, quiet: quick && i % 2 === 1 });
+      // Timed from the start, so late timers do not add up on a long walk.
+      const wait = started + (i + 1) * pace - performance.now();
+      if (path[i + 1]) this.walkTimer = window.setTimeout(step, Math.max(0, wait), i + 1);
+    };
+    step(0);
+  }
+
+  private stopWalk(): void {
+    window.clearTimeout(this.walkTimer);
+    this.walkTimer = 0;
+  }
+
+  /** A command from the player. It takes over from a walk that is still under way. */
   private dispatch(action: Action): void {
+    this.stopWalk();
+    this.apply(action);
+  }
+
+  /** `quiet` leaves out the sound, for every other step of a quick walk. */
+  private apply(action: Action, walk?: { pace: number; quiet: boolean }): void {
     const before = this.game;
-    if (!before || this.celebration || !this.overlay.hidden) return;
+    if (!before || !this.playing) return;
     const after = reduce(before, action);
     const events = eventsFor(before, action, after);
     if (!events.length) return;
@@ -521,8 +589,8 @@ export class App {
       this.lastBump = now;
     }
     this.game = after;
-    this.board?.sync(after, events);
-    this.react(events);
+    this.board?.sync(after, events, walk?.pace);
+    if (!walk?.quiet) this.react(events);
     this.updateStats();
     if (events.some((e) => e.type === 'solved')) void this.onSolved(after);
   }

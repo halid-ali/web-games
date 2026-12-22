@@ -342,6 +342,7 @@ svg {
   min-height: 0;
   margin: 0 12px;
   touch-action: none;
+  cursor: pointer;
   position: relative;
   overflow: hidden;
 }

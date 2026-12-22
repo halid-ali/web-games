@@ -4,7 +4,12 @@ import type { Level } from './level.ts';
 export type Direction = 'up' | 'down' | 'left' | 'right';
 export const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
 
-export type Action = { type: 'move'; dir: Direction } | { type: 'undo' } | { type: 'restart' };
+export type Action =
+  /**
+   * `joined` marks a further step of a longer walk: it is undone together with the step
+   * before it, and it never pushes.
+   */
+  { type: 'move'; dir: Direction; joined?: boolean } | { type: 'undo' } | { type: 'restart' };
 
 /** One snapshot of the board. Plain data, so it can be saved or sent over a network. */
 export interface Position {
@@ -68,6 +73,9 @@ export const reduce: Reducer<GameState, Action> = (state, action) => {
       if (isSolved(state.level, state.position)) return state;
       const next = tryMove(state.level, state.position, action.dir);
       if (!next) return state;
+      if (action.joined && state.history.length) {
+        return next.pushes === state.position.pushes ? { ...state, position: next } : state;
+      }
       return { ...state, position: next, history: [...state.history, state.position] };
     }
     case 'undo': {
