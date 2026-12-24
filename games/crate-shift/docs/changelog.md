@@ -8,6 +8,10 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 24 Aralık · PR #24 · Voxel madenci
+
+- Voxel stilindeki madenci yeniden çizildi: Low-poly halinin yuvarlak hatları ince küplerle doldu. Yüzü, sakalı ve bareti artık kutu gibi durmuyor.
+
 ### 24 Aralık · PR #23 · Yeni usta: Madenci
 
 - **Yeni model:** Ak sakallı, lambalı, tıknaz bir madenci. İki stilde de baştan çizildi. Telefonda yüzü, sakalı ve lambası seçiliyor.

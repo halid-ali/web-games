@@ -31,7 +31,7 @@ Oyuncu iki stil arasından seçer. Stil renk temasından bağımsızdır.
 | Kasa | Kirişli, çapraz destekli sandık | Küplerden örülmüş, girintili panelli sandık |
 | Buz | Düz, parlak plakalar, ince ışık çizgileri | Parlak küpler, basamaklı ışık çizgileri |
 | Hedef | Altıgen halka | Küplerden halka |
-| Usta | Az yüzeyli figür | Kasanınkine yakın boyda küplerden figür |
+| Usta | Az yüzeyli figür | Aynı yuvarlak figür, 0,034 birimlik ince küplerden |
 
 Duvarların üstündeki süsler temaya göre değişir: Gece'de kristal, Depo'da varil, Gündüz'de çalı, Orman'da çam. Süsler sadece arkasında oynanan kare olmayan duvarlara konur, hiçbir şeyi örtmez.
 
@@ -132,6 +132,7 @@ Her tasarım kararı taslaklarla verildi. İlk genel stil tam ekran taslaklarla,
 | 3D stil | Maket, low-poly, voxel, kil, çizgi film, 8-bit, retro konsol, neon | **Low-poly ve voxel, oyuncu seçer** | 22 Aralık 2026 |
 | 3D oyuncu | Bıyıklı ya da bıyıksız kasklı usta | **Bıyıklı usta** | 22 Aralık 2026 |
 | Yeni usta | Minik, Madenci, Robot, Kunduz | **Madenci.** Bıyıklı ve tulumlu ustanın yerini aldı: ayrıntıları oyun boyutunda kayboluyordu ve tanınmış bir oyun karakterini andırıyordu | 24 Aralık 2026 |
+| Voxel usta | İnce, orta, iri küp | **İnce küp.** İlk Voxel madenci düz kutulardan oluşuyordu ve parçalarında farklı boyda küpler vardı. Kasaların küpleri daha iri, ama yüz ifadesi ince küp istiyor | 24 Aralık 2026 |
 | Müzik | Sakin, Meraklı, Ritimli | **Sakin** | 22 Aralık 2026 |
 | Vektör oyuncu | Yumuşak piksel, kapsül, depocu, çizgili | **Yumuşak piksel.** İlk vektör figürün kolları ve bacakları yoktu, piksel adama benzemiyordu | 19 Aralık 2026 |
 

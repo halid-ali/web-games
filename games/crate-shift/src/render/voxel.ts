@@ -1,17 +1,17 @@
 import { createRng, type Rng } from '@web-games/core';
-import type { Color } from 'three';
 import { WORKER, type Theme } from '../theme.ts';
 import type { Builder } from './builder.ts';
+import { carve, type Solid } from './carve.ts';
 import { blend, darker, vary } from './colors.ts';
 import type { Cell } from './plan.ts';
-import { Voxels, type Sculpture, type Triple } from './sculpture.ts';
+import { Voxels, type Sculpture } from './sculpture.ts';
 import { CRATE_SIZE } from './view.ts';
 
 /** Five cubes per cell. */
 const CUBE = 0.2;
 const SPAN = [-2, -1, 0, 1, 2] as const;
-/** The cubes of the worker: about as big as those of a crate, so both look alike. */
-const UNIT = 0.066;
+/** The cubes of the worker: small, because his face needs them. */
+const UNIT = 0.034;
 
 function decorate({ scene }: Theme, cell: Cell, rng: Rng, matte: Sculpture, glow: Sculpture): void {
   const [dark, middle, light] = scene.decorColors;
@@ -171,80 +171,107 @@ export const voxel: Builder = {
 
   rig: {
     hip: 0.18,
-    neck: [0.265, 0.01],
-    shoulder: [0.268, 0.215],
+    neck: [0.275, 0.005],
+    shoulder: [0.238, 0.215],
     elbow: -0.125,
     hipWidth: 0.105,
     knee: -0.07,
-    helmet: { y: 0.255, z: -UNIT, tilt: -0.1 },
-    eye: [UNIT * 1.5, UNIT * 2.5, UNIT * 2.75],
-    arms: 0.08,
+    helmet: { y: 0.238, z: -0.045, tilt: -0.2 },
+    eye: [0.092, 0.168, 0.219],
+    arms: 0.2,
   },
 
+  // The same round figure as in low-poly, filled with cubes.
   worker({ board, scene }, parts) {
     const { torso, head, helmet, eyes, arms, forearms, legs, shins, lamp } = parts;
     const rng = createRng(7);
     const u = UNIT;
-    /** Centered on x and z, with its lower edge at y. */
-    const block = (
-      out: Sculpture,
-      size: Triple,
-      [x, y, z]: Triple,
-      paint: string | ((x: number, y: number, z: number) => string | null),
-      cube = u,
-    ) => {
-      const v = new Voxels(cube, [x, y + cube / 2, z]);
-      v.block(size, (cx, cy, cz): Color | null => {
-        const color = typeof paint === 'string' ? paint : paint(cx, cy, cz);
-        return color ? vary(color, rng, 0.025) : null;
-      });
-      v.addTo(out);
-    };
+    const sides = [-1, 1] as const;
+    const shirt = board.playerShirt;
+    const { denim } = scene;
+    const { skin, nose, beard, moustache, leather, glove, boot, sole } = WORKER;
+    const put = (out: Sculpture, ...solids: Solid[]) => carve(u, rng, solids).addTo(out);
 
-    block(torso, [6, 4, 4], [0, 0, 0], (x, y) => {
-      if (y === 0) return scene.denim;
-      if (y === 1) return WORKER.leather;
-      if (y === 3 && (x === 0 || x === 5)) return null;
-      return x === 1 || x === 4 ? WORKER.leather : board.playerShirt;
-    });
-
-    block(head, [6, 4, 5], [0, 0, 0], (_x, y, z) => (y < 2 || z < 2 ? WORKER.beard : WORKER.skin));
-    block(head, [6, 2, 1], [0, 0, 3 * u], (x, y) =>
-      y === 1 && (x === 2 || x === 3) ? WORKER.moustache : WORKER.beard,
+    put(
+      torso,
+      { color: shirt, at: [0, 0.135, -0.005], size: [0.245, 0.206, 0.205] },
+      { color: denim, at: [0, 0.03, 0], size: [0.235, 0.05, 0.205], kind: 'tube' },
+      { color: leather, at: [0, 0.09, 0], size: [0.25, u / 2, 0.215], kind: 'tube' },
+      // Braces, painted onto the shirt in front and behind.
+      ...sides.map((x): Solid => {
+        return {
+          color: leather,
+          at: [x * 0.12, 0.23, 0],
+          size: [0.024, 0.135, 0.4],
+          kind: 'box',
+          paint: true,
+        };
+      }),
     );
-    block(head, [4, 1, 2], [0, -u, 2.5 * u], WORKER.beard);
-    block(head, [2, 1, 1], [0, -2 * u, 3 * u], WORKER.beard);
-    block(head, [2, 1, 1], [0, 2 * u, 3 * u], WORKER.nose);
-    ([-1, 1] as const).forEach((side, i) => {
-      block(head, [2, 1, 1], [side * 1.5 * u, 1.35 * u, 4 * u], WORKER.moustache, u * 0.95);
-      block(head, [2, 1, 1], [side * 1.6 * u, 3.05 * u, 2.6 * u], WORKER.beard, u * 0.9);
-      block(eyes[i]!, [1, 1, 1], [0, -u / 2, -0.015], WORKER.eye, u * 0.92);
-    });
 
-    const corner = (x: number, z: number, low: number, highX: number, highZ: number) =>
-      (x === low || x === highX) && (z === low || z === highZ);
-    block(helmet, [9, 1, 8], [0, 0, 0], (x, _y, z) =>
-      corner(x, z, 0, 8, 7) ? null : scene.helmet,
+    put(
+      head,
+      { color: skin, at: [0, 0.14, 0], size: [0.232, 0.185, 0.204] },
+      // The beard: around the chin, down over his chest, and hair at the back of his head.
+      { color: beard, at: [0, 0.052, 0.045], size: [0.25, 0.15, 0.19] },
+      { color: beard, at: [0, -0.05, 0.1], size: [0.155, 0.12, 0.11] },
+      { color: beard, at: [0, -0.125, 0.13], size: [0.08, 0.07, 0.07] },
+      { color: beard, at: [0, 0.14, -0.09], size: [0.225, 0.13, 0.12] },
+      ...sides.flatMap((x): Solid[] => [
+        { color: moustache, at: [x * 0.066, 0.092, 0.232], size: [0.05, 0.034, 0.04] },
+        { color: moustache, at: [x * 0.13, 0.066, 0.222], size: [0.044, 0.034, 0.04] },
+        // Free space around the eyes.
+        { color: skin, at: [x * 0.1, 0.165, 0.1], size: [0.095, 0.05, 0.16] },
+        { color: beard, at: [x * 0.1, 0.24, 0.185], size: [0.05, 0.016, 0.04], kind: 'box' },
+        { color: nose, at: [x * 0.238, 0.15, 0], size: [0.03, 0.045, 0.036] },
+      ]),
+      { color: nose, at: [0, 0.132, 0.236], size: [0.058, 0.046, 0.05] },
     );
-    block(helmet, [7, 3, 6], [0, u, 0], (x, y, z) => {
-      const low = y === 2 ? 1 : 0;
-      const [highX, highZ] = [6 - low, 5 - low];
-      if (x < low || x > highX || z < low || z > highZ) return null;
-      return corner(x, z, low, highX, highZ) ? null : scene.helmet;
+    for (const out of eyes) {
+      new Voxels(u, [0, -u, 0]).block([2, 3, 2], () => WORKER.eye).addTo(out);
+      // A spark of light, much smaller than the other cubes.
+      new Voxels(u * 0.45, [u * 0.3, u * 1.08, u * 1.38]).set(0, 0, 0, WORKER.spark).addTo(out);
+    }
+
+    put(
+      helmet,
+      { color: scene.helmet, at: [0, 0, 0], size: [0.258, 0.212, 0.265], floor: 0 },
+      { color: scene.helmet, at: [0, u / 2, 0], size: [0.285, u / 2, 0.29], kind: 'tube' },
+      { color: scene.helmet, at: [0, u / 2, 0.19], size: [0.2, u / 2, 0.135], kind: 'tube' },
+      // The ridge along the top.
+      { color: scene.helmet, at: [0, 0.02, 0], size: [0.24, 0.225, 0.275], floor: 0, width: 0.035 },
+      { color: boot, at: [0, 0.118, 0.225], size: [0.089, 0.081, 0.05], kind: 'box' },
+    );
+    put(lamp, {
+      color: WORKER.lamp,
+      at: [0, 0.118, 0.278],
+      size: [0.05, 0.046, u / 2],
+      kind: 'box',
     });
-    block(helmet, [3, 2, 1], [0, 1.2 * u, 3.4 * u], WORKER.boot);
-    block(lamp, [2, 1, 1], [0, 1.65 * u, 4.05 * u], WORKER.lamp, u * 0.95);
 
     for (const i of [0, 1] as const) {
-      block(arms[i], [2, 2, 2], [0, -0.09, 0], board.playerShirt, u * 1.02);
-      block(forearms[i], [2, 3, 2], [0, -0.16, 0], (_x, y) =>
-        y === 2 ? WORKER.skin : WORKER.glove,
+      put(
+        arms[i],
+        { color: shirt, at: [0, -0.02, 0], size: [0.088, 0.105, 0.088] },
+        { color: shirt, at: [0, -0.09, 0], size: [0.078, 0.045, 0.078], kind: 'tube' },
       );
-      block(legs[i], [2, 1, 2], [0, -u, 0], scene.denim);
-      block(shins[i], [2, 2, 3], [0, -0.12, u / 2], (_x, y, z) => {
-        if (y === 1 && z === 2) return null;
-        return y === 0 ? WORKER.sole : WORKER.boot;
+      put(
+        forearms[i],
+        { color: skin, at: [0, -0.035, 0], size: [0.058, 0.045, 0.058], kind: 'tube' },
+        { color: glove, at: [0, -0.12, 0.006], size: [0.076, 0.085, 0.084] },
+      );
+      put(legs[i], {
+        color: denim,
+        at: [0, -0.035, 0],
+        size: [0.086, 0.05, 0.086],
+        kind: 'tube',
       });
+      put(
+        shins[i],
+        { color: denim, at: [0, -0.01, 0], size: [0.088, 0.03, 0.088], kind: 'tube' },
+        { color: boot, at: [0, -0.06, 0.035], size: [0.092, 0.074, 0.135], floor: -0.12 },
+        { color: sole, at: [0, -0.103, 0.035], size: [0.09, 0.015, 0.13], kind: 'tube' },
+      );
     }
   },
 };

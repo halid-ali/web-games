@@ -19,7 +19,7 @@ hero:
 <StatGrid :items="[
   { label: 'Oyun', value: 1, icon: 'gamepad', tone: 'brand' },
   { label: 'Birleşen PR', value: 6, icon: 'git-pull-request', tone: 'tip' },
-  { label: 'Test', value: 628, icon: 'flask', tone: 'tip' },
+  { label: 'Test', value: 631, icon: 'flask', tone: 'tip' },
   { label: 'Bölüm', value: 10, icon: 'grid-dots', tone: 'brand' },
 ]" />
 
