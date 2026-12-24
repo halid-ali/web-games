@@ -29,13 +29,13 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 
 ## C17 · Trackpad ile dönüş yarıda kesiliyor {#c17}
 
-**Tarih:** 24 Aralık 2026 · **Önem:** Orta · **Durum:** Çözüldü (PR #25), gerçek trackpad'de doğrulanacak
+**Tarih:** 24 Aralık 2026 · **Önem:** Orta · **Durum:** Çözüldü (PR #25)
 
 **Belirti:** Mac'te iki parmakla tahtayı döndürürken önce sağ tık menüsü açıldı. Menü engellendikten sonra da dönüş, fare tahtanın üstüne gelince hemen bitti.
 
 **Kök neden:** Üç ayrı durum dönüşü bitiriyordu. Trackpad'in araya kattığı bir tık yeni bir hareket sayılıyor, altında tahta varsa ustayı da yürütüyordu. Parmaklar 140 ms durunca bırakılmış sayılıyordu. Basılı tutarken gelen kaydırma yok sayılıyordu.
 
-**Çözüm:** Dönüş sürerken basmak dönüşü ne bitirir ne adım attırır. Sessizlik süresi 400 ms oldu. Basılı tutma ve kaydırma birbirine eklenir.
+**Çözüm:** Dönüş sürerken basmak dönüşü ne bitirir ne adım attırır. Trackpad'de bitiş artık süreye bakmıyor: tahta, imleç oynayana ya da bir tuşa basılana kadar dönük kalıyor. Basılı tutma ve kaydırma birbirine eklenir.
 
 > [!IMPORTANT]
 > **Ders:** Trackpad fare gibi görünür ama fare gibi davranmaz: tık, kaydırma ve duraklama iç içe gelir. Yeni bir hareket telefon, fare ve trackpad için ayrı ayrı düşünülmeli.

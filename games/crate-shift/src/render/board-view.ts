@@ -44,8 +44,11 @@ const FRONT = 0;
 const UNDO_MS = 120;
 /** The board never gets wider than this, however wide the window is. In CSS pixels. */
 const MAX_WIDTH = 696;
-/** The board swings back to the front; after this long about a third of the way is left. */
-const SWING_MS = 130;
+/** The board swings back to the front: from close by, and from behind. In milliseconds. */
+const SWING_MS = 450;
+const SWING_BACK_MS = 1300;
+/** Quicker when the player goes on playing meanwhile, because directions count from the front. */
+const SWING_PLAYING_MS = 300;
 /** Below this step time the legs would blur, so he takes longer strides instead. */
 const FASTEST_FOOT_MS = 120;
 /** While nothing happens the worker only breathes; fewer pictures save battery. */
@@ -74,6 +77,8 @@ export class BoardView {
   /** How far the player has turned the board, and whether he still holds it. */
   private spin = 0;
   private holding = false;
+  /** The way back to the front. */
+  private swing: { readonly from: number; readonly ms: number; age: number } | null = null;
   private spinStart = 0;
 
   private introducing = false;
@@ -120,6 +125,7 @@ export class BoardView {
     this.hint = null;
     this.heading = FRONT;
     this.spin = 0;
+    this.swing = null;
     this.holding = false;
     this.build();
     if (!reducedMotion()) this.playIntro();
@@ -150,6 +156,9 @@ export class BoardView {
       return;
     }
     this.endIntro();
+    if (this.swing && this.swing.ms - this.swing.age > SWING_PLAYING_MS) {
+      this.swing = { from: this.spin, ms: SWING_PLAYING_MS, age: 0 };
+    }
     const find = <T extends GameEvent['type']>(type: T) =>
       events.find((e): e is Extract<GameEvent, { type: T }> => e.type === type);
 
@@ -193,13 +202,14 @@ export class BoardView {
     return pickCell(this.view.camera, point, this.plan, crates);
   }
 
-  /** Whether the board does not show its front right now. */
+  /** Whether the board shows another side than its front right now. */
   get turned(): boolean {
-    return Math.abs(this.spin) > 0.05;
+    return Math.abs(this.spin) > 0.5;
   }
 
   /** Turns the board by this angle since the player took hold of it. */
   look(angle: number): void {
+    this.swing = null;
     // Taken hold of again on its way back, it goes on from there.
     if (!this.holding) this.spinStart = this.spin;
     this.holding = true;
@@ -211,6 +221,19 @@ export class BoardView {
     this.holding = false;
     this.spin = Math.atan2(Math.sin(this.spin), Math.cos(this.spin));
     if (reducedMotion()) this.spin = 0;
+    // The further it has to go, the longer it takes, or it would whirl around from behind.
+    const ms = SWING_MS + (SWING_BACK_MS - SWING_MS) * (Math.abs(this.spin) / Math.PI);
+    this.swing = this.spin ? { from: this.spin, ms, age: 0 } : null;
+  }
+
+  private swingBack(ms: number): void {
+    const { swing } = this;
+    if (!swing) return;
+    swing.age += ms;
+    const part = Math.min(1, swing.age / swing.ms);
+    // Starts and stops softly.
+    this.spin = part < 1 ? (swing.from * (1 + Math.cos(part * Math.PI))) / 2 : 0;
+    if (part === 1) this.swing = null;
   }
 
   /** Lights up the cell the worker is walking to. */
@@ -490,10 +513,7 @@ export class BoardView {
 
     const ms = Math.min(100, Math.max(0, now - this.lastTime));
     this.lastTime = now;
-    if (!this.holding) {
-      this.spin *= Math.exp(-ms / SWING_MS);
-      if (Math.abs(this.spin) < 0.002) this.spin = 0;
-    }
+    this.swingBack(ms);
     this.moveAlong(ms, now, calm);
     this.runJobs(ms);
     const waving = world.moveWave(ms);

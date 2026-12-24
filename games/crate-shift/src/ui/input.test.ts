@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { bindPointer, swipeDirection } from './input.ts';
 
 describe('swipeDirection', () => {
@@ -20,7 +20,7 @@ describe('bindPointer', () => {
   function listen(free = false) {
     const el = Object.assign(new EventTarget(), { setPointerCapture: () => undefined });
     const seen: string[] = [];
-    bindPointer(el as unknown as HTMLElement, {
+    const { endLook } = bindPointer(el as unknown as HTMLElement, {
       onSwipe: (dir) => seen.push(dir),
       onTap: (x, y) => seen.push(`tap ${x},${y}`),
       onLook: (angle) => seen.push(`look ${Math.round((angle * 180) / Math.PI)}`),
@@ -35,7 +35,7 @@ describe('bindPointer', () => {
       }
       return el.dispatchEvent(event);
     };
-    return { seen, send };
+    return { seen, send, endLook };
   }
 
   /** Plays pointer events along the x axis and returns what they were taken for. */
@@ -152,55 +152,90 @@ describe('bindPointer', () => {
     expect(listen().send('contextmenu', {})).toBe(false);
   });
 
-  it('turns the board with two fingers on a trackpad until they rest', () => {
-    vi.useFakeTimers();
-    const { seen, send } = listen();
-    const scroll = (deltaX: number, deltaY = 0, ctrlKey = false) =>
-      send('wheel', { deltaX, deltaY, ctrlKey });
-    expect(scroll(100)).toBe(false);
-    vi.advanceTimersByTime(100);
-    scroll(125);
-    vi.advanceTimersByTime(100);
-    // Slow fingers, and fingers that rest for a moment, keep the board turned.
-    expect(scroll(1, 2)).toBe(false);
-    vi.advanceTimersByTime(350);
-    expect(seen).toEqual(['look 40', 'look 90', 'look 90']);
-    vi.advanceTimersByTime(100);
-    expect(seen.slice(3)).toEqual(['front']);
-    // The next time starts anew, and a shaky hand does not start anything.
-    scroll(-3);
-    vi.advanceTimersByTime(500);
-    expect(seen).toHaveLength(4);
-    scroll(-100);
-    vi.advanceTimersByTime(500);
-    expect(seen.slice(4)).toEqual(['look -40', 'front']);
-    // Scrolling up and down and pinching are none of our business.
-    expect(scroll(5, 80)).toBe(true);
-    expect(scroll(50, 0, true)).toBe(true);
-    expect(seen).toHaveLength(6);
-    vi.useRealTimers();
-  });
-
-  it('goes on turning when the trackpad reports a click in between', () => {
-    vi.useFakeTimers();
-    // Not free: the board has turned under the pointer.
-    const { seen, send } = listen(false);
+  describe('on a trackpad', () => {
     const mouse = { pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, clientY: 0 };
-    send('wheel', { deltaX: 100, deltaY: 0, ctrlKey: false });
-    send('pointerdown', { ...mouse, buttons: 1, clientX: 50, timeStamp: 0 });
-    send('pointerup', { ...mouse, buttons: 0, clientX: 50, timeStamp: 40 });
-    send('wheel', { deltaX: 100, deltaY: 0, ctrlKey: false });
-    // Neither an end nor a tap, and no jump back to the start.
-    expect(seen).toEqual(['look 40', 'look 80']);
-    // Scrolling with the button held down counts too, and a drag adds to it.
-    send('pointerdown', { ...mouse, buttons: 1, clientX: 50, timeStamp: 0 });
-    send('wheel', { deltaX: 25, deltaY: 0, ctrlKey: false });
-    vi.advanceTimersByTime(2000);
-    send('pointermove', { ...mouse, buttons: 1, clientX: 125, timeStamp: 0 });
-    expect(seen.slice(2)).toEqual(['look 90', 'look 18']);
-    send('pointerup', { ...mouse, buttons: 0, clientX: 125, timeStamp: 0 });
-    vi.advanceTimersByTime(500);
-    expect(seen.slice(4)).toEqual(['front']);
-    vi.useRealTimers();
+    function trackpad() {
+      vi.useFakeTimers();
+      const { send, ...rest } = listen();
+      return {
+        ...rest,
+        send,
+        scroll: (deltaX: number, deltaY = 0, ctrlKey = false) =>
+          send('wheel', { deltaX, deltaY, ctrlKey, clientX: 50, clientY: 0 }),
+        hover: (clientX: number) =>
+          send('pointermove', { ...mouse, buttons: 0, clientX, timeStamp: 0 }),
+        press: (type: string, clientX: number) =>
+          send(`pointer${type}`, { ...mouse, buttons: 1, clientX, timeStamp: 0 }),
+      };
+    }
+    afterEach(() => void vi.useRealTimers());
+
+    it('turns the board and leaves it there while the fingers rest', () => {
+      const { seen, scroll, hover } = trackpad();
+      expect(scroll(100)).toBe(false);
+      scroll(125);
+      // Slow fingers count as well, also when they drift up and down.
+      expect(scroll(1, 2)).toBe(false);
+      vi.advanceTimersByTime(60_000);
+      // The pointer trembles a little when fingers touch the trackpad.
+      hover(55);
+      expect(seen).toEqual(['look 40', 'look 90', 'look 90']);
+      hover(70);
+      hover(90);
+      expect(seen.slice(3)).toEqual(['front']);
+    });
+
+    it('does not turn again while the trackpad rolls on', () => {
+      const { seen, scroll, hover } = trackpad();
+      scroll(100);
+      hover(90);
+      for (const rest of [80, 60, 30, 10]) {
+        expect(scroll(rest)).toBe(false);
+        vi.advanceTimersByTime(16);
+      }
+      expect(seen).toEqual(['look 40', 'front']);
+      // After it has come to rest the next turn starts anew.
+      vi.advanceTimersByTime(200);
+      scroll(-100);
+      expect(seen.slice(2)).toEqual(['look -40']);
+    });
+
+    it('ends when the player goes on playing or leaves the board', () => {
+      const { seen, scroll, send, endLook } = trackpad();
+      scroll(100);
+      endLook();
+      endLook();
+      expect(seen).toEqual(['look 40', 'front']);
+      vi.advanceTimersByTime(200);
+      scroll(100);
+      send('pointerleave', { ...mouse, buttons: 0, clientX: 50 });
+      expect(seen.slice(2)).toEqual(['look 40', 'front']);
+    });
+
+    it('leaves shaky hands, scrolling up and down and pinching alone', () => {
+      const { seen, scroll } = trackpad();
+      scroll(3);
+      expect(scroll(5, 80)).toBe(true);
+      expect(scroll(50, 0, true)).toBe(true);
+      expect(seen).toEqual([]);
+    });
+
+    it('goes on turning when it reports a click in between', () => {
+      const { seen, scroll, press } = trackpad();
+      scroll(100);
+      // Not on free ground: the board has turned under the pointer.
+      press('down', 50);
+      press('up', 50);
+      scroll(100);
+      // Neither an end nor a tap, and no jump back to the start.
+      expect(seen).toEqual(['look 40', 'look 80']);
+      // Scrolling with the button held down counts too, and a drag adds to it.
+      press('down', 50);
+      scroll(25);
+      press('move', 125);
+      expect(seen.slice(2)).toEqual(['look 90', 'look 18']);
+      press('up', 125);
+      expect(seen.slice(4)).toEqual(['front']);
+    });
   });
 });

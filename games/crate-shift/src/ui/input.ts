@@ -47,11 +47,10 @@ const LOOK_SPEED = (Math.PI * 2) / 375;
 const WHEEL_SPEED = (Math.PI * 2) / 900;
 /** So much sideways scrolling is meant; less may be a shaky hand. */
 const WHEEL_START = 6;
-/**
- * Nobody reports the end of a scroll gesture, so silence has to do. Long enough for fingers
- * that rest on the trackpad for a moment.
- */
-const WHEEL_END_MS = 400;
+/** Moving the pointer this far, in CSS pixels, means that the player is done looking. */
+const POINTER_REST = 10;
+/** The trackpad rolls on after a scroll; this much silence means that it has come to rest. */
+const WHEEL_REST_MS = 150;
 
 export interface PointerHandlers {
   onSwipe(dir: Direction): void;
@@ -80,19 +79,25 @@ interface Finger {
  *
  * Two fingers turn the board to look at it from another side, on a trackpad as well. With a
  * mouse, a drag that starts beside the board or uses the right button does the same.
+ *
+ * A touch screen reports when fingers lift, a trackpad does not. There the board stays turned
+ * until the player does something else: moves the pointer, or whatever calls `endLook`.
  */
 export function bindPointer(
   el: HTMLElement,
   { onSwipe, onTap, onLook, onLookEnd, isFree }: PointerHandlers,
   threshold = 24,
-): () => void {
+): { readonly endLook: () => void; readonly unbind: () => void } {
   let start: { x: number; y: number; id: number; at: number; done: boolean } | null = null;
   const fingers = new Map<number, Finger>();
   let looking = false;
   /** How far the board was turned before the fingers that are down now began to move. */
   let base = 0;
   let scrolled = 0;
-  let scrollEnd: ReturnType<typeof setTimeout> | undefined;
+  /** Where the pointer was at the last scroll event. */
+  let rest = { x: 0, y: 0 };
+  /** Runs while the trackpad still rolls on from a turn that is over. */
+  let rolling: ReturnType<typeof setTimeout> | undefined;
 
   const angle = () => {
     const ways = [...fingers.values()].map((f) => f.x - f.startX);
@@ -100,16 +105,16 @@ export function bindPointer(
     // The near edge of the board follows the fingers, so the camera goes the other way.
     return base - way * LOOK_SPEED;
   };
+  const roll = () => {
+    clearTimeout(rolling);
+    rolling = setTimeout(() => (rolling = undefined), WHEEL_REST_MS);
+  };
   const endLook = () => {
-    clearTimeout(scrollEnd);
+    if (scrolled) roll();
     scrolled = 0;
     base = 0;
     if (looking) onLookEnd();
     looking = false;
-  };
-  const endLookSoon = () => {
-    clearTimeout(scrollEnd);
-    scrollEnd = setTimeout(endLook, WHEEL_END_MS);
   };
 
   const down = (e: PointerEvent) => {
@@ -120,7 +125,6 @@ export function bindPointer(
     const { clientX: x, clientY: y } = e;
     // Trackpads take a resting finger for a click, so pressing a mouse never ends a turn.
     if (e.isPrimary && !mouse) endLook();
-    clearTimeout(scrollEnd);
     base = looking ? angle() : 0;
     // Only the first finger is primary, so any others left in the list were lost on the way.
     if (e.isPrimary) fingers.clear();
@@ -139,6 +143,7 @@ export function bindPointer(
     // The button was let go where nobody told us, for example over a menu.
     if (e.pointerType === 'mouse' && e.buttons === 0) {
       cancel(e);
+      if (Math.hypot(e.clientX - rest.x, e.clientY - rest.y) > POINTER_REST) endLook();
       return;
     }
     const finger = fingers.get(e.pointerId);
@@ -155,12 +160,12 @@ export function bindPointer(
   };
   /** The turn ends with the first finger that lifts; the other one does not take a step. */
   const release = (e: PointerEvent) => {
-    if (!fingers.has(e.pointerId)) return;
+    const finger = fingers.get(e.pointerId);
+    if (!finger) return;
     base = angle();
     fingers.delete(e.pointerId);
     // A click in the middle of scrolling: the fingers may still be on the trackpad.
-    if (scrolled) endLookSoon();
-    else endLook();
+    if (!scrolled || Math.abs(finger.x - finger.startX) > TAP_SLOP) endLook();
   };
   const up = (e: PointerEvent) => {
     release(e);
@@ -182,9 +187,13 @@ export function bindPointer(
     if (!looking && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
     // Otherwise the browser would go back a page.
     e.preventDefault();
+    if (rolling !== undefined) {
+      roll();
+      return;
+    }
     if (!e.deltaX) return;
+    rest = { x: e.clientX, y: e.clientY };
     scrolled += e.deltaX;
-    if (!fingers.size) endLookSoon();
     if (!looking) {
       if (Math.abs(scrolled) < WHEEL_START) return;
       looking = true;
@@ -193,6 +202,9 @@ export function bindPointer(
       base += e.deltaX * WHEEL_SPEED;
     }
     onLook(angle());
+  };
+  const leave = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse' && !fingers.size) endLook();
   };
   /** The menu would cover the board and swallow the end of the drag. */
   const menu = (e: Event) => e.preventDefault();
@@ -203,16 +215,19 @@ export function bindPointer(
   el.addEventListener('pointercancel', cancel);
   // Comes after every end, also after those that were never reported otherwise.
   el.addEventListener('lostpointercapture', cancel);
+  el.addEventListener('pointerleave', leave);
   el.addEventListener('wheel', wheel, { passive: false });
   el.addEventListener('contextmenu', menu);
-  return () => {
+  const unbind = () => {
     el.removeEventListener('pointerdown', down);
     el.removeEventListener('pointermove', move);
     el.removeEventListener('pointerup', up);
     el.removeEventListener('pointercancel', cancel);
     el.removeEventListener('lostpointercapture', cancel);
+    el.removeEventListener('pointerleave', leave);
     el.removeEventListener('wheel', wheel);
     el.removeEventListener('contextmenu', menu);
-    clearTimeout(scrollEnd);
+    clearTimeout(rolling);
   };
+  return { endLook, unbind };
 }

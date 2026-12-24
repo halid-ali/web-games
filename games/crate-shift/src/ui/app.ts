@@ -125,6 +125,8 @@ export class App {
   private settings: Settings = DEFAULT_SETTINGS;
   private thumbnails: string[] = [];
   private levelIndex = 0;
+  /** Lets go of a board that the player has turned. */
+  private endLook: () => void = () => undefined;
   /** When the title of the level list was tapped lately. */
   private titleTaps: readonly number[] = [];
   private lastPlayed: number | null = null;
@@ -199,7 +201,7 @@ export class App {
       (a) => this.dispatch(a),
       () => void this.askHint(),
     );
-    bindPointer(this.boardEl, {
+    const { endLook } = bindPointer(this.boardEl, {
       onSwipe: (dir) => this.dispatch({ type: 'move', dir }),
       onTap: (x, y) => this.tap(x, y),
       onLook: (angle) => {
@@ -209,6 +211,7 @@ export class App {
       onLookEnd: () => this.board?.lookAhead(),
       isFree: (x, y) => this.board?.turned === true || this.board?.cellAt(x, y) === null,
     });
+    this.endLook = endLook;
     // Browser and Android back button: from a level, go back to the level list.
     window.addEventListener('popstate', () => {
       if (!this.gameScreen.hidden) this.showLevels();
@@ -658,6 +661,7 @@ export class App {
     const info = LEVELS[index];
     if (!info) return;
     if (this.gameScreen.hidden) history.pushState({ screen: 'game' }, '');
+    this.endLook();
     this.endCelebration();
     this.stopWalk();
     this.clearHint();
@@ -730,6 +734,7 @@ export class App {
 
   /** A command from the player. It takes over from a walk that is still under way. */
   private dispatch(action: Action): void {
+    this.endLook();
     this.stopWalk();
     this.apply(action);
   }
