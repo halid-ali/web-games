@@ -66,6 +66,8 @@ export interface PointerHandlers {
    * anywhere while it is turned.
    */
   isFree(clientX: number, clientY: number): boolean;
+  /** Whether scrolling may turn the board now, or belongs to something else on the page. */
+  canScroll(): boolean;
 }
 
 interface Finger {
@@ -88,7 +90,9 @@ interface Finger {
  */
 export function bindPointer(
   el: HTMLElement,
-  { onSwipe, onTap, onLook, onLookEnd, isFree }: PointerHandlers,
+  { onSwipe, onTap, onLook, onLookEnd, isFree, canScroll }: PointerHandlers,
+  /** Scrolling counts anywhere in here, also over the buttons around the board. */
+  page: HTMLElement = el,
   threshold = 24,
 ): { readonly endLook: () => void; readonly unbind: () => void } {
   let start: { x: number; y: number; id: number; at: number; done: boolean } | null = null;
@@ -187,7 +191,7 @@ export function bindPointer(
 
   const wheel = (e: WheelEvent) => {
     // Pinching arrives as a wheel with ctrl and stays what it is: zooming the page.
-    if (e.ctrlKey) return;
+    if (e.ctrlKey || !canScroll()) return;
     // Once the board turns, fingers may drift up and down.
     if (!looking && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
     // Otherwise the browser would go back a page.
@@ -217,7 +221,7 @@ export function bindPointer(
   el.addEventListener('pointercancel', cancel);
   // Comes after every end, also after those that were never reported otherwise.
   el.addEventListener('lostpointercapture', cancel);
-  el.addEventListener('wheel', wheel, { passive: false });
+  page.addEventListener('wheel', wheel, { passive: false });
   el.addEventListener('contextmenu', menu);
   const unbind = () => {
     el.removeEventListener('pointerdown', down);
@@ -225,7 +229,7 @@ export function bindPointer(
     el.removeEventListener('pointerup', up);
     el.removeEventListener('pointercancel', cancel);
     el.removeEventListener('lostpointercapture', cancel);
-    el.removeEventListener('wheel', wheel);
+    page.removeEventListener('wheel', wheel);
     el.removeEventListener('contextmenu', menu);
     clearTimeout(rolling);
   };

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { bindPointer, swipeDirection } from './input.ts';
+import { bindPointer, swipeDirection, type PointerHandlers } from './input.ts';
 
 describe('swipeDirection', () => {
   it('ignores short movements', () => {
@@ -17,23 +17,30 @@ describe('swipeDirection', () => {
 describe('bindPointer', () => {
   type Touch = [type: string, id: number, x: number, at?: number];
 
-  function listen(free = false) {
+  function listen(free = false, scrolls = () => true) {
+    const page = new EventTarget();
     const el = Object.assign(new EventTarget(), { setPointerCapture: () => undefined });
     const seen: string[] = [];
-    const { endLook } = bindPointer(el as unknown as HTMLElement, {
+    const handlers: PointerHandlers = {
       onSwipe: (dir) => seen.push(dir),
       onTap: (x, y) => seen.push(`tap ${x},${y}`),
       onLook: (angle) => seen.push(`look ${Math.round((angle * 180) / Math.PI)}`),
       onLookEnd: () => seen.push('front'),
       isFree: () => free,
-    });
+      canScroll: scrolls,
+    };
+    const { endLook } = bindPointer(
+      el as unknown as HTMLElement,
+      handlers,
+      page as unknown as HTMLElement,
+    );
     /** Returns whether the browser may still do what it would do by itself. */
     const send = (type: string, values: object) => {
       const event = new Event(type, { cancelable: true });
       for (const [key, value] of Object.entries(values)) {
         Object.defineProperty(event, key, { value });
       }
-      return el.dispatchEvent(event);
+      return (type === 'wheel' ? page : el).dispatchEvent(event);
     };
     return { seen, send, endLook };
   }
@@ -215,6 +222,12 @@ describe('bindPointer', () => {
       press('up', 200);
       // The game ends the turn itself, after it has found the cell.
       expect(seen).toEqual(['look 40', 'tap 200,0']);
+    });
+
+    it('lets lists scroll while no board is shown', () => {
+      const { seen, send } = listen(false, () => false);
+      expect(send('wheel', { deltaX: 100, deltaY: 0, ctrlKey: false })).toBe(true);
+      expect(seen).toEqual([]);
     });
 
     it('leaves shaky hands, scrolling up and down and pinching alone', () => {

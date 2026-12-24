@@ -47,7 +47,7 @@ import { THEMES, THEME_IDS, cssVariableName, type ThemeId } from '../theme.ts';
 import { Backdrop } from './backdrop.ts';
 import { Confetti } from './confetti.ts';
 import { HintFinder } from './hints.ts';
-import { bindKeyboard, bindPointer } from './input.ts';
+import { bindKeyboard, bindPointer, type PointerHandlers } from './input.ts';
 import { ICONS } from './icons.ts';
 import { skippablePause, type Pause } from './skippable.ts';
 import { levelThumbnail } from './thumbnail.ts';
@@ -203,7 +203,7 @@ export class App {
       (a) => this.dispatch(a),
       () => void this.askHint(),
     );
-    const { endLook } = bindPointer(this.boardEl, {
+    const handlers: PointerHandlers = {
       onSwipe: (dir) => this.dispatch({ type: 'move', dir }),
       onTap: (x, y) => this.tap(x, y),
       onLook: (angle, stays) => {
@@ -213,8 +213,9 @@ export class App {
       },
       onLookEnd: () => this.board?.lookAhead(),
       isFree: (x, y) => this.board?.turned === true || this.board?.cellAt(x, y) === null,
-    });
-    this.endLook = endLook;
+      canScroll: () => !this.gameScreen.hidden && this.overlay.hidden === true,
+    };
+    this.endLook = bindPointer(this.boardEl, handlers, document.body).endLook;
     // Browser and Android back button: from a level, go back to the level list.
     window.addEventListener('popstate', () => {
       if (!this.gameScreen.hidden) this.showLevels();
