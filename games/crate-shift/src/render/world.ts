@@ -42,6 +42,9 @@ export interface Wave {
   readonly color: { value: Color };
 }
 
+/** The shine around a goal lies above the highest bump of the rough floor. */
+export const HALO_HEIGHT = 0.03;
+
 const NO_WAVE = -100;
 /** Seconds until the next cell starts, per cell of distance, and for one cell to arrive. */
 const CELL_DELAY = 0.045;
@@ -117,7 +120,7 @@ export class World {
     this.shapes.push(light);
     for (const { x, z } of plan.goals) {
       const halo = new Mesh(light, this.halo);
-      halo.position.set(x, 0.02, z - 0.04);
+      halo.position.set(x, HALO_HEIGHT, z - 0.04);
       this.root.add(halo);
     }
 

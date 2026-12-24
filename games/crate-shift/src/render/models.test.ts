@@ -6,7 +6,7 @@ import { THEMES, THEME_IDS } from '../theme.ts';
 import { planLevel } from './plan.ts';
 import { CRATE_SIZE } from './view.ts';
 import { Worker, type Motion } from './worker.ts';
-import { builderFor, surfaces, World } from './world.ts';
+import { builderFor, HALO_HEIGHT, surfaces, World } from './world.ts';
 
 const looks = STYLE_IDS.flatMap((style) => THEME_IDS.map((theme) => [style, theme] as const));
 const REST: Motion = {
@@ -39,6 +39,27 @@ describe('models', () => {
       expect(max.y).toBeLessThan(CRATE_SIZE * 1.1);
     }
     world.dispose();
+  });
+
+  it.each(STYLE_IDS)('%s keeps the floor below the shine of the goals', (style) => {
+    // Rough walls lean over the edge of a cell, so only the middle of it counts.
+    const inside = 0.4;
+    for (const { id, level } of LEVELS) {
+      const plan = planLevel(level);
+      const out = surfaces();
+      builderFor(style).ground(plan, THEMES.forest, out);
+      const points = out.matte.build().getAttribute('position');
+      let top = -Infinity;
+      for (const { x, z } of plan.floor) {
+        for (let i = 0; i < points.count; i++) {
+          const away = Math.max(Math.abs(points.getX(i) - x), Math.abs(points.getZ(i) - z));
+          if (away < inside) top = Math.max(top, points.getY(i));
+        }
+      }
+      expect(top, id).toBeGreaterThan(-0.1);
+      // A little air between the two, or they flicker into each other.
+      expect(top, id).toBeLessThan(HALO_HEIGHT - 0.005);
+    }
   });
 
   it('stays light enough for phones on every level', () => {

@@ -4,11 +4,12 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 
 <StatGrid :items="[
   { label: 'Açık', value: 1, icon: 'alert-circle', tone: 'warning' },
-  { label: 'Çözüldü', value: 12, icon: 'circle-check', tone: 'tip' },
+  { label: 'Çözüldü', value: 13, icon: 'circle-check', tone: 'tip' },
 ]" />
 
 | No | Sorun | Kaynak | Önem | Durum |
 | --- | --- | --- | --- | --- |
+| [C14](#c14) | Hedefin içinde koyu leke | Kullanıcı | Düşük | <Badge type="tip">Çözüldü</Badge> PR #17 |
 | [C13](#c13) | Son kasanın efektleri görünmüyor | Tarayıcı testi | Orta | <Badge type="tip">Çözüldü</Badge> PR #10 |
 | [C12](#c12) | Mor temada kilitli kart yazısı ve hedefteki kasa zor seçiliyor | Kontrast ölçümü | Orta | <Badge type="tip">Çözüldü</Badge> PR #8 |
 | [C11](#c11) | Renkler üç ayrı dosyada tekrar ediyor | Kod incelemesi | Düşük | <Badge type="tip">Çözüldü</Badge> PR #7 |
@@ -22,6 +23,19 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 | [C3](#c3) | Test haritasında kutu ve hedef sayısı tutmuyordu | Test | Düşük | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C2](#c2) | İki bölüm baştan çözülemezdi | Çözücü | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C1](#c1) | Bir bölümde oyuncu yoktu | Ayrıştırıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #1 |
+
+## C14 · Hedefin içinde koyu leke {#c14}
+
+**Tarih:** 24 Aralık 2026 · **Önem:** Düşük · **Durum:** Çözüldü (PR #17)
+
+**Belirti:** Low-poly stilde, 10. bölümün ilk hedefinde parlamanın içinde koyu, kenarı tırtıklı bir leke vardı. Ölçünce 16. bölümde iki hedefte daha çıktı.
+
+**Kök neden:** Pürüzlü zeminin köşeleri rastgele oynuyor ve en fazla 0,0225 yüksekliğe çıkıyor. Hedefin parlaması ise 0,02 yükseklikte duran düz bir katmandı. 102 hedefin 3'ünde karonun ortası bu katmanı deliyordu.
+
+**Çözüm:** Parlama 0,03'e çıkarıldı (`HALO_HEIGHT`). Yeni bir test, bütün bölümlerde ve iki stilde zeminin parlamanın altında kaldığını kontrol ediyor.
+
+> [!IMPORTANT]
+> **Ders:** Zemine yatan bir katmanın yüksekliği, zeminin en yüksek noktasına göre seçilmeli. Zeminin pürüzü (`rough`) artarsa bu yükseklik de artmalı.
 
 ## C13 · Son kasanın efektleri görünmüyor {#c13}
 
