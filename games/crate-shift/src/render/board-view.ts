@@ -42,6 +42,8 @@ const ALONG: Readonly<Record<Direction, Vector3>> = {
 };
 const FRONT = 0;
 const UNDO_MS = 120;
+/** The board swings back to the front; after this long about a third of the way is left. */
+const SWING_MS = 130;
 /** Below this step time the legs would blur, so he takes longer strides instead. */
 const FASTEST_FOOT_MS = 120;
 /** While nothing happens the worker only breathes; fewer pictures save battery. */
@@ -66,6 +68,11 @@ export class BoardView {
   private crates: Crate[] = [];
   private jobs: Job[] = [];
   private hint: { crate: number; dir: Direction } | null = null;
+
+  /** How far the player has turned the board, and whether he still holds it. */
+  private spin = 0;
+  private holding = false;
+  private spinStart = 0;
 
   private introducing = false;
   private heading = FRONT;
@@ -110,6 +117,8 @@ export class BoardView {
     this.state = state;
     this.hint = null;
     this.heading = FRONT;
+    this.spin = 0;
+    this.holding = false;
     this.build();
     if (!reducedMotion()) this.playIntro();
     this.resume();
@@ -180,6 +189,21 @@ export class BoardView {
     const { level, position } = this.state;
     const crates = position.crates.map((i) => cellAt(level, i));
     return pickCell(this.view.camera, point, this.plan, crates);
+  }
+
+  /** Turns the board by this angle since the player took hold of it. */
+  look(angle: number): void {
+    // Taken hold of again on its way back, it goes on from there.
+    if (!this.holding) this.spinStart = this.spin;
+    this.holding = true;
+    this.spin = this.spinStart + angle;
+  }
+
+  /** Lets go of the board: it swings back to the front the short way. */
+  lookAhead(): void {
+    this.holding = false;
+    this.spin = Math.atan2(Math.sin(this.spin), Math.cos(this.spin));
+    if (reducedMotion()) this.spin = 0;
   }
 
   /** Lights up the cell the worker is walking to. */
@@ -452,11 +476,16 @@ export class BoardView {
       this.jobs.length > 0 ||
       effects.busy ||
       acting ||
+      this.spin !== 0 ||
       this.walk + this.push > 0.01;
     if (!busy && now - this.lastDrawn < IDLE_FRAME_MS) return;
 
     const ms = Math.min(100, Math.max(0, now - this.lastTime));
     this.lastTime = now;
+    if (!this.holding) {
+      this.spin *= Math.exp(-ms / SWING_MS);
+      if (Math.abs(this.spin) < 0.002) this.spin = 0;
+    }
     this.moveAlong(ms, now, calm);
     this.runJobs(ms);
     const waving = world.moveWave(ms);
@@ -520,6 +549,7 @@ export class BoardView {
       refuseAt: calm ? NEVER : this.refuseAt,
       cheerAt: this.cheerAt,
       calm,
+      seenFrom: this.spin,
     });
   }
 
@@ -534,13 +564,14 @@ export class BoardView {
   /** A slow sway, and with a mouse a slight turn towards it, make the depth visible. */
   private moveCamera(now: number, calm: boolean): void {
     if (calm) {
-      this.view.place();
+      this.view.place(this.spin);
       return;
     }
     const p = this.pointer;
     p.shownX += (p.x - p.shownX) * 0.05;
     p.shownY += (p.y - p.shownY) * 0.05;
     this.view.place(
+      this.spin,
       p.shownX * 0.055 + Math.sin(now / 3100) * 0.025,
       -p.shownY * 0.03 + Math.cos(now / 3900) * 0.01,
     );

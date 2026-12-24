@@ -8,7 +8,7 @@ Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **i
 
 <StatGrid :items="[
   { label: 'Bölüm', value: 120, icon: 'grid-dots', tone: 'brand' },
-  { label: 'Test', value: 631, icon: 'flask', tone: 'tip' },
+  { label: 'Test', value: 640, icon: 'flask', tone: 'tip' },
   { label: 'Çözülen sorun', value: 12, icon: 'circle-check', tone: 'tip' },
   { label: 'Açık sorun', value: 1, icon: 'alert-circle', tone: 'warning' },
 ]" />
@@ -30,6 +30,7 @@ Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **i
 | --- | --- | --- |
 | Yürü | Boş kareye dokun ya da kaydır (her kaydırma bir adım) | Ok tuşları, WASD veya tıklama |
 | Kutu it | Kaydır ya da yanındaki kutuya dokun | Ok tuşları, WASD veya tıklama |
+| Etrafına bak | İki parmakla kaydır, bırakınca öne döner | Fareyle tahtanın yanındaki boşluğu sürükle |
 | Geri al | "Geri al" butonu | Z, U veya Backspace |
 | Baştan başla | "Baştan" butonu | R |
 | İpucu al | "İpucu" butonu | H |
@@ -38,6 +39,7 @@ Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **i
 ## Özellikler
 
 - 3D tahta, iki stil: Low-poly ve Voxel. Oyuncu, ak sakallı ve baretli bir madenci.
+- Tahta 360 derece döndürülüp her yandan görülebilir.
 - Her temanın kendi yaşayan arka planı. Bölümler açılırken kare kare kuruluyor.
 - Altı grupta 120 özgün bölüm. Her grubun çözülmemiş ilk üç bölümü hep açık.
 - Buz: itilen kasa, bir engele çarpana ya da buz bitene kadar kayar.

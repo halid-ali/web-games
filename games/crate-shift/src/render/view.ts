@@ -9,48 +9,90 @@ const ANGLE = MathUtils.degToRad(58);
 /** Share of the picture the board may fill. */
 const FILL = 0.96;
 
-/** Keeps the whole board in the picture and centered, for any screen shape. */
+/** How far away the camera is, and the point it looks at, along its own depth. */
+interface Shot {
+  readonly distance: number;
+  readonly target: number;
+}
+
+/** Shots are worked out for every so many degrees; the ones between are blended. */
+const SHOTS_PER_QUARTER = 6;
+const QUARTER = Math.PI / 2;
+
+/** Keeps the whole board in the picture and centered, for any screen shape and direction. */
 export class View {
-  private distance = 20;
-  /** The point the camera looks at, along the board's depth. */
-  private target = 0;
+  private plan: Pick<Plan, 'width' | 'height'> = { width: 1, height: 1 };
+  /** From the front to one side. All other directions see a mirror image of these. */
+  private shots: (Shot | undefined)[] = [];
 
   constructor(readonly camera: PerspectiveCamera) {}
 
   fit(plan: Pick<Plan, 'width' | 'height'>, aspect: number): void {
+    this.plan = plan;
     this.camera.aspect = aspect;
-    let near = 2;
-    let far = 200;
-    for (let i = 0; i < 28; i++) {
-      this.distance = (near + far) / 2;
-      this.target = 0;
-      this.place();
-      let span = this.measure(plan);
-      // Nearer rows look bigger, so the middle of the board is not the middle of the picture.
-      for (let j = 0; j < 5; j++) {
-        this.target -= ((span.low + span.high) / 2) * this.distance * 0.23;
-        this.place();
-        span = this.measure(plan);
-      }
-      if (span.side > FILL || span.high - span.low > FILL * 2) near = this.distance;
-      else far = this.distance;
-    }
-    this.distance = far;
+    this.shots = [];
     this.place();
   }
 
-  /** Puts the camera in its place, turned by small angles for a sense of depth. */
-  place(turn = 0, tilt = 0): void {
+  /**
+   * Puts the camera in its place. `spin` is how far the player has turned the board; `sway`
+   * and `tilt` are small angles for a sense of depth.
+   */
+  place(spin = 0, sway = 0, tilt = 0): void {
+    const half = ((spin % Math.PI) + Math.PI) % Math.PI;
+    const part = (Math.min(half, Math.PI - half) / QUARTER) * SHOTS_PER_QUARTER;
+    const before = Math.floor(part);
+    const a = this.shot(before);
+    const b = part > before ? this.shot(before + 1) : a;
+    const mix = part - before;
+    this.aim(spin, sway, tilt, {
+      distance: MathUtils.lerp(a.distance, b.distance, mix),
+      target: MathUtils.lerp(a.target, b.target, mix),
+    });
+  }
+
+  private aim(spin: number, sway: number, tilt: number, { distance, target }: Shot): void {
     const angle = ANGLE + tilt;
-    const flat = Math.cos(angle) * this.distance;
+    const flat = Math.cos(angle) * distance;
+    const [x, z] = [Math.sin(spin) * target, Math.cos(spin) * target];
     this.camera.position.set(
-      Math.sin(turn) * flat,
-      Math.sin(angle) * this.distance,
-      Math.cos(turn) * flat + this.target,
+      Math.sin(spin + sway) * flat + x,
+      Math.sin(angle) * distance,
+      Math.cos(spin + sway) * flat + z,
     );
-    this.camera.lookAt(0, 0, this.target);
+    this.camera.lookAt(x, 0, z);
     this.camera.updateProjectionMatrix();
     this.camera.updateMatrixWorld();
+  }
+
+  /** Worked out when it is needed first: most players look from the front most of the time. */
+  private shot(index: number): Shot {
+    return (this.shots[index] ??= this.findShot((index / SHOTS_PER_QUARTER) * QUARTER));
+  }
+
+  private findShot(spin: number): Shot {
+    let near = 2;
+    let far = 200;
+    let best: Shot = { distance: far, target: 0 };
+    for (let i = 0; i < 28; i++) {
+      const distance = (near + far) / 2;
+      let target = 0;
+      this.aim(spin, 0, 0, { distance, target });
+      let span = this.measure(this.plan);
+      // Nearer rows look bigger, so the middle of the board is not the middle of the picture.
+      for (let j = 0; j < 5; j++) {
+        target -= ((span.low + span.high) / 2) * distance * 0.23;
+        this.aim(spin, 0, 0, { distance, target });
+        span = this.measure(this.plan);
+      }
+      if (span.side > FILL || span.high - span.low > FILL * 2) {
+        near = distance;
+      } else {
+        far = distance;
+        best = { distance, target };
+      }
+    }
+    return best;
   }
 
   private measure({ width, height }: Pick<Plan, 'width' | 'height'>) {

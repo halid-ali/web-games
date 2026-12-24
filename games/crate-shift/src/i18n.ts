@@ -32,8 +32,9 @@ const en = {
   hintStuck: (undos: number) =>
     `No way to solve it from here. Undo ${undos} ${undos === 1 ? 'time' : 'times'}`,
   locked: 'Locked',
-  hintTouch: 'Tap to walk · Swipe to push',
-  hintKeys: 'Click to walk · Arrow keys or WASD · Z undo · R restart · H hint',
+  hintTouch: 'Tap: walk · Swipe: push · 2 fingers: look',
+  hintKeys:
+    'Click to walk · Arrow keys or WASD · Z undo · R restart · H hint · Drag beside the board to look around',
   solved: 'Level solved',
   stars: (n: number) => `${n} of 3 stars`,
   starTotal: (stars: number, total: number) => `${stars} of ${total} stars`,
@@ -95,8 +96,9 @@ const tr: Strings = {
   },
   hintStuck: (undos) => `Buradan çözülemez. ${undos} kez geri al`,
   locked: 'Kilitli',
-  hintTouch: 'Dokun: yürü · Kaydır: it',
-  hintKeys: 'Tıkla: yürü · Ok tuşları veya WASD · Z geri al · R baştan · H ipucu',
+  hintTouch: 'Dokun: yürü · Kaydır: it · 2 parmak: bak',
+  hintKeys:
+    'Tıkla: yürü · Ok tuşları veya WASD · Z geri al · R baştan · H ipucu · Boşluğu sürükle: etrafına bak',
   solved: 'Bölüm tamam',
   stars: (n) => `3 yıldızdan ${n}`,
   starTotal: (stars, total) => `${total} yıldızdan ${stars}`,

@@ -199,11 +199,16 @@ export class App {
       (a) => this.dispatch(a),
       () => void this.askHint(),
     );
-    bindPointer(
-      this.boardEl,
-      (dir) => this.dispatch({ type: 'move', dir }),
-      (x, y) => this.tap(x, y),
-    );
+    bindPointer(this.boardEl, {
+      onSwipe: (dir) => this.dispatch({ type: 'move', dir }),
+      onTap: (x, y) => this.tap(x, y),
+      onLook: (angle) => {
+        this.stopWalk();
+        this.board?.look(angle);
+      },
+      onLookEnd: () => this.board?.lookAhead(),
+      isFree: (x, y) => this.board?.cellAt(x, y) === null,
+    });
     // Browser and Android back button: from a level, go back to the level list.
     window.addEventListener('popstate', () => {
       if (!this.gameScreen.hidden) this.showLevels();
