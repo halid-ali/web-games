@@ -10,6 +10,8 @@ import { CRATE_SIZE } from './view.ts';
 /** Five cubes per cell. */
 const CUBE = 0.2;
 const SPAN = [-2, -1, 0, 1, 2] as const;
+/** The cubes of the worker: about as big as those of a crate, so both look alike. */
+const UNIT = 0.066;
 
 function decorate({ scene }: Theme, cell: Cell, rng: Rng, matte: Sculpture, glow: Sculpture): void {
   const [dark, middle, light] = scene.decorColors;
@@ -167,79 +169,80 @@ export const voxel: Builder = {
     frame.addTo(out);
   },
 
+  rig: {
+    hip: 0.18,
+    neck: [0.265, 0.01],
+    shoulder: [0.268, 0.215],
+    elbow: -0.125,
+    hipWidth: 0.105,
+    knee: -0.07,
+    helmet: { y: 0.255, z: -UNIT, tilt: -0.1 },
+    eye: [UNIT * 1.5, UNIT * 2.5, UNIT * 2.75],
+    arms: 0.08,
+  },
+
   worker({ board, scene }, parts) {
-    const { torso, head, helmet, eyes, arms, forearms, legs, shins } = parts;
+    const { torso, head, helmet, eyes, arms, forearms, legs, shins, lamp } = parts;
     const rng = createRng(7);
-    const { denim, denimDark } = scene;
-    const u = 0.052;
-    const shirt = board.playerShirt;
+    const u = UNIT;
+    /** Centered on x and z, with its lower edge at y. */
     const block = (
       out: Sculpture,
       size: Triple,
       [x, y, z]: Triple,
-      paint: (x: number, y: number, z: number) => string | null,
+      paint: string | ((x: number, y: number, z: number) => string | null),
+      cube = u,
     ) => {
-      const v = new Voxels(u, [x, y + u / 2, z]);
+      const v = new Voxels(cube, [x, y + cube / 2, z]);
       v.block(size, (cx, cy, cz): Color | null => {
-        const color = paint(cx, cy, cz);
-        return color ? vary(color, rng, 0.03) : null;
+        const color = typeof paint === 'string' ? paint : paint(cx, cy, cz);
+        return color ? vary(color, rng, 0.025) : null;
       });
       v.addTo(out);
     };
 
-    block(torso, [7, 7, 5], [0, 0, 0], (x, y, z) => {
-      const front = z === 4;
-      if (y === 0) return x === 3 && front ? WORKER.metal : WORKER.belt;
-      if (y < 3) return denim;
-      if (front && x > 0 && x < 6 && y < 5) return x === 3 && y === 4 ? denimDark : denim;
-      if ((x === 1 || x === 5) && (front || z === 0 || y === 6)) {
-        return y === 5 && front ? WORKER.metal : denimDark;
-      }
-      return y === 6 && (x === 0 || x === 6) ? null : shirt;
+    block(torso, [6, 4, 4], [0, 0, 0], (x, y) => {
+      if (y === 0) return scene.denim;
+      if (y === 1) return WORKER.leather;
+      if (y === 3 && (x === 0 || x === 5)) return null;
+      return x === 1 || x === 4 ? WORKER.leather : board.playerShirt;
     });
-    block(torso, [1, 3, 2], [0.21, -0.04, 0.03], (_x, y) => (y === 2 ? WORKER.metal : WORKER.belt));
 
-    block(head, [8, 5, 7], [0, 0.02, 0], (x, y, z) => {
-      const side = x === 0 || x === 7;
-      if (side && (z === 0 || z === 6)) return null;
-      if ((z < 2 && y > 0) || (side && z < 3 && y > 1)) return WORKER.hair;
-      return z === 6 && y === 1 && !side ? WORKER.hair : WORKER.skin;
-    });
-    block(head, [2, 1, 1], [0, 0.02 + 2 * u, 3.8 * u], () => WORKER.nose);
+    block(head, [6, 4, 5], [0, 0, 0], (_x, y, z) => (y < 2 || z < 2 ? WORKER.beard : WORKER.skin));
+    block(head, [6, 2, 1], [0, 0, 3 * u], (x, y) =>
+      y === 1 && (x === 2 || x === 3) ? WORKER.moustache : WORKER.beard,
+    );
+    block(head, [4, 1, 2], [0, -u, 2.5 * u], WORKER.beard);
+    block(head, [2, 1, 1], [0, -2 * u, 3 * u], WORKER.beard);
+    block(head, [2, 1, 1], [0, 2 * u, 3 * u], WORKER.nose);
     ([-1, 1] as const).forEach((side, i) => {
-      // Ends of the moustache, hanging down a little and standing out.
-      block(head, [1, 1, 1], [side * u * 2.5, 0.02, 3.5 * u], () => WORKER.hair);
-      const eye = new Voxels(u);
-      eye.set(0, 0, 0, WORKER.eye);
-      eye.addTo(eyes[i]!);
+      block(head, [2, 1, 1], [side * 1.5 * u, 1.35 * u, 4 * u], WORKER.moustache, u * 0.95);
+      block(head, [2, 1, 1], [side * 1.6 * u, 3.05 * u, 2.6 * u], WORKER.beard, u * 0.9);
+      block(eyes[i]!, [1, 1, 1], [0, -u / 2, -0.015], WORKER.eye, u * 0.92);
     });
 
     const corner = (x: number, z: number, low: number, highX: number, highZ: number) =>
       (x === low || x === highX) && (z === low || z === highZ);
-    block(helmet, [10, 1, 9], [0, 0, 0], (x, _y, z) =>
-      corner(x, z, 0, 9, 8) ? null : scene.helmet,
+    block(helmet, [9, 1, 8], [0, 0, 0], (x, _y, z) =>
+      corner(x, z, 0, 8, 7) ? null : scene.helmet,
     );
-    block(helmet, [6, 1, 2], [0, 0, 5.5 * u], (x, _y, z) =>
-      z === 1 && (x === 0 || x === 5) ? null : scene.helmet,
-    );
-    block(helmet, [8, 4, 8], [0, u, 0], (x, y, z) => {
-      const inset = [0, 0, 1, 2][y]!;
-      const end = 7 - inset;
-      if (x < inset || x > end || z < inset || z > end) return null;
-      if (y < 3 && corner(x, z, inset, end, end)) return null;
-      return x === 3 || x === 4 ? WORKER.stripe : scene.helmet;
+    block(helmet, [7, 3, 6], [0, u, 0], (x, y, z) => {
+      const low = y === 2 ? 1 : 0;
+      const [highX, highZ] = [6 - low, 5 - low];
+      if (x < low || x > highX || z < low || z > highZ) return null;
+      return corner(x, z, low, highX, highZ) ? null : scene.helmet;
     });
+    block(helmet, [3, 2, 1], [0, 1.2 * u, 3.4 * u], WORKER.boot);
+    block(lamp, [2, 1, 1], [0, 1.65 * u, 4.05 * u], WORKER.lamp, u * 0.95);
 
     for (const i of [0, 1] as const) {
-      block(arms[i], [2, 3, 3], [0, -0.115, 0], () => shirt);
-      block(forearms[i], [2, 3, 2], [0, -0.15, 0], (_x, y) =>
+      block(arms[i], [2, 2, 2], [0, -0.09, 0], board.playerShirt, u * 1.02);
+      block(forearms[i], [2, 3, 2], [0, -0.16, 0], (_x, y) =>
         y === 2 ? WORKER.skin : WORKER.glove,
       );
-      block(forearms[i], [3, 1, 3], [0, -0.095, 0], () => WORKER.glove);
-      block(legs[i], [3, 3, 3], [0, -0.13, 0], () => denim);
-      block(shins[i], [3, 2, 3], [0, -0.07, 0], (_x, y) => (y === 0 ? denimDark : denim));
-      block(shins[i], [3, 2, 5], [0, -0.15, 0.045], (_x, y, z) => {
-        if (y === 1 && z === 4) return null;
+      block(legs[i], [2, 1, 2], [0, -u, 0], scene.denim);
+      block(shins[i], [2, 2, 3], [0, -0.12, u / 2], (_x, y, z) => {
+        if (y === 1 && z === 2) return null;
         return y === 0 ? WORKER.sole : WORKER.boot;
       });
     }

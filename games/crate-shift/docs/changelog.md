@@ -8,6 +8,12 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 24 Aralık · PR #23 · Yeni usta: Madenci
+
+- **Yeni model:** Ak sakallı, lambalı, tıknaz bir madenci. İki stilde de baştan çizildi. Telefonda yüzü, sakalı ve lambası seçiliyor.
+- İterken elleri artık her yönde kasaya değiyor.
+- Gündüz ve Orman temalarında gömleği mavi oldu.
+
 ### 24 Aralık · PR #22 · Buzhane tamam
 
 - **15 yeni buzlu bölüm:** Buzhane 20, oyun 120 bölüm oldu. Öğretici bölümlerden sonra dört kolay basamak var, sonra zorluk 70 puana kadar çıkıyor.

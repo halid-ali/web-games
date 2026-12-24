@@ -90,6 +90,35 @@ describe('models', () => {
       expect(min.y, JSON.stringify(move)).toBeGreaterThan(-0.15);
       expect(max.y - min.y, JSON.stringify(move)).toBeGreaterThan(0.8);
     }
+    worker.dispose();
+  });
+
+  it.each(STYLE_IDS)(
+    '%s lets the worker reach the crate he pushes without going into it',
+    (style) => {
+      const worker = new Worker(THEMES.night, style, new MeshBasicMaterial());
+      // The crate stands one cell ahead of him.
+      const crate = 1 - CRATE_SIZE / 2;
+      // Every direction, because he leans back from the camera and not from the crate.
+      for (const turn of [0, 1, 2, 3]) {
+        worker.root.rotation.y = (turn * Math.PI) / 2;
+        for (let phase = 0; phase < Math.PI * 2; phase += 0.5) {
+          worker.pose({ ...REST, push: 1, phase });
+          worker.root.updateMatrixWorld(true);
+          const { min, max } = new Box3().setFromObject(worker.root, true);
+          const ahead = [max.z, max.x, -min.z, -min.x][turn]!;
+          const aside = turn % 2 ? Math.max(max.z, -min.z) : Math.max(max.x, -min.x);
+          expect(Math.abs(ahead - crate), `turn ${turn}`).toBeLessThan(0.06);
+          // And he fits between two walls.
+          expect(aside, `turn ${turn}`).toBeLessThan(0.5);
+        }
+      }
+      worker.dispose();
+    },
+  );
+
+  it.each(looks)('%s in %s has only sound shapes in the worker', (style, theme) => {
+    const worker = new Worker(THEMES[theme], style, new MeshBasicMaterial());
     worker.root.traverse((o) => {
       if (o instanceof Mesh) size(o.geometry as BufferGeometry);
     });

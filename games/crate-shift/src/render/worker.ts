@@ -2,6 +2,7 @@ import {
   Group,
   MathUtils,
   Mesh,
+  MeshBasicMaterial,
   Vector3,
   type BufferGeometry,
   type Material,
@@ -10,7 +11,7 @@ import {
 import type { StyleId } from '../styles.ts';
 import type { Theme } from '../theme.ts';
 import { CHEER_MS } from '../timing.ts';
-import type { WorkerParts } from './builder.ts';
+import type { WorkerParts, WorkerRig } from './builder.ts';
 import { Sculpture } from './sculpture.ts';
 import { builderFor } from './world.ts';
 
@@ -31,11 +32,12 @@ export interface Motion {
 
 const BUMP_MS = 460;
 const REFUSE_MS = 600;
-const HIP = 0.31;
 const LEAN = -0.38;
+/** Upright while he pushes, or his hands miss the crate towards the camera. */
+const PUSH_UPRIGHT = 0.85;
 const AXIS = new Vector3();
-/** The helmet sits a little back, so the face shows from above. */
-const HELMET = { y: 0.238, z: -0.012, tilt: -0.13 } as const;
+/** Everything together, so that he fills his cell but never touches the walls. */
+const SIZE = 1.26;
 const SIDES = [-1, 1] as const;
 
 /** 0 before and after, and from 0 to 1 in between. */
@@ -44,7 +46,7 @@ function within(now: number, start: number, length: number): number | null {
   return part >= 0 && part < 1 ? part : null;
 }
 
-/** A small man with a hard hat. Every joint is a group, moved by `pose`. */
+/** An old miner with a big beard and a lamp on his helmet. Every joint is a group, moved by `pose`. */
 export class Worker {
   /** Stands on the floor and turns around. */
   readonly root = new Group();
@@ -61,6 +63,8 @@ export class Worker {
   private readonly legs: Group[] = [];
   private readonly shins: Group[] = [];
   private readonly shapes: BufferGeometry[] = [];
+  private readonly rig: WorkerRig;
+  private readonly bright = new MeshBasicMaterial({ vertexColors: true });
 
   constructor(
     theme: Theme,
@@ -77,8 +81,12 @@ export class Worker {
       forearms: pair(() => new Sculpture()),
       legs: pair(() => new Sculpture()),
       shins: pair(() => new Sculpture()),
+      lamp: new Sculpture(),
     };
-    builderFor(style).worker(theme, parts);
+    const builder = builderFor(style);
+    builder.worker(theme, parts);
+    const { rig } = builder;
+    this.rig = rig;
 
     const joint = (group: Group, parent: Object3D, at: [number, number, number], s: Sculpture) => {
       group.position.set(...at);
@@ -86,23 +94,31 @@ export class Worker {
       parent.add(group);
       return group;
     };
-    this.hips.position.y = HIP;
+    this.hips.position.y = rig.hip;
     this.body.add(this.hips);
     this.lean.add(this.body);
-    this.lean.scale.setScalar(1.12);
+    this.lean.scale.setScalar(SIZE);
     this.root.add(this.lean);
     joint(this.torso, this.hips, [0, 0, 0], parts.torso);
-    joint(this.head, this.torso, [0, 0.35, 0.01], parts.head).scale.setScalar(1.14);
-    joint(this.helmet, this.head, [0, HELMET.y, HELMET.z], parts.helmet).scale.setScalar(0.94);
+    joint(this.head, this.torso, [0, ...rig.neck], parts.head);
+    joint(this.helmet, this.head, [0, rig.helmet.y, rig.helmet.z], parts.helmet);
+    const lamp = this.mesh(parts.lamp, this.bright);
+    lamp.castShadow = false;
+    this.helmet.add(lamp);
     SIDES.forEach((side, i) => {
-      const arm = joint(new Group(), this.torso, [side * 0.215, 0.29, 0], parts.arms[i]!);
-      const leg = joint(new Group(), this.hips, [side * 0.095, 0.02, 0], parts.legs[i]!);
+      const arm = joint(
+        new Group(),
+        this.torso,
+        [side * rig.shoulder[0], rig.shoulder[1], 0],
+        parts.arms[i]!,
+      );
+      const leg = joint(new Group(), this.hips, [side * rig.hipWidth, 0.01, 0], parts.legs[i]!);
       this.arms.push(arm);
       this.legs.push(leg);
-      this.forearms.push(joint(new Group(), arm, [side * 0.012, -0.145, 0], parts.forearms[i]!));
-      this.shins.push(joint(new Group(), leg, [0, -0.155, 0], parts.shins[i]!));
+      this.forearms.push(joint(new Group(), arm, [side * 0.008, rig.elbow, 0], parts.forearms[i]!));
+      this.shins.push(joint(new Group(), leg, [0, rig.knee, 0], parts.shins[i]!));
       const eye = this.mesh(parts.eyes[i]!);
-      eye.position.set(side * 0.078, style === 'voxel' ? 0.2 : 0.158, 0.186);
+      eye.position.set(side * rig.eye[0], rig.eye[1], rig.eye[2]);
       this.head.add(eye);
       this.eyes.push(eye);
     });
@@ -110,6 +126,7 @@ export class Worker {
 
   dispose(): void {
     for (const shape of this.shapes) shape.dispose();
+    this.bright.dispose();
   }
 
   /** Bends every joint for this moment. A negative angle swings a hanging limb forward. */
@@ -121,7 +138,7 @@ export class Worker {
     const moving = Math.max(walk, push);
     const mix = MathUtils.lerp;
 
-    const stride = mix(0.72, 0.62, push) * moving;
+    const stride = mix(0.62, 0.55, push) * moving;
     [-swing, swing].forEach((v, i) => {
       this.legs[i]!.rotation.set(v * stride - push * 0.12, 0, 0);
       // The knee bends while its foot travels forward.
@@ -130,25 +147,36 @@ export class Worker {
     });
     this.body.position.y = 0;
     const turn = this.root.rotation.y;
-    this.lean.quaternion.setFromAxisAngle(AXIS.set(Math.cos(turn), 0, Math.sin(turn)), LEAN);
-    this.hips.position.set(0, HIP + (Math.abs(lift) * 0.03 - 0.02) * walk - push * 0.035, 0);
+    this.lean.quaternion.setFromAxisAngle(
+      AXIS.set(Math.cos(turn), 0, Math.sin(turn)),
+      LEAN * (1 - push * PUSH_UPRIGHT),
+    );
+    this.hips.position.set(
+      0,
+      this.rig.hip + (Math.abs(lift) * 0.03 - 0.02) * walk - push * 0.035,
+      0,
+    );
     this.hips.position.z = push * 0.09;
     this.hips.rotation.y = swing * 0.12 * walk;
 
     const breath = calm ? 0 : Math.sin(now / 520) * idle;
-    this.torso.rotation.set(0.07 * walk + 0.46 * push, -swing * 0.2 * walk, swing * 0.035 * walk);
+    this.torso.rotation.set(0.07 * walk + 0.26 * push, -swing * 0.2 * walk, swing * 0.035 * walk);
     this.torso.scale.set(1 + breath * 0.012, 1 + breath * 0.018, 1 + breath * 0.012);
     [swing, -swing].forEach((v, i) => {
       const side = SIDES[i]!;
       const forward = mix(v * 0.8 * walk, -1.72 + v * 0.05, push);
-      this.arms[i]!.rotation.set(forward, 0, side * mix(0.17 + breath * 0.02, -0.02, push));
+      this.arms[i]!.rotation.set(
+        forward,
+        0,
+        side * mix(this.rig.arms + breath * 0.02, -0.02, push),
+      );
       const elbow = -0.28 - 0.5 * walk - Math.max(0, -v) * 0.35 * walk;
       this.forearms[i]!.rotation.x = mix(elbow, -0.22, push);
     });
 
-    this.head.rotation.set(-0.3 * push - 0.03 * walk, swing * 0.1 * walk, -swing * 0.03 * walk);
-    this.helmet.position.set(0, HELMET.y, HELMET.z);
-    this.helmet.rotation.x = HELMET.tilt;
+    this.head.rotation.set(-0.2 * push - 0.03 * walk, swing * 0.1 * walk, -swing * 0.03 * walk);
+    this.helmet.position.set(0, this.rig.helmet.y, this.rig.helmet.z);
+    this.helmet.rotation.x = this.rig.helmet.tilt;
     const blink = !calm && now % 3300 < 120 ? 0.12 : 1;
     for (const eye of this.eyes) eye.scale.y = blink;
     if (!calm) this.wait(now, idle);
@@ -169,9 +197,9 @@ export class Worker {
     }
     if (part > 0.7 && part < 0.85 && idle > 0.5) {
       const reach = Math.sin(((part - 0.7) / 0.15) * Math.PI) * idle;
-      this.arms[1]!.rotation.set(-2.5 * reach, 0, MathUtils.lerp(0.17, -0.38, reach));
+      this.arms[1]!.rotation.set(-2.5 * reach, 0, MathUtils.lerp(this.rig.arms, -0.38, reach));
       this.forearms[1]!.rotation.x = -0.28 - 0.85 * reach;
-      this.helmet.rotation.x = HELMET.tilt - 0.14 * reach;
+      this.helmet.rotation.x = this.rig.helmet.tilt - 0.14 * reach;
       this.head.rotation.x += 0.12 * reach;
     }
   }
@@ -185,8 +213,8 @@ export class Worker {
       part < 0.3 ? 0.2 * hit : -0.42 * Math.sin(((part - 0.3) / 0.7) * Math.PI);
     this.head.rotation.x -= fly * 0.25;
     this.helmet.position.y += fly * 0.16;
-    this.helmet.rotation.x = HELMET.tilt - fly * 0.3;
-    SIDES.forEach((side, i) => (this.arms[i]!.rotation.z = side * (0.17 + fly * 0.9)));
+    this.helmet.rotation.x = this.rig.helmet.tilt - fly * 0.3;
+    SIDES.forEach((side, i) => (this.arms[i]!.rotation.z = side * (this.rig.arms + fly * 0.9)));
   }
 
   /** "No way": shakes his head and opens his hands. */
@@ -194,7 +222,7 @@ export class Worker {
     const open = Math.sin(part * Math.PI);
     this.head.rotation.y = Math.sin(part * Math.PI * 4) * 0.5 * (1 - part * 0.4);
     SIDES.forEach((side, i) => {
-      this.arms[i]!.rotation.z = side * (0.17 + open * 0.5);
+      this.arms[i]!.rotation.z = side * (this.rig.arms + open * 0.5);
       this.forearms[i]!.rotation.x = -0.28 - open * 1.1;
     });
   }
@@ -210,7 +238,11 @@ export class Worker {
     if (part < START) this.hips.position.y -= Math.sin((part / START) * Math.PI) * 0.05;
     SIDES.forEach((side, i) => {
       const wave = Math.sin(now / 70 + i * 2) * 0.16;
-      this.arms[i]!.rotation.set(-2.85 * up, 0, side * MathUtils.lerp(0.17, 0.62 + wave, up));
+      this.arms[i]!.rotation.set(
+        -2.85 * up,
+        0,
+        side * MathUtils.lerp(this.rig.arms, 0.62 + wave, up),
+      );
       this.forearms[i]!.rotation.x = MathUtils.lerp(-0.28, -0.12, up);
       this.legs[i]!.rotation.x = (i ? -0.4 : 0.35) * hop;
       this.shins[i]!.rotation.x = hop * 0.7;
@@ -218,13 +250,13 @@ export class Worker {
     this.torso.rotation.x = -0.1 * up;
     this.head.rotation.set(-0.32 * up, 0, 0);
     this.helmet.position.y += 4 * toss * (1 - toss) * 0.62;
-    this.helmet.rotation.x = HELMET.tilt - toss * Math.PI * 4;
+    this.helmet.rotation.x = this.rig.helmet.tilt - toss * Math.PI * 4;
   }
 
-  private mesh(sculpture: Sculpture): Mesh {
+  private mesh(sculpture: Sculpture, material = this.material): Mesh {
     const shape = sculpture.build();
     this.shapes.push(shape);
-    const mesh = new Mesh(shape, this.material);
+    const mesh = new Mesh(shape, material);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     return mesh;
