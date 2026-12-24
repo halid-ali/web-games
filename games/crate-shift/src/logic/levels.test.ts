@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rateLevel } from '../../tools/difficulty.ts';
+import { rateLevel, type Difficulty } from '../../tools/difficulty.ts';
 import { isSolved, newGame, reduce } from './game.ts';
 import { CHAPTERS, LEVELS, type LevelInfo } from './levels.ts';
 import { shortestSolution, solve } from './solver.ts';
@@ -9,6 +9,13 @@ const solutions = new Map<string, ReturnType<typeof solve>>();
 function solution({ id, level }: LevelInfo): ReturnType<typeof solve> {
   if (!solutions.has(id)) solutions.set(id, solve(level));
   return solutions.get(id)!;
+}
+
+/** The same goes for the difficulty. */
+const ratings = new Map<string, Difficulty>();
+function rating({ id, level }: LevelInfo): Difficulty {
+  if (!ratings.has(id)) ratings.set(id, rateLevel(level));
+  return ratings.get(id)!;
 }
 
 describe('LEVELS', () => {
@@ -38,8 +45,13 @@ describe('LEVELS', () => {
     expect(info.bestMoves).toBe(shortestSolution(info.level)?.length);
   });
 
+  // Also fills the ratings one by one, so the next test stays fast with any number of levels.
+  it.each(LEVELS.map((l) => [l.id, l] as const))('%s is rated like it is solved', (_, info) => {
+    expect(rating(info).pushes).toBe(solution(info)!.pushes);
+  });
+
   it('is ordered from easy to hard', () => {
-    const scores = LEVELS.map((l) => rateLevel(l.level).score);
+    const scores = LEVELS.map((l) => rating(l).score);
     expect(scores).toEqual([...scores].sort((a, b) => a - b));
   });
 });
