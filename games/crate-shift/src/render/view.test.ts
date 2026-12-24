@@ -38,6 +38,48 @@ describe('View', () => {
   });
 });
 
+describe('View in a wide window', () => {
+  it('uses no more than its share of the width', () => {
+    const plan = planLevel(LEVELS[2]!.level);
+    const side = (share: number) => {
+      const view = new View(new PerspectiveCamera(26, 1, 0.1, 300));
+      view.fit(plan, 2, share);
+      return Math.max(
+        ...plan.walls.map((w) => Math.abs(new Vector3(w.x, 0, w.z).project(view.camera).x)),
+      );
+    };
+    expect(side(0.4)).toBeLessThan(0.4);
+    expect(side(0.4)).toBeLessThan(side(1));
+  });
+});
+
+describe('View from other sides', () => {
+  // Wide, deep and big boards.
+  it.each([1, 21, 23, 25, 100])('keeps level %i in the picture all the way around', (level) => {
+    const plan = planLevel(LEVELS[level - 1]!.level);
+    for (const aspect of SHAPES) {
+      const view = new View(new PerspectiveCamera(26, 1, 0.1, 300));
+      view.fit(plan, aspect);
+      const reach = (spin: number) => {
+        view.place(spin);
+        const points = [...plan.floor, ...plan.walls].flatMap(({ x, z }) =>
+          [-0.5, 0.5].flatMap((a) =>
+            [-0.5, 0.5].map((b) => new Vector3(x + a, WALL_HEIGHT, z + b).project(view.camera)),
+          ),
+        );
+        return Math.max(...points.map((p) => Math.max(Math.abs(p.x), Math.abs(p.y))));
+      };
+      for (let degrees = -360; degrees <= 360; degrees += 7) {
+        expect(reach((degrees * Math.PI) / 180), `${degrees} at ${aspect}`).toBeLessThanOrEqual(1);
+      }
+      // Once around is the front again.
+      const front = (view.place(0), view.camera.position.clone());
+      view.place(Math.PI * 2);
+      expect(view.camera.position.distanceTo(front)).toBeLessThan(1e-6);
+    }
+  });
+});
+
 describe('pickCell', () => {
   it('finds what the player sees at a point', () => {
     for (const index of [0, 8, 21, 29]) {

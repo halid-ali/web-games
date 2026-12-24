@@ -7,6 +7,10 @@ export const ICONS = {
     '<path fill="currentColor" d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',
   ),
   back: icon('<path d="M15 5l-7 7 7 7"/>'),
+  // The needle points down, to the player, when the board shows its front.
+  compass: icon(
+    '<circle cx="12" cy="12" r="10"/><g class="needle"><path class="front" d="M12 20l-3.2-8h6.4z"/><path d="M12 4l-3.2 8h6.4z"/></g>',
+  ),
   undo: icon('<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/>'),
   restart: icon('<path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/>'),
   lock: icon('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>'),

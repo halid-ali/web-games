@@ -37,6 +37,7 @@ games/crate-shift/
    │  ├─ carve.ts                  yuvarlak şekilleri küplerle doldurur (Voxel usta)
    │  ├─ worker.ts                 ustanın eklemleri ve hareketleri
    │  ├─ effects.ts                toz, kıvılcım, halka, ipucu oku
+   │  ├─ swing.ts                  döndürülen tahtanın öne dönüşü
    │  ├─ trail.ts                  gösterilmeyi bekleyen adımlar
    │  ├─ view.ts                   kamera ve dokunulan kareyi bulma
    │  ├─ plan.ts, sculpture.ts     hücrelerin yeri, şekilleri tek modelde birleştirme
@@ -193,7 +194,8 @@ flowchart LR
 - **Usta:** Her eklem bir gruptur. Eklemlerin yeri stile göre değişir ve modelin yanında durur (`rig`), hareketler ortaktır. `pose` o anki açıları yürüme ve itme ağırlıklarından hesaplar. Ağırlıklar yumuşak değiştiği için hareketler birbirine karışır, tek tek adımlar akıcı bir yürüyüşe dönüşür.
 - **Zafer dalgası** ekran kartında hesaplanır: zemin tek büyük model olduğu için parçaları JavaScript'ten oynatılamaz.
 - **Bölüm açılışı** da ekran kartında hesaplanır. Zemindeki her köşe hangi kareye ait olduğunu bilir (`cell`), kareler ustadan uzaklıklarına göre sırayla büyür. Gölgeler aynı hareketi `customDepthMaterial` ile yapar. İlk hamle `endIntro` ile her şeyi yerine koyar.
-- **Kamera:** `View.fit` her ekran oranında bütün tahtayı sığdıran uzaklığı arar.
+- **Kamera:** `View` her ekran oranında ve her yönde bütün tahtayı sığdıran uzaklığı arar. Ön görünüş hemen, diğer yönler (15 derecede bir) ilk gerektiğinde hesaplanır, aradakiler karıştırılır. Çizim alanı pencere kadar geniştir ki tahtanın yanındaki bütün boşluk dönüşe yarasın, tahta ise en fazla 696 piksel genişler.
+- **Etrafına bakmak** yalnızca kamerayı oynatır (`look`, `lookAhead`), oyunun durumuna ve yönlere dokunmaz. Öne dönüş (`Swing`) yakından 0,45, tam arkadan 1,3 saniye sürer. Dönükken yapılan hamle hemen sayılır; görüntüsü, sesi ve titreşimi tahta öne yaklaşana kadar (`wait`) bekler, yoksa sağa giden usta ekranda sola yürürdü. Usta her yönden kameraya göre geriye yaslanır ve başıyla oyuncuyu izler.
 - **Dokunma:** `pickCell` ekrandaki noktadan bir ışın gönderir, önce kasa ve duvar kutularına, sonra zemine bakar. Görünen neyse o seçilir.
 - **Pil:** Hiçbir şey olmazken saniyede en fazla 30 kare çizilir, gölgeler daha seyrek yenilenir. Bölüm listesindeyken çizim durur.
 - **`prefers-reduced-motion`** açıksa efektler, salınım ve bekleme hareketleri yoktur. Kasalar ve usta yine kayar.
@@ -225,6 +227,8 @@ flowchart LR
 ## Girdi
 
 - **Kaydırma:** 24 CSS piksel sonra yön belirlenir, adım atılır, parmak kalkana kadar başka adım atılmaz. Yön, `swipeDirection(dx, dy, eşik)` ile hesaplanır (test edilmiş).
+- **İki parmak** tahtayı döndürür: 375 piksel tam bir tur. İkinci parmak değince başlamış kaydırma iptal olur. İlk kalkan parmak dönüşü bitirir, kalan parmak adım attırmaz. Farede, tahtanın yanındaki boşluktan başlayan ya da sağ tuşla yapılan sürükleme aynı işi yapar.
+- **Trackpad**'de iki parmakla kaydırma `wheel` olayı olarak gelir ve bittiği bildirilmez. Bütün oyun ekranında dinlenir, yani imleç bir butonun üstündeyken de çalışır. Bu yüzden tahta, oyuncu pusulaya basana, hamle yapana ya da bir kareye tıklayana kadar dönük kalır (`endLook`). Tıklanan kare, dönük tahtada görünen karedir. Parmaklar kalktıktan sonra akmaya devam eden kaydırma yeni bir dönüş başlatmaz. Dönüş sürerken ya da tahta dönükken basmak adım attırmaz ve dönüşü bitirmez, çünkü trackpad duran bir parmağı tık sanabilir ([C17](/crate-shift/issues#c17)). İki parmakla tıklamak sağ tıktır: tahtada menü açılmaz, yoksa sürüklemenin bittiği duyulmaz.
 - **Dokunma:** En fazla 12 piksel oynayan ve 500 ms'den kısa süren basış dokunmadır. 12 ile 24 piksel arası yarım kalmış kaydırma sayılır ve yok sayılır.
 - **Dokunuşun anlamı** `planTap` ile bulunur (saf ve test edilmiş): boş kare yürüyüş, yandaki kasa tek itme, gerisi "ulaşılamaz".
 - **Yürüyüş** zamanlayıcıyla adım adım ilerler. Toplam süre yaklaşık 800 ms, adım başına en az 75, en fazla 150 ms. Her yeni komut zamanlayıcıyı iptal eder.
@@ -300,11 +304,12 @@ flowchart LR
 | `tools/difficulty.test.ts` | Zorluk puanı: düz giden kasalar kolay, engel olanlar zor, çözülemeyen ve çok büyük bölümler |
 | `tools/level-generator.test.ts` | Üretilen bölüm çözülebilir, aynı seed aynı bölümü verir, buzlu bölüm buz olmadan daha kolaydır |
 | `progress.test.ts` | Daha iyi skor, kilitler, kaydet / yükle, bozuk veri |
-| `ui/input.test.ts` | Kaydırma yönü ve eşik, dokunma ile kaydırmanın ayrılması |
+| `ui/input.test.ts` | Kaydırma yönü ve eşik, dokunma ile kaydırmanın ayrılması, iki parmak, fare ve trackpad ile döndürme, bildirilmeyen bırakışlar |
 | `ui/thumbnail.test.ts` | Önizleme SVG'si |
 | `theme.test.ts` | Her temanın kontrastı, renk biçimi, CSS blokları, renklerin tek dosyada kalması |
 | `settings.test.ts` | Tema, stil, ses, müzik ve ses seti kaydı, eski kayıtlar, bilinmeyen değer ve bozuk veri |
-| `render/view.test.ts` | Her bölüm üç ekran oranında kadraja sığıyor, dokunulan nokta görünen kareyi veriyor |
+| `render/view.test.ts` | Her bölüm üç ekran oranında kadraja sığıyor, dönerken de taşmıyor, dokunulan nokta görünen kareyi veriyor |
 | `render/carve.test.ts` | Küplerin sayısı, iki yanın eşitliği, kesme ve boyama |
+| `render/swing.test.ts` | Öne dönüşün süresi, taşmaması, hamlelerin ne kadar bekleyeceği |
 | `render/trail.test.ts` | Adım süresi, kaymada usta ile kasanın payı, birikince hızlanma, sırayla her kareden geçme |
 | `render/models.test.ts` | İki stil ve dört temada kasa ve usta modelleri, her hareketin geçerli olması, iterken ellerin dört yönde de kasaya değmesi, her bölümde üçgen sayısı sınırı ve parlamanın altında kalan zemin |

@@ -39,6 +39,7 @@ export function stylePreviews(themeId: ThemeId): Readonly<Record<StyleId, string
       refuseAt: -Infinity,
       cheerAt: -Infinity,
       calm: true,
+      seenFrom: 0,
     });
     worker.root.position.copy(toVector(cellAt(SAMPLE, SAMPLE.player)));
     const crate = new Mesh(world.crateShapes.plain, world.solid);

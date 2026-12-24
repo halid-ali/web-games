@@ -4,11 +4,12 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 
 <StatGrid :items="[
   { label: 'Açık', value: 1, icon: 'alert-circle', tone: 'warning' },
-  { label: 'Çözüldü', value: 15, icon: 'circle-check', tone: 'tip' },
+  { label: 'Çözüldü', value: 16, icon: 'circle-check', tone: 'tip' },
 ]" />
 
 | No | Sorun | Kaynak | Önem | Durum |
 | --- | --- | --- | --- | --- |
+| [C17](#c17) | Trackpad ile dönüş yarıda kesiliyor | Kullanıcı (Mac) | Orta | <Badge type="tip">Çözüldü</Badge> PR #25 |
 | [C16](#c16) | CI, 100 bölümle süre sınırına takılıyor | CI | Orta | <Badge type="tip">Çözüldü</Badge> PR #20 |
 | [C15](#c15) | Zor bölümler kolay çözülüyor | Kullanıcı | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #18 |
 | [C14](#c14) | Hedefin içinde koyu leke | Kullanıcı | Düşük | <Badge type="tip">Çözüldü</Badge> PR #17 |
@@ -25,6 +26,19 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 | [C3](#c3) | Test haritasında kutu ve hedef sayısı tutmuyordu | Test | Düşük | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C2](#c2) | İki bölüm baştan çözülemezdi | Çözücü | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C1](#c1) | Bir bölümde oyuncu yoktu | Ayrıştırıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #1 |
+
+## C17 · Trackpad ile dönüş yarıda kesiliyor {#c17}
+
+**Tarih:** 24 Aralık 2026 · **Önem:** Orta · **Durum:** Çözüldü (PR #25)
+
+**Belirti:** Mac'te iki parmakla tahtayı döndürürken önce sağ tık menüsü açıldı. Menü engellendikten sonra da dönüş, fare tahtanın üstüne gelince hemen bitti.
+
+**Kök neden:** Üç ayrı durum dönüşü bitiriyordu. Trackpad'in araya kattığı bir tık yeni bir hareket sayılıyor, altında tahta varsa ustayı da yürütüyordu. Parmaklar 140 ms durunca bırakılmış sayılıyordu. Basılı tutarken gelen kaydırma yok sayılıyordu.
+
+**Çözüm:** Dönüş sürerken basmak dönüşü ne bitirir ne adım attırır. Trackpad'de bitiş artık süreye bakmıyor: tahta, pusulaya basılana ya da hamle yapılana kadar dönük kalıyor. Basılı tutma ve kaydırma birbirine eklenir.
+
+> [!IMPORTANT]
+> **Ders:** Trackpad fare gibi görünür ama fare gibi davranmaz: tık, kaydırma ve duraklama iç içe gelir. Yeni bir hareket telefon, fare ve trackpad için ayrı ayrı düşünülmeli.
 
 ## C16 · CI, 100 bölümle süre sınırına takılıyor {#c16}
 

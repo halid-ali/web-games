@@ -15,6 +15,7 @@ import { THEMES, type ThemeId } from '../theme.ts';
 import { BUMP_LEAD_MS, CHEER_MS, PUSH_MS, SLIDE_MS, WALK_MS } from '../timing.ts';
 import { Effects } from './effects.ts';
 import { cellAt, planLevel, toVector, type Plan } from './plan.ts';
+import { Swing } from './swing.ts';
 import { shares, Trail } from './trail.ts';
 import { pickCell, View } from './view.ts';
 import { Worker } from './worker.ts';
@@ -42,6 +43,8 @@ const ALONG: Readonly<Record<Direction, Vector3>> = {
 };
 const FRONT = 0;
 const UNDO_MS = 120;
+/** The board never gets wider than this, however wide the window is. In CSS pixels. */
+const MAX_WIDTH = 696;
 /** Below this step time the legs would blur, so he takes longer strides instead. */
 const FASTEST_FOOT_MS = 120;
 /** While nothing happens the worker only breathes; fewer pictures save battery. */
@@ -66,6 +69,16 @@ export class BoardView {
   private crates: Crate[] = [];
   private jobs: Job[] = [];
   private hint: { crate: number; dir: Direction } | null = null;
+
+  /** How far the player has turned the board, and whether he still holds it. */
+  private spin = 0;
+  private holding = false;
+  /** The way back to the front. */
+  private swing: Swing | null = null;
+  private shownSpin = 0;
+  /** Told the angle while the board turns, and 0 once it is back at the front. */
+  onTurn: (angle: number) => void = () => undefined;
+  private spinStart = 0;
 
   private introducing = false;
   private heading = FRONT;
@@ -110,6 +123,9 @@ export class BoardView {
     this.state = state;
     this.hint = null;
     this.heading = FRONT;
+    this.spin = 0;
+    this.swing = null;
+    this.holding = false;
     this.build();
     if (!reducedMotion()) this.playIntro();
     this.resume();
@@ -182,6 +198,44 @@ export class BoardView {
     return pickCell(this.view.camera, point, this.plan, crates);
   }
 
+  /** Whether the board shows another side than its front right now. */
+  get turned(): boolean {
+    return Math.abs(this.spin) > 0.5;
+  }
+
+  /** Turns the board by this angle since the player took hold of it. */
+  look(angle: number): void {
+    this.swing = null;
+    // Taken hold of again on its way back, it goes on from there.
+    if (!this.holding) this.spinStart = this.spin;
+    this.holding = true;
+    this.spin = this.spinStart + angle;
+  }
+
+  /** Lets go of the board: it swings back to the front the short way. */
+  lookAhead(): void {
+    this.holding = false;
+    this.spin = Math.atan2(Math.sin(this.spin), Math.cos(this.spin));
+    if (reducedMotion()) this.spin = 0;
+    this.swing = this.spin ? new Swing(this.spin) : null;
+  }
+
+  /**
+   * Milliseconds until moves are shown. Seen from behind, he would walk to the left on a swipe
+   * to the right, so they wait for the front.
+   */
+  get wait(): number {
+    return this.swing?.wait ?? 0;
+  }
+
+  private swingBack(ms: number): void {
+    if (this.swing) this.spin = this.swing.advance(ms);
+    if (this.swing?.done) this.swing = null;
+    if (this.spin === this.shownSpin) return;
+    this.shownSpin = this.spin;
+    this.onTurn(this.spin);
+  }
+
   /** Lights up the cell the worker is walking to. */
   mark(cell: number): void {
     this.effects?.mark(this.floor(cell));
@@ -246,7 +300,8 @@ export class BoardView {
     const { clientWidth, clientHeight } = this.parent;
     if (!clientWidth || !clientHeight || !this.plan) return;
     this.renderer.setSize(clientWidth, clientHeight);
-    this.view.fit(this.plan, clientWidth / clientHeight);
+    const share = Math.min(1, MAX_WIDTH / clientWidth);
+    this.view.fit(this.plan, clientWidth / clientHeight, share);
     this.lastDrawn = 0;
   }
 
@@ -315,7 +370,10 @@ export class BoardView {
         if (solves) this.celebrate(crate);
       },
     });
-    if (!reducedMotion()) this.effects?.kickDust(this.floor(push.from), ALONG[push.dir]);
+    if (reducedMotion()) return;
+    const kick = () => this.effects?.kickDust(this.floor(push.from), ALONG[push.dir]);
+    if (this.wait) this.animate(1, (part) => part === 1 && kick(), this.wait);
+    else kick();
   }
 
   /** Undo of a single step: walks backwards, and takes the crate along if it was pushed. */
@@ -369,7 +427,7 @@ export class BoardView {
 
   private bump(dir: Direction, crate: number | null): void {
     this.heading = Math.atan2(ALONG[dir].x, ALONG[dir].z);
-    this.bumpAt = this.lastTime;
+    this.bumpAt = this.lastTime + this.wait;
     if (crate !== null) this.tremble(crate, dir);
   }
 
@@ -415,7 +473,7 @@ export class BoardView {
       crate.mesh.position
         .copy(home)
         .addScaledVector(along, Math.sin(t * Math.PI * 4) * 0.035 * (1 - t));
-    this.animate(240, shake, BUMP_LEAD_MS);
+    this.animate(240, shake, BUMP_LEAD_MS + this.wait);
   }
 
   /** Softens a jump to another cell. */
@@ -424,7 +482,7 @@ export class BoardView {
     this.animate(240, (t) => object.scale.setScalar(1 - 0.35 * (1 - t) ** 2 * Math.cos(t * 5)));
   }
 
-  private animate(ms: number, run: (part: number) => void, delay = 0): void {
+  private animate(ms: number, run: (part: number) => unknown, delay = 0): void {
     this.jobs.push({ ms, run, age: -delay });
   }
 
@@ -452,12 +510,14 @@ export class BoardView {
       this.jobs.length > 0 ||
       effects.busy ||
       acting ||
+      this.spin !== 0 ||
       this.walk + this.push > 0.01;
     if (!busy && now - this.lastDrawn < IDLE_FRAME_MS) return;
 
     const ms = Math.min(100, Math.max(0, now - this.lastTime));
     this.lastTime = now;
-    this.moveAlong(ms, now, calm);
+    this.swingBack(ms);
+    this.moveAlong(this.wait ? 0 : ms, now, calm);
     this.runJobs(ms);
     const waving = world.moveWave(ms);
     if (!world.moveIntro(ms) && this.jobs.length === 0) this.introducing = false;
@@ -520,6 +580,7 @@ export class BoardView {
       refuseAt: calm ? NEVER : this.refuseAt,
       cheerAt: this.cheerAt,
       calm,
+      seenFrom: this.spin,
     });
   }
 
@@ -534,13 +595,14 @@ export class BoardView {
   /** A slow sway, and with a mouse a slight turn towards it, make the depth visible. */
   private moveCamera(now: number, calm: boolean): void {
     if (calm) {
-      this.view.place();
+      this.view.place(this.spin);
       return;
     }
     const p = this.pointer;
     p.shownX += (p.x - p.shownX) * 0.05;
     p.shownY += (p.y - p.shownY) * 0.05;
     this.view.place(
+      this.spin,
       p.shownX * 0.055 + Math.sin(now / 3100) * 0.025,
       -p.shownY * 0.03 + Math.cos(now / 3900) * 0.01,
     );

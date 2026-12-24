@@ -377,11 +377,55 @@ svg {
 .board {
   flex: 1;
   min-height: 0;
-  margin: 0 12px;
+  /* Wider than the rest of the screen, so that all the space beside the board can turn it. */
+  width: calc(100vw - 24px);
+  margin: 0 calc(50% - 50vw + 12px);
   touch-action: none;
   cursor: pointer;
   position: relative;
   overflow: hidden;
+}
+
+/* Takes no space, so the board does not jump when the compass comes and goes. */
+.compass-row {
+  position: relative;
+  height: 0;
+  z-index: 1;
+}
+
+.compass {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  color: var(--text-muted);
+  animation: compass-in 0.25s ease-out;
+}
+
+.compass[hidden] {
+  display: none;
+}
+
+.compass svg {
+  width: 34px;
+  height: 34px;
+  stroke-width: 1.4;
+}
+
+.compass .needle {
+  transform-origin: 12px 12px;
+  stroke-width: 0.8;
+}
+
+.compass .front {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+@keyframes compass-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
 }
 
 .board canvas {

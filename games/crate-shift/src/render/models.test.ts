@@ -18,6 +18,7 @@ const REST: Motion = {
   refuseAt: -Infinity,
   cheerAt: -Infinity,
   calm: false,
+  seenFrom: 0,
 };
 
 function size(shape: BufferGeometry): Box3 {

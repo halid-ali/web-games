@@ -59,3 +59,7 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | Buzda ne kayar? | Usta da kaysın | **Yalnızca kasalar.** Usta da kaysa dokunulan kareye gitmek ve kaydırma başına bir adım kuralı bozulurdu | #21 |
 | Buzlu bölümlerin yeri | Zorluğa göre diğerlerinin arasına | **Sonda kendi grubu (Buzhane).** Kural kolay bölümlerle öğretiliyor, diğer bölümlerin numaraları kaymıyor | #21 |
 | Buzun rengi | Soluk beyaz | **Temaya göre orta tonda mavi, üstünde beyaz ışık çizgileri.** Beyaza yakın buzda açık renkli hedefler kayboluyordu, kontrast testi bunu denetliyor | #21 |
+| Tahtayı döndürme hareketi | Boşlukta tek parmakla kaydırmak | **İki parmak.** Boşlukta kaydırmak bugün ustayı yürütüyor ve başparmağın en rahat yeri orası. Farede çakışma olmadığı için boşluğu sürüklemek yetiyor | #25 |
+| Döndürülen tahta | Bırakıldığı açıda kalmak | **Bırakınca öne döner.** Başka açıda "sağa kaydır" nereye gider belirsiz olurdu, oyuncunun aklındaki harita da bozulurdu | #25 |
+| Trackpad'de dönük kalan tahta | Süre dolunca dönmek; imleç oynayınca dönmek; dönükken de oynamak | **Pusula butonu.** Trackpad parmakların kalktığını bildirmiyor. Pusula hem tahtanın dönük olduğunu hem önün yönünü gösteriyor. Dönükken oynamak, 45 derecede "sağ"ı belirsiz bırakırdı | #25 |
+| Dönükken yapılan hamle | Kamerayı 0,3 saniyede çevirmek | **Kamera sakin döner, adım onu bekler.** Hızlı dönüş yön duygusunu bozuyordu. Bedeli: tam arkadan bakarken ilk adım yaklaşık bir saniye geç görünüyor | #25 |

@@ -28,6 +28,8 @@ export interface Motion {
   readonly refuseAt: number;
   readonly cheerAt: number;
   readonly calm: boolean;
+  /** Where the camera stands around the board: 0 is the front. */
+  readonly seenFrom: number;
 }
 
 const BUMP_MS = 460;
@@ -146,7 +148,8 @@ export class Worker {
       this.shins[i]!.rotation.x = bend * 0.95 * moving + push * 0.18;
     });
     this.body.position.y = 0;
-    const turn = this.root.rotation.y;
+    // Away from the camera, wherever it is.
+    const turn = this.root.rotation.y - m.seenFrom;
     this.lean.quaternion.setFromAxisAngle(
       AXIS.set(Math.cos(turn), 0, Math.sin(turn)),
       LEAN * (1 - push * PUSH_UPRIGHT),
@@ -179,7 +182,8 @@ export class Worker {
     this.helmet.rotation.x = this.rig.helmet.tilt;
     const blink = !calm && now % 3300 < 120 ? 0.12 : 1;
     for (const eye of this.eyes) eye.scale.y = blink;
-    if (!calm) this.wait(now, idle);
+    if (m.seenFrom) this.watch(m.seenFrom - this.root.rotation.y, m.seenFrom, idle);
+    else if (!calm) this.wait(now, idle);
 
     const bump = within(now, m.bumpAt, BUMP_MS);
     if (bump !== null) this.bump(bump);
@@ -187,6 +191,16 @@ export class Worker {
     if (refuse !== null) this.refuse(refuse);
     const cheer = within(now, m.cheerAt, CHEER_MS);
     if (cheer !== null && !calm) this.cheer(cheer, now);
+  }
+
+  /** Follows the player with his eyes while the board turns, as far as his neck goes. */
+  private watch(angle: number, spin: number, idle: number): void {
+    const side = Math.atan2(Math.sin(angle), Math.cos(angle));
+    // Behind his back he looks ahead again, instead of snapping from one side to the other.
+    const reach = Math.min(1, (Math.PI - Math.abs(side)) / 0.8);
+    const turned = MathUtils.clamp(side, -1.15, 1.15) * reach * idle;
+    // Starts and ends softly near the front.
+    this.head.rotation.y += turned * Math.min(1, Math.abs(Math.sin(spin / 2)) * 4);
   }
 
   /** Looks around now and then, and straightens his helmet. */

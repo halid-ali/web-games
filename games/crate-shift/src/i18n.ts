@@ -21,6 +21,7 @@ const en = {
   score: (moves: number, pushes: number) =>
     `${moves} ${moves === 1 ? 'move' : 'moves'} · ${pushes} ${pushes === 1 ? 'push' : 'pushes'}`,
   undo: 'Undo',
+  toFront: 'Back to the front',
   restart: 'Restart',
   hint: 'Hint',
   hintPush: {
@@ -32,8 +33,9 @@ const en = {
   hintStuck: (undos: number) =>
     `No way to solve it from here. Undo ${undos} ${undos === 1 ? 'time' : 'times'}`,
   locked: 'Locked',
-  hintTouch: 'Tap to walk · Swipe to push',
-  hintKeys: 'Click to walk · Arrow keys or WASD · Z undo · R restart · H hint',
+  hintTouch: 'Tap: walk · Swipe: push · 2 fingers: look',
+  hintKeys:
+    'Click to walk · Arrow keys or WASD · Z undo · R restart · H hint · Two fingers or drag beside the board to look around',
   solved: 'Level solved',
   stars: (n: number) => `${n} of 3 stars`,
   starTotal: (stars: number, total: number) => `${stars} of ${total} stars`,
@@ -85,6 +87,7 @@ const tr: Strings = {
   pushes: 'İtme',
   score: (moves, pushes) => `${moves} hamle · ${pushes} itme`,
   undo: 'Geri al',
+  toFront: 'Öne dön',
   restart: 'Baştan',
   hint: 'İpucu',
   hintPush: {
@@ -95,8 +98,9 @@ const tr: Strings = {
   },
   hintStuck: (undos) => `Buradan çözülemez. ${undos} kez geri al`,
   locked: 'Kilitli',
-  hintTouch: 'Dokun: yürü · Kaydır: it',
-  hintKeys: 'Tıkla: yürü · Ok tuşları veya WASD · Z geri al · R baştan · H ipucu',
+  hintTouch: 'Dokun: yürü · Kaydır: it · 2 parmak: bak',
+  hintKeys:
+    'Tıkla: yürü · Ok tuşları veya WASD · Z geri al · R baştan · H ipucu · İki parmak ya da boşluğu sürükle: etrafına bak',
   solved: 'Bölüm tamam',
   stars: (n) => `3 yıldızdan ${n}`,
   starTotal: (stars, total) => `${total} yıldızdan ${stars}`,
