@@ -7,7 +7,7 @@ so they can later ship to app stores.
 
 | Game                                          | Status                                        |
 | --------------------------------------------- | --------------------------------------------- |
-| **Crate Shift**: push every crate onto a goal | Playable: 105 levels, touch and keyboard, PWA |
+| **Crate Shift**: push every crate onto a goal | Playable: 120 levels, touch and keyboard, PWA |
 
 ## Layout
 

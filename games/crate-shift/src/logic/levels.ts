@@ -1442,6 +1442,61 @@ const SOURCES: readonly {
 #########`,
   },
   {
+    id: 'cs-106',
+    name: 'Slippery Step',
+    bestMoves: 34,
+    map: `
+#####
+#@ .###
+#* ~~~#
+#  ~~~#
+# $~~##
+###  #
+  ####`,
+  },
+  {
+    id: 'cs-107',
+    name: 'Cold Start',
+    bestMoves: 40,
+    map: `
+########
+#    . ##
+# ~~~ $@#
+# ~~~####
+#  ###
+#* #
+#  #
+####`,
+  },
+  {
+    id: 'cs-108',
+    name: 'Frozen Yard',
+    bestMoves: 43,
+    map: `
+######
+#@ * #
+# $  #
+##~~~###
+# ~#~  #
+#.~~~# #
+#    $.#
+########`,
+  },
+  {
+    id: 'cs-109',
+    name: 'Icicle',
+    bestMoves: 54,
+    map: `
+###
+#.#####
+# $   #
+# ~~~~##
+##~~~~ #
+#+$~~# #
+##   * #
+ #######`,
+  },
+  {
     id: 'cs-104',
     name: 'Thin Ice',
     bestMoves: 64,
@@ -1456,6 +1511,33 @@ const SOURCES: readonly {
  #####`,
   },
   {
+    id: 'cs-110',
+    name: 'Black Ice',
+    bestMoves: 70,
+    map: `
+ #####
+ #  .#
+##   #
+#@$$###
+#~o$  #
+#~~~  #
+##o~ ##
+ #####`,
+  },
+  {
+    id: 'cs-111',
+    name: 'Frost Line',
+    bestMoves: 78,
+    map: `
+  #####
+ ##o~~#
+ # ~ ~#
+## o~~#
+#@$$  #
+#  .$ #
+#######`,
+  },
+  {
     id: 'cs-105',
     name: 'Cold Feet',
     bestMoves: 101,
@@ -1468,6 +1550,137 @@ const SOURCES: readonly {
 #.$$  #
 #     #
 #######`,
+  },
+  {
+    id: 'cs-112',
+    name: 'Snowed In',
+    bestMoves: 83,
+    map: `
+ ####
+ #@ #
+ #  ####
+##$ ##.#
+# $~~~ #
+#  ~$~ #
+## ~~o #
+ ## .  #
+  ######`,
+  },
+  {
+    id: 'cs-113',
+    name: 'Cold Shoulder',
+    bestMoves: 98,
+    map: `
+#######
+#  #@ #
+#  $  #
+# $~~ #
+## ~~o#
+ #*#~~#
+ #.   #
+ ######`,
+  },
+  {
+    id: 'cs-114',
+    name: 'Glacier',
+    bestMoves: 94,
+    map: `
+ ####
+##@ ##
+# $$.#
+# $ *##
+# ~~~~#
+##~o ~#
+ # ~o~#
+ ######`,
+  },
+  {
+    id: 'cs-115',
+    name: 'Deep Freeze',
+    bestMoves: 109,
+    map: `
+######
+#  ~~#
+#  ~~#
+## oo#
+#   $##
+#   $+#
+###$  #
+  # # #
+  #   #
+  #####`,
+  },
+  {
+    id: 'cs-116',
+    name: 'Slip Knot',
+    bestMoves: 104,
+    map: `
+    #####
+ ####  .#
+ #   $ ##
+##  $#  #
+#@# ~~o #
+#  $~~~ #
+#   #o~ #
+#########`,
+  },
+  {
+    id: 'cs-117',
+    name: 'Ice Breaker',
+    bestMoves: 132,
+    map: `
+ #######
+ #~~o  #
+##~~~  #
+#@$~~ $#
+# $ #  #
+#  #. .#
+########`,
+  },
+  {
+    id: 'cs-118',
+    name: 'Whiteout',
+    bestMoves: 123,
+    map: `
+####
+#@ ###
+#$$. #
+#. ~~##
+# $o~~#
+#$ ~~~#
+#.    #
+#  #  #
+#######`,
+  },
+  {
+    id: 'cs-119',
+    name: 'Polar Night',
+    bestMoves: 147,
+    map: `
+#######
+#@ ~~~###
+#  ~~~  #
+##$~o   #
+#  # #  #
+#  $$.###
+#   . #
+#######`,
+  },
+  {
+    id: 'cs-120',
+    name: 'Absolute Zero',
+    bestMoves: 142,
+    map: `
+ #######
+ #  #@ #
+ #   $.#
+## $.###
+#    #
+# *# ##
+# $~o~#
+## ~ ~#
+ # ~~~#
+ ######`,
   },
 ];
 
@@ -1495,5 +1708,5 @@ export const CHAPTERS: readonly { readonly id: ChapterId; readonly count: number
   { id: 'expert', count: 25 },
   { id: 'master', count: 25 },
   { id: 'legend', count: 20 },
-  { id: 'iceHouse', count: 5 },
+  { id: 'iceHouse', count: 20 },
 ];

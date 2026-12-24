@@ -29,7 +29,7 @@ games/crate-shift/
    │  ├─ path.ts                   en kısa yürüyüş, dokunuşun anlamı
    │  ├─ solver.ts                 BFS çözücü, ölü kareler, en az hamle
    │  ├─ stars.ts                  hamle sayısından yıldız
-   │  └─ levels.ts                 105 bölüm, altı grup
+   │  └─ levels.ts                 120 bölüm, altı grup
    ├─ render/
    │  ├─ board-view.ts             tahtanın dışarıya açık yüzü: göster, güncelle, dokunulan kare
    │  ├─ world.ts                  zemin, ışık, malzemeler, zafer dalgası
