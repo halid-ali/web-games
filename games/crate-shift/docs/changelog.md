@@ -8,6 +8,10 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 24 Aralık · PR #17 · Hedefin içindeki leke
+
+- 10. ve 16. bölümde bazı hedeflerin içinde görünen koyu, tırtıklı leke giderildi ([C14](issues.md#c14)).
+
 ### 22 Aralık · PR #16 · Atmosfer: arka plan, açılış ve müzik
 
 - **Yaşayan arka planlar:** Gece'de yıldızlar ve kayan yıldız, Depo'da ışık huzmelerinde toz, Gündüz'de bulut gölgeleri, Orman'da ağaçlar ve ateş böcekleri.
