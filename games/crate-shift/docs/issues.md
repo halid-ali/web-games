@@ -4,11 +4,12 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 
 <StatGrid :items="[
   { label: 'Açık', value: 1, icon: 'alert-circle', tone: 'warning' },
-  { label: 'Çözüldü', value: 14, icon: 'circle-check', tone: 'tip' },
+  { label: 'Çözüldü', value: 15, icon: 'circle-check', tone: 'tip' },
 ]" />
 
 | No | Sorun | Kaynak | Önem | Durum |
 | --- | --- | --- | --- | --- |
+| [C16](#c16) | CI, 100 bölümle süre sınırına takılıyor | CI | Orta | <Badge type="tip">Çözüldü</Badge> PR #20 |
 | [C15](#c15) | Zor bölümler kolay çözülüyor | Kullanıcı | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #18 |
 | [C14](#c14) | Hedefin içinde koyu leke | Kullanıcı | Düşük | <Badge type="tip">Çözüldü</Badge> PR #17 |
 | [C13](#c13) | Son kasanın efektleri görünmüyor | Tarayıcı testi | Orta | <Badge type="tip">Çözüldü</Badge> PR #10 |
@@ -24,6 +25,19 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 | [C3](#c3) | Test haritasında kutu ve hedef sayısı tutmuyordu | Test | Düşük | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C2](#c2) | İki bölüm baştan çözülemezdi | Çözücü | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C1](#c1) | Bir bölümde oyuncu yoktu | Ayrıştırıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #1 |
+
+## C16 · CI, 100 bölümle süre sınırına takılıyor {#c16}
+
+**Tarih:** 24 Aralık 2026 · **Önem:** Orta · **Durum:** Çözüldü (PR #20)
+
+**Belirti:** PR #19'un CI'ı geçti, merge sonrası `main` üzerindeki aynı testler `Test timed out in 5000ms` ile kırıldı. Yayın etkilenmedi.
+
+**Kök neden:** `models.test.ts` içindeki iki test bütün bölümlerin 3D zeminini tek testte kuruyordu. 100 bölümle bilgisayarda 2,5 saniye, CI'da 5 saniyenin biraz altı ya da üstü sürüyordu. Sonuç, makinenin o anki hızına kalmıştı.
+
+**Çözüm:** Bölümleri dolaşan ağır testler `it.each` ile bölüm başına ayrıldı, zemin bölüm ve stil başına bir kez kuruluyor. En uzun test bilgisayarda 0,6 saniye. Süre sınırı değişmedi.
+
+> [!IMPORTANT]
+> **Ders:** Bütün bölümleri tek testte dolaşmayın, `it.each` kullanın. Yoksa her yeni bölüm testi süre sınırına yaklaştırır.
 
 ## C15 · Zor bölümler kolay çözülüyor {#c15}
 

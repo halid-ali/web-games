@@ -8,6 +8,10 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 24 Aralık · PR #20 · Testler bölüm başına
+
+- Bütün bölümleri tek seferde dolaşan testler bölüm başına ayrıldı. CI artık yavaş bir makinede süre sınırına takılmıyor ([C16](issues.md#c16)). Oyunda değişiklik yok.
+
 ### 24 Aralık · PR #19 · 100 bölüm
 
 - **40 yeni bölüm:** Toplam 100. Çoğu Usta ve yeni Büyük Usta grubunda, beşi Efsane'de. 31'den sonraki bölümlerin numaraları değişti, kayıtlı skorlar korunuyor.

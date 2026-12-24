@@ -41,38 +41,30 @@ describe('models', () => {
     world.dispose();
   });
 
-  it.each(STYLE_IDS)('%s keeps the floor below the shine of the goals', (style) => {
-    // Rough walls lean over the edge of a cell, so only the middle of it counts.
-    const inside = 0.4;
-    for (const { id, level } of LEVELS) {
-      const plan = planLevel(level);
+  // One test per level, so the time limit of a test does not depend on the number of levels.
+  it.each(LEVELS.map((l) => [l.id, l.level] as const))('%s has a sound ground', (_, level) => {
+    const plan = planLevel(level);
+    for (const style of STYLE_IDS) {
       const out = surfaces();
       builderFor(style).ground(plan, THEMES.forest, out);
-      const points = out.matte.build().getAttribute('position');
+      const matte = out.matte.build().getAttribute('position');
+      const glow = out.glow.build().getAttribute('position');
+      // Light enough for phones.
+      expect((matte.count + glow.count) / 3, style).toBeLessThan(40_000);
+
+      // The floor stays below the shine of the goals, with a little air between the two, or
+      // they flicker into each other. Rough walls lean over the edge of a cell, so only the
+      // middle of it counts.
+      const inside = 0.4;
       let top = -Infinity;
       for (const { x, z } of plan.floor) {
-        for (let i = 0; i < points.count; i++) {
-          const away = Math.max(Math.abs(points.getX(i) - x), Math.abs(points.getZ(i) - z));
-          if (away < inside) top = Math.max(top, points.getY(i));
+        for (let i = 0; i < matte.count; i++) {
+          const away = Math.max(Math.abs(matte.getX(i) - x), Math.abs(matte.getZ(i) - z));
+          if (away < inside) top = Math.max(top, matte.getY(i));
         }
       }
-      expect(top, id).toBeGreaterThan(-0.1);
-      // A little air between the two, or they flicker into each other.
-      expect(top, id).toBeLessThan(HALO_HEIGHT - 0.005);
-    }
-  });
-
-  it('stays light enough for phones on every level', () => {
-    for (const { id, level } of LEVELS) {
-      for (const style of STYLE_IDS) {
-        const out = surfaces();
-        builderFor(style).ground(planLevel(level), THEMES.forest, out);
-        const triangles =
-          (out.matte.build().getAttribute('position').count +
-            out.glow.build().getAttribute('position').count) /
-          3;
-        expect(triangles, `${id} ${style}`).toBeLessThan(40_000);
-      }
+      expect(top, style).toBeGreaterThan(-0.1);
+      expect(top, style).toBeLessThan(HALO_HEIGHT - 0.005);
     }
   });
 

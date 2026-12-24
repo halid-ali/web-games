@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { PositionGraph, rateLevel } from './difficulty.ts';
 import { LEVELS } from '../src/logic/levels.ts';
 import { parseLevel } from '../src/logic/level.ts';
-import { solve } from '../src/logic/solver.ts';
 
 describe('rateLevel', () => {
   it('sees no difficulty in crates that go straight to their goals', () => {
@@ -17,12 +16,6 @@ describe('rateLevel', () => {
     const { detour, switches } = rateLevel(LEVELS.find((l) => l.id === 'cs-15')!.level);
     expect(detour).toBeGreaterThan(0);
     expect(switches).toBeGreaterThan(4);
-  });
-
-  it('agrees with the solver on the fewest pushes', () => {
-    for (const { id, level } of LEVELS.slice(0, 15)) {
-      expect(rateLevel(level).pushes, id).toBe(solve(level)!.pushes);
-    }
   });
 
   it('refuses levels that cannot be solved', () => {
