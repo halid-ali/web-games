@@ -34,7 +34,7 @@ const en = {
   locked: 'Locked',
   hintTouch: 'Tap: walk · Swipe: push · 2 fingers: look',
   hintKeys:
-    'Click to walk · Arrow keys or WASD · Z undo · R restart · H hint · Drag beside the board to look around',
+    'Click to walk · Arrow keys or WASD · Z undo · R restart · H hint · Two fingers or drag beside the board to look around',
   solved: 'Level solved',
   stars: (n: number) => `${n} of 3 stars`,
   starTotal: (stars: number, total: number) => `${stars} of ${total} stars`,
@@ -98,7 +98,7 @@ const tr: Strings = {
   locked: 'Kilitli',
   hintTouch: 'Dokun: yürü · Kaydır: it · 2 parmak: bak',
   hintKeys:
-    'Tıkla: yürü · Ok tuşları veya WASD · Z geri al · R baştan · H ipucu · Boşluğu sürükle: etrafına bak',
+    'Tıkla: yürü · Ok tuşları veya WASD · Z geri al · R baştan · H ipucu · İki parmak ya da boşluğu sürükle: etrafına bak',
   solved: 'Bölüm tamam',
   stars: (n) => `3 yıldızdan ${n}`,
   starTotal: (stars, total) => `${total} yıldızdan ${stars}`,

@@ -43,6 +43,12 @@ const TAP_MS = 500;
 
 /** Radians per CSS pixel: a drag across a phone turns the board once around. */
 const LOOK_SPEED = (Math.PI * 2) / 375;
+/** A trackpad reports longer ways than a finger, and goes on a little after the fingers lift. */
+const WHEEL_SPEED = (Math.PI * 2) / 900;
+/** Slower than this per event is only the end of that, and no reason to keep the board turned. */
+const WHEEL_REST = 3;
+/** Nobody reports the end of a scroll gesture, so a short silence has to do. */
+const WHEEL_END_MS = 140;
 
 export interface PointerHandlers {
   onSwipe(dir: Direction): void;
@@ -66,8 +72,8 @@ interface Finger {
  *
  * A short press that stays in place is a tap and reports where it was.
  *
- * Two fingers turn the board to look at it from another side. With a mouse, a drag that
- * starts beside the board does the same.
+ * Two fingers turn the board to look at it from another side, on a trackpad as well. With a
+ * mouse, a drag that starts beside the board or uses the right button does the same.
  */
 export function bindPointer(
   el: HTMLElement,
@@ -77,13 +83,18 @@ export function bindPointer(
   let start: { x: number; y: number; id: number; at: number; done: boolean } | null = null;
   const fingers = new Map<number, Finger>();
   let looking = false;
+  let scrolled = 0;
+  let scrollEnd: ReturnType<typeof setTimeout> | undefined;
   const endLook = () => {
     if (looking) onLookEnd();
     looking = false;
   };
 
   const down = (e: PointerEvent) => {
-    if (e.button !== 0) return;
+    const mouse = e.pointerType === 'mouse';
+    // Two fingers that click a trackpad count as the right button.
+    const right = mouse && e.button === 2;
+    if (e.button !== 0 && !right) return;
     const { clientX: x, clientY: y } = e;
     // Only the first finger is primary, so any others left in the list were lost on the way.
     if (e.isPrimary) {
@@ -93,8 +104,9 @@ export function bindPointer(
     // What the first finger did until the second one came is not part of the turn.
     for (const [id, finger] of fingers) fingers.set(id, { startX: finger.x, x: finger.x });
     fingers.set(e.pointerId, { startX: x, x });
+    clearTimeout(scrollEnd);
     el.setPointerCapture(e.pointerId);
-    if (fingers.size > 1 || (e.pointerType === 'mouse' && isFree(x, y))) {
+    if (fingers.size > 1 || right || (mouse && isFree(x, y))) {
       looking = true;
       start = null;
       return;
@@ -102,6 +114,11 @@ export function bindPointer(
     start = { x, y, id: e.pointerId, at: e.timeStamp, done: false };
   };
   const move = (e: PointerEvent) => {
+    // The button was let go where nobody told us, for example over a menu.
+    if (e.pointerType === 'mouse' && e.buttons === 0) {
+      cancel(e);
+      return;
+    }
     const finger = fingers.get(e.pointerId);
     if (finger) finger.x = e.clientX;
     if (looking) {
@@ -134,14 +151,38 @@ export function bindPointer(
     if (start && e.pointerId === start.id) start = null;
   };
 
+  const wheel = (e: WheelEvent) => {
+    // Pinching arrives as a wheel with ctrl and stays what it is: zooming the page.
+    if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    // Otherwise the browser would go back a page.
+    e.preventDefault();
+    if (fingers.size || Math.abs(e.deltaX) < WHEEL_REST) return;
+    if (!looking) scrolled = 0;
+    looking = true;
+    scrolled += e.deltaX;
+    onLook(scrolled * WHEEL_SPEED);
+    clearTimeout(scrollEnd);
+    scrollEnd = setTimeout(endLook, WHEEL_END_MS);
+  };
+  /** The menu would cover the board and swallow the end of the drag. */
+  const menu = (e: Event) => e.preventDefault();
+
   el.addEventListener('pointerdown', down);
   el.addEventListener('pointermove', move);
   el.addEventListener('pointerup', up);
   el.addEventListener('pointercancel', cancel);
+  // Comes after every end, also after those that were never reported otherwise.
+  el.addEventListener('lostpointercapture', cancel);
+  el.addEventListener('wheel', wheel, { passive: false });
+  el.addEventListener('contextmenu', menu);
   return () => {
     el.removeEventListener('pointerdown', down);
     el.removeEventListener('pointermove', move);
     el.removeEventListener('pointerup', up);
     el.removeEventListener('pointercancel', cancel);
+    el.removeEventListener('lostpointercapture', cancel);
+    el.removeEventListener('wheel', wheel);
+    el.removeEventListener('contextmenu', menu);
+    clearTimeout(scrollEnd);
   };
 }

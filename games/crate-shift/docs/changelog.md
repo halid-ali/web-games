@@ -10,7 +10,7 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ### 24 Aralık · PR #25 · Etrafına bak
 
-- **Tahta 360 derece dönüyor:** Telefonda iki parmakla, bilgisayarda tahtanın yanındaki boşluğu sürükleyerek. Bırakınca öne geliyor.
+- **Tahta 360 derece dönüyor:** Telefonda ve trackpad'de iki parmakla kaydırarak, fareyle tahtanın yanındaki boşluğu sürükleyerek. Bırakınca öne geliyor.
 - Dönerken madenci başıyla seni izliyor.
 - Tek parmakla oynama aynı, yönler hiç değişmiyor.
 

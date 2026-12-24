@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { bindPointer, swipeDirection } from './input.ts';
 
 describe('swipeDirection', () => {
@@ -17,8 +17,7 @@ describe('swipeDirection', () => {
 describe('bindPointer', () => {
   type Touch = [type: string, id: number, x: number, at?: number];
 
-  /** Plays pointer events along the x axis and returns what they were taken for. */
-  function play(events: Touch[], pointerType = 'touch', free = false): string[] {
+  function listen(free = false) {
     const el = Object.assign(new EventTarget(), { setPointerCapture: () => undefined });
     const seen: string[] = [];
     bindPointer(el as unknown as HTMLElement, {
@@ -28,21 +27,32 @@ describe('bindPointer', () => {
       onLookEnd: () => seen.push('front'),
       isFree: () => free,
     });
+    /** Returns whether the browser may still do what it would do by itself. */
+    const send = (type: string, values: object) => {
+      const event = new Event(type, { cancelable: true });
+      for (const [key, value] of Object.entries(values)) {
+        Object.defineProperty(event, key, { value });
+      }
+      return el.dispatchEvent(event);
+    };
+    return { seen, send };
+  }
+
+  /** Plays pointer events along the x axis and returns what they were taken for. */
+  function play(events: Touch[], pointerType = 'touch', free = false, button = 0): string[] {
+    const { seen, send } = listen(free);
     for (const [type, pointerId, clientX, timeStamp = 0] of events) {
-      const event = new Event(`pointer${type}`);
-      const values = {
+      const names: Record<string, string> = { lost: 'lostpointercapture', hover: 'pointermove' };
+      send(names[type] ?? `pointer${type}`, {
         clientX,
         clientY: 0,
         pointerId,
         pointerType,
         isPrimary: pointerId === 1,
-        button: 0,
+        button,
+        buttons: type === 'hover' ? 0 : 1,
         timeStamp,
-      };
-      for (const [key, value] of Object.entries(values)) {
-        Object.defineProperty(event, key, { value });
-      }
-      el.dispatchEvent(event);
+      });
     }
     return seen;
   }
@@ -116,5 +126,54 @@ describe('bindPointer', () => {
     expect(play(drag, 'mouse', true)).toEqual(['look -72', 'front']);
     expect(play(drag, 'mouse', false)).toEqual(['right']);
     expect(play(drag, 'touch', true)).toEqual(['right']);
+  });
+
+  it('turns the board with the right button too, which is two fingers clicking a trackpad', () => {
+    const drag: Touch[] = [
+      ['down', 1, 0],
+      ['move', 1, 75],
+      ['lost', 1, 75],
+    ];
+    expect(play([...drag, ...drag], 'mouse', false, 2)).toEqual([
+      'look -72',
+      'front',
+      'look -72',
+      'front',
+    ]);
+    // The button came up where nobody reported it, then the mouse moves on.
+    const unnoticed: Touch[] = [
+      ['down', 1, 0],
+      ['move', 1, 75],
+      ['hover', 1, 300],
+      ['hover', 1, 400],
+    ];
+    expect(play(unnoticed, 'mouse', false, 2)).toEqual(['look -72', 'front']);
+    // No menu, or it would cover the board and swallow the end of the drag.
+    expect(listen().send('contextmenu', {})).toBe(false);
+  });
+
+  it('turns the board with two fingers on a trackpad until they rest', () => {
+    vi.useFakeTimers();
+    const { seen, send } = listen();
+    const scroll = (deltaX: number, deltaY = 0, ctrlKey = false) =>
+      send('wheel', { deltaX, deltaY, ctrlKey });
+    expect(scroll(100)).toBe(false);
+    vi.advanceTimersByTime(100);
+    scroll(125);
+    vi.advanceTimersByTime(100);
+    // The trackpad rolls out: these keep neither the board turned nor the page from staying.
+    expect(scroll(1)).toBe(false);
+    vi.advanceTimersByTime(60);
+    scroll(1);
+    expect(seen).toEqual(['look 40', 'look 90', 'front']);
+    // The next time starts anew.
+    scroll(-100);
+    vi.advanceTimersByTime(200);
+    expect(seen.slice(3)).toEqual(['look -40', 'front']);
+    // Scrolling up and down and pinching are none of our business.
+    expect(scroll(5, 80)).toBe(true);
+    expect(scroll(50, 0, true)).toBe(true);
+    expect(seen).toHaveLength(5);
+    vi.useRealTimers();
   });
 });

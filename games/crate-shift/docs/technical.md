@@ -226,7 +226,8 @@ flowchart LR
 ## Girdi
 
 - **Kaydırma:** 24 CSS piksel sonra yön belirlenir, adım atılır, parmak kalkana kadar başka adım atılmaz. Yön, `swipeDirection(dx, dy, eşik)` ile hesaplanır (test edilmiş).
-- **İki parmak** tahtayı döndürür: 375 piksel tam bir tur. İkinci parmak değince başlamış kaydırma iptal olur. İlk kalkan parmak dönüşü bitirir, kalan parmak adım attırmaz. Farede, tahtanın yanındaki boşluktan başlayan sürükleme aynı işi yapar.
+- **İki parmak** tahtayı döndürür: 375 piksel tam bir tur. İkinci parmak değince başlamış kaydırma iptal olur. İlk kalkan parmak dönüşü bitirir, kalan parmak adım attırmaz. Farede, tahtanın yanındaki boşluktan başlayan ya da sağ tuşla yapılan sürükleme aynı işi yapar.
+- **Trackpad**'de iki parmakla kaydırma `wheel` olayı olarak gelir ve bittiği bildirilmez. 140 ms sessizlik dönüşü bitirir, parmaklar kalktıktan sonraki yavaş kuyruk sayılmaz. İki parmakla tıklamak sağ tıktır: tahtada menü açılmaz, yoksa sürüklemenin bittiği duyulmaz.
 - **Dokunma:** En fazla 12 piksel oynayan ve 500 ms'den kısa süren basış dokunmadır. 12 ile 24 piksel arası yarım kalmış kaydırma sayılır ve yok sayılır.
 - **Dokunuşun anlamı** `planTap` ile bulunur (saf ve test edilmiş): boş kare yürüyüş, yandaki kasa tek itme, gerisi "ulaşılamaz".
 - **Yürüyüş** zamanlayıcıyla adım adım ilerler. Toplam süre yaklaşık 800 ms, adım başına en az 75, en fazla 150 ms. Her yeni komut zamanlayıcıyı iptal eder.
@@ -302,7 +303,7 @@ flowchart LR
 | `tools/difficulty.test.ts` | Zorluk puanı: düz giden kasalar kolay, engel olanlar zor, çözülemeyen ve çok büyük bölümler |
 | `tools/level-generator.test.ts` | Üretilen bölüm çözülebilir, aynı seed aynı bölümü verir, buzlu bölüm buz olmadan daha kolaydır |
 | `progress.test.ts` | Daha iyi skor, kilitler, kaydet / yükle, bozuk veri |
-| `ui/input.test.ts` | Kaydırma yönü ve eşik, dokunma ile kaydırmanın ayrılması, iki parmak ve fareyle döndürme |
+| `ui/input.test.ts` | Kaydırma yönü ve eşik, dokunma ile kaydırmanın ayrılması, iki parmak, fare ve trackpad ile döndürme, bildirilmeyen bırakışlar |
 | `ui/thumbnail.test.ts` | Önizleme SVG'si |
 | `theme.test.ts` | Her temanın kontrastı, renk biçimi, CSS blokları, renklerin tek dosyada kalması |
 | `settings.test.ts` | Tema, stil, ses, müzik ve ses seti kaydı, eski kayıtlar, bilinmeyen değer ve bozuk veri |
