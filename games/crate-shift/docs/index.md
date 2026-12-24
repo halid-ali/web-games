@@ -8,7 +8,7 @@ Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **i
 
 <StatGrid :items="[
   { label: 'Bölüm', value: 120, icon: 'grid-dots', tone: 'brand' },
-  { label: 'Test', value: 618, icon: 'flask', tone: 'tip' },
+  { label: 'Test', value: 628, icon: 'flask', tone: 'tip' },
   { label: 'Çözülen sorun', value: 12, icon: 'circle-check', tone: 'tip' },
   { label: 'Açık sorun', value: 1, icon: 'alert-circle', tone: 'warning' },
 ]" />
@@ -19,7 +19,7 @@ Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **i
   { title: 'Yol haritası', text: 'Sıradaki işler: cihaz testleri, zorluk ayarı, yeni bölümler.', link: '/crate-shift/roadmap', icon: 'map' },
   { title: 'Değişiklikler', text: 'PR #1 ile #16 arasında oyuna neler eklendi.', link: '/crate-shift/changelog', icon: 'history' },
   { title: 'Sorunlar', text: 'Kaydırma, kontrast, navigasyon ve diğerleri: neden ve çözüm.', link: '/crate-shift/issues', icon: 'bug' },
-  { title: 'Tasarım', text: 'Dört renk teması, iki 3D stil, kasklı usta, efektler ve seçilen taslaklar.', link: '/crate-shift/design', icon: 'palette' },
+  { title: 'Tasarım', text: 'Dört renk teması, iki 3D stil, madenci usta, efektler ve seçilen taslaklar.', link: '/crate-shift/design', icon: 'palette' },
   { title: 'Teknik yapı', text: 'Katmanlar, veri akışı, çözücü, çizim ve kayıt.', link: '/crate-shift/technical', icon: 'cpu' },
   { title: 'Bölümler', text: '120 bölümün listesi, zorluk puanı ve tasarım kuralları.', link: '/crate-shift/levels', icon: 'grid-dots' },
 ]" />
@@ -37,7 +37,7 @@ Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **i
 
 ## Özellikler
 
-- 3D tahta, iki stil: Low-poly ve Voxel. Oyuncu, baretli bir usta.
+- 3D tahta, iki stil: Low-poly ve Voxel. Oyuncu, ak sakallı ve baretli bir madenci.
 - Her temanın kendi yaşayan arka planı. Bölümler açılırken kare kare kuruluyor.
 - Altı grupta 120 özgün bölüm. Her grubun çözülmemiş ilk üç bölümü hep açık.
 - Buz: itilen kasa, bir engele çarpana ya da buz bitene kadar kayar.

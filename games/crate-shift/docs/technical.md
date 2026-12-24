@@ -188,7 +188,7 @@ flowchart LR
 - **Modeller kodla kurulur**, dosya yoktur. `Sculpture` yüzlerce küçük renkli şekli tek modelde birleştirir. Böylece bir bölüm, gölgeler dahil, yaklaşık 40 çizim çağrısıyla çizilir. `Voxels` iki küp arasında kalan, hiç görünmeyecek yüzleri atlar.
 - **Durum önde, görüntü arkada:** Sayaçlar ve sesler hamleyi hemen gösterir. Görüntü, `Trail` içinde bekleyen adımları sırayla oynatır; adım birikirse hızlanır. Girdi bu yüzden hiç beklemez, usta da her kareden geçer.
 - **Kayma** tek bir adımdır. `shares` adımın ne kadarında ustanın, ne kadarında yalnız kasanın ilerlediğini hesaplar.
-- **Usta:** Her eklem bir gruptur. `pose` o anki açıları yürüme ve itme ağırlıklarından hesaplar. Ağırlıklar yumuşak değiştiği için hareketler birbirine karışır, tek tek adımlar akıcı bir yürüyüşe dönüşür.
+- **Usta:** Her eklem bir gruptur. Eklemlerin yeri stile göre değişir ve modelin yanında durur (`rig`), hareketler ortaktır. `pose` o anki açıları yürüme ve itme ağırlıklarından hesaplar. Ağırlıklar yumuşak değiştiği için hareketler birbirine karışır, tek tek adımlar akıcı bir yürüyüşe dönüşür.
 - **Zafer dalgası** ekran kartında hesaplanır: zemin tek büyük model olduğu için parçaları JavaScript'ten oynatılamaz.
 - **Bölüm açılışı** da ekran kartında hesaplanır. Zemindeki her köşe hangi kareye ait olduğunu bilir (`cell`), kareler ustadan uzaklıklarına göre sırayla büyür. Gölgeler aynı hareketi `customDepthMaterial` ile yapar. İlk hamle `endIntro` ile her şeyi yerine koyar.
 - **Kamera:** `View.fit` her ekran oranında bütün tahtayı sığdıran uzaklığı arar.
@@ -304,4 +304,4 @@ flowchart LR
 | `settings.test.ts` | Tema, stil, ses, müzik ve ses seti kaydı, eski kayıtlar, bilinmeyen değer ve bozuk veri |
 | `render/view.test.ts` | Her bölüm üç ekran oranında kadraja sığıyor, dokunulan nokta görünen kareyi veriyor |
 | `render/trail.test.ts` | Adım süresi, kaymada usta ile kasanın payı, birikince hızlanma, sırayla her kareden geçme |
-| `render/models.test.ts` | İki stil ve dört temada kasa ve usta modelleri, her hareketin geçerli olması, her bölümde üçgen sayısı sınırı ve parlamanın altında kalan zemin |
+| `render/models.test.ts` | İki stil ve dört temada kasa ve usta modelleri, her hareketin geçerli olması, iterken ellerin dört yönde de kasaya değmesi, her bölümde üçgen sayısı sınırı ve parlamanın altında kalan zemin |

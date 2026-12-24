@@ -31,7 +31,7 @@ Oyuncu iki stil arasından seçer. Stil renk temasından bağımsızdır.
 | Kasa | Kirişli, çapraz destekli sandık | Küplerden örülmüş, girintili panelli sandık |
 | Buz | Düz, parlak plakalar, ince ışık çizgileri | Parlak küpler, basamaklı ışık çizgileri |
 | Hedef | Altıgen halka | Küplerden halka |
-| Usta | Az yüzeyli figür | Küplerden figür |
+| Usta | Az yüzeyli figür | Kasanınkine yakın boyda küplerden figür |
 
 Duvarların üstündeki süsler temaya göre değişir: Gece'de kristal, Depo'da varil, Gündüz'de çalı, Orman'da çam. Süsler sadece arkasında oynanan kare olmayan duvarlara konur, hiçbir şeyi örtmez.
 
@@ -41,9 +41,11 @@ Duvarlar bilerek alçaktır (0,36 birim). İlk taslaklarda yüksek duvarlar arka
 
 ### Usta
 
-Baretli, bıyıklı, bahçıvan tulumlu bir işçi. Alet kemerinde çekiç taşır. Teni, bıyığı, botları ve kemeri her temada aynıdır; gömleği, tulumu ve bareti temaya uyar. Kask ya da tulum zeminle en az 4.5:1 kontrastlıdır, bu testle denetlenir.
+Ak sakallı, baretinde lambası olan yaşlı bir madenci. Kısa boylu ve tıknaz: kafası bareti ile birlikte boyunun yarısı. Kollarını sıvamış, deri askı ve büyük eldiven takıyor. Teni, sakalı, derisi ve lambası her temada aynıdır; gömleği, pantolonu ve bareti temaya uyar. Baret ya da pantolon zeminle en az 4.5:1 kontrastlıdır, bu testle denetlenir.
 
-Yüzü yukarıdan da görünsün diye hafifçe geriye yaslanır ve kaskı biraz arkadadır.
+Ölçüleri bilerek kabadır. Telefonda bir kare yaklaşık 45 piksel; kemerdeki çekiç ya da toka gibi ayrıntılar orada birbirine karışır. Uzaktan üç şey okunmalı: baret, lamba ve sakal.
+
+Yüzü yukarıdan da görünsün diye kameradan hafifçe geriye yaslanır ve bareti biraz arkadadır. Kasa iterken doğrulur, yoksa elleri kasaya yetişmez.
 
 | Durum | Hareket |
 | --- | --- |
@@ -129,6 +131,7 @@ Her tasarım kararı taslaklarla verildi. İlk genel stil tam ekran taslaklarla,
 | Derinlik | 2.5D (hafif, orta, belirgin), gerçek 3D | **Gerçek 3D** | 22 Aralık 2026 |
 | 3D stil | Maket, low-poly, voxel, kil, çizgi film, 8-bit, retro konsol, neon | **Low-poly ve voxel, oyuncu seçer** | 22 Aralık 2026 |
 | 3D oyuncu | Bıyıklı ya da bıyıksız kasklı usta | **Bıyıklı usta** | 22 Aralık 2026 |
+| Yeni usta | Minik, Madenci, Robot, Kunduz | **Madenci.** Bıyıklı ve tulumlu ustanın yerini aldı: ayrıntıları oyun boyutunda kayboluyordu ve tanınmış bir oyun karakterini andırıyordu | 24 Aralık 2026 |
 | Müzik | Sakin, Meraklı, Ritimli | **Sakin** | 22 Aralık 2026 |
 | Vektör oyuncu | Yumuşak piksel, kapsül, depocu, çizgili | **Yumuşak piksel.** İlk vektör figürün kolları ve bacakları yoktu, piksel adama benzemiyordu | 19 Aralık 2026 |
 

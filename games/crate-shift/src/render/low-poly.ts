@@ -2,7 +2,6 @@ import {
   BoxGeometry,
   ConeGeometry,
   CylinderGeometry,
-  DodecahedronGeometry,
   IcosahedronGeometry,
   SphereGeometry,
   TorusGeometry,
@@ -178,101 +177,114 @@ export const lowPoly: Builder = {
     }
   },
 
-  worker({ board, scene }, parts) {
-    const { torso, head, helmet, eyes, arms, forearms, legs, shins } = parts;
-    const { denim, denimDark } = scene;
-    const shirt = board.playerShirt;
-    const EIGHTH = Math.PI / 8;
-    const front = (z: number): PartOptions => ({ rotate: [z, 0, 0] });
+  rig: {
+    hip: 0.18,
+    neck: [0.275, 0.005],
+    shoulder: [0.235, 0.215],
+    elbow: -0.125,
+    hipWidth: 0.105,
+    knee: -0.07,
+    helmet: { y: 0.24, z: -0.045, tilt: -0.22 },
+    eye: [0.083, 0.165, 0.212],
+    arms: 0.26,
+  },
 
-    // Dungarees over a shirt.
-    const body = torso;
-    body.add(pillar(0.155, 0.2, 0.2, 8), denim, {
-      at: [0, 0.08, 0],
-      rotate: [0, EIGHTH, 0],
-      scale: [1, 1, 0.82],
+  worker({ board, scene }, parts) {
+    const { torso, head, helmet, eyes, arms, forearms, legs, shins, lamp } = parts;
+    const EIGHTH = Math.PI / 8;
+    const sides = [-1, 1] as const;
+
+    // A barrel of a man, with braces over his shirt.
+    torso.add(stone(0.24, 1), board.playerShirt, {
+      at: [0, 0.135, -0.005],
+      scale: [1.02, 0.86, 0.86],
     });
-    body.add(pillar(0.135, 0.178, 0.19, 8), shirt, {
-      at: [0, 0.245, 0],
-      rotate: [0, EIGHTH, 0],
-      scale: [1.12, 1, 0.84],
-    });
-    body.add(box(0.2, 0.15, 0.04), denim, { at: [0, 0.215, 0.135], ...front(-0.14) });
-    body.add(box(0.1, 0.06, 0.02), denimDark, { at: [0, 0.21, 0.162], ...front(-0.14) });
-    for (const x of [-0.085, 0.085]) {
-      body.add(box(0.045, 0.17, 0.03), denimDark, { at: [x, 0.29, 0.1], ...front(-0.5) });
-      body.add(box(0.045, 0.24, 0.03), denimDark, { at: [x * 0.9, 0.23, -0.142], ...front(0.14) });
-      body.add(stone(0.02), WORKER.metal, { at: [x, 0.262, 0.156] });
-    }
-    // Tool belt with a pouch and a hammer.
-    body.add(pillar(0.205, 0.21, 0.055, 8), WORKER.belt, {
+    torso.add(pillar(0.232, 0.2, 0.1, 8), scene.denim, {
       at: [0, 0.03, 0],
       rotate: [0, EIGHTH, 0],
-      scale: [1, 1, 0.84],
+      scale: [1.04, 1, 0.9],
     });
-    body.add(box(0.06, 0.05, 0.02), WORKER.metal, { at: [0, 0.03, 0.18] });
-    body.add(box(0.06, 0.11, 0.09), WORKER.belt, { at: [0.205, 0, 0.03] });
-    body.add(pillar(0.014, 0.014, 0.12, 5), WORKER.wood, { at: [0.21, 0.06, 0.03] });
-    body.add(box(0.035, 0.035, 0.085), WORKER.metal, { at: [0.21, 0.125, 0.03] });
-
-    const face = head;
-    face.add(new DodecahedronGeometry(0.215), WORKER.skin, {
-      at: [0, 0.155, 0],
-      rotate: [0, 0.32, 0],
-      scale: [1.02, 0.88, 0.9],
+    torso.add(pillar(0.24, 0.238, 0.034, 8), WORKER.leather, {
+      at: [0, 0.075, 0],
+      rotate: [0, EIGHTH, 0],
+      scale: [1.04, 1, 0.9],
     });
-    face.add(box(0.27, 0.14, 0.24), WORKER.skin, { at: [0, 0.09, 0.005] });
-    face.add(box(0.33, 0.09, 0.12), WORKER.hair, { at: [0, 0.13, -0.125] });
-    face.add(stone(0.046), WORKER.nose, { at: [0, 0.112, 0.205], scale: [1, 0.9, 1] });
-    ([-1, 1] as const).forEach((side, i) => {
-      face.add(stone(0.05), WORKER.nose, { at: [side * 0.215, 0.135, 0], scale: [0.6, 1, 0.8] });
-      face.add(box(0.075, 0.02, 0.02), WORKER.hair, {
-        at: [side * 0.08, 0.213, 0.19],
-        rotate: [0, 0, -side * 0.14],
+    for (const x of sides) {
+      // Down his back and over the shoulder; the beard covers the front.
+      torso.add(box(0.05, 0.17, 0.026), WORKER.leather, {
+        at: [x * 0.085, 0.155, -0.186],
+        rotate: [0.16, 0, x * 0.22],
       });
-      // The moustache: two cones pointing outwards.
-      face.add(new ConeGeometry(0.036, 0.135, 5), WORKER.hair, {
-        at: [side * 0.058, 0.066, 0.192],
-        rotate: [0, 0, -side * (QUARTER + 0.32)],
-        scale: [1, 1, 0.75],
+      torso.add(box(0.05, 0.2, 0.026), WORKER.leather, {
+        at: [x * 0.13, 0.165, 0.165],
+        rotate: [-0.3, x * 0.4, 0],
       });
-      eyes[i]!.add(stone(0.033, 1), WORKER.eye, { scale: [0.95, 1.25, 0.6] });
+    }
+
+    head.add(stone(0.215, 1), WORKER.skin, { at: [0, 0.14, 0], scale: [1.08, 0.86, 0.95] });
+    // The beard is one big wedge from ear to ear, down over his chest.
+    head.add(stone(0.225, 1), WORKER.beard, { at: [0, 0.052, 0.045], scale: [1.12, 0.74, 0.86] });
+    head.add(new ConeGeometry(0.19, 0.24, 7), WORKER.beard, {
+      at: [0, -0.068, 0.1],
+      rotate: [Math.PI - 0.1, 0, 0],
+      scale: [1, 1, 0.66],
+    });
+    head.add(stone(0.056), WORKER.nose, { at: [0, 0.128, 0.232], scale: [1.12, 0.92, 0.9] });
+    sides.forEach((x, i) => {
+      head.add(stone(0.076), WORKER.moustache, {
+        at: [x * 0.074, 0.088, 0.216],
+        rotate: [0, 0, x * -0.38],
+        scale: [1.25, 0.56, 0.6],
+      });
+      head.add(box(0.1, 0.034, 0.04), WORKER.beard, {
+        at: [x * 0.09, 0.224, 0.192],
+        rotate: [0, 0, x * -0.14],
+      });
+      head.add(stone(0.045), WORKER.nose, { at: [x * 0.232, 0.15, 0], scale: [0.6, 1, 0.8] });
+      eyes[i]!.add(stone(0.034, 1), WORKER.eye, { scale: [0.9, 1.2, 0.5] });
+      eyes[i]!.add(stone(0.011), WORKER.spark, { at: [0.01, 0.016, 0.016] });
     });
 
-    const hat = helmet;
-    const dome = new SphereGeometry(0.245, 10, 4, 0, Math.PI * 2, 0, QUARTER);
-    hat.add(dome, scene.helmet, { scale: [1, 0.86, 1.04] });
-    hat.add(pillar(0.272, 0.285, 0.035, 10), scene.helmet, {
-      at: [0, 0.005, 0],
-      scale: [1, 1, 1.04],
+    const dome = new SphereGeometry(0.255, 10, 4, 0, Math.PI * 2, 0, QUARTER);
+    helmet.add(dome, scene.helmet, { scale: [1, 0.82, 1.03] });
+    helmet.add(pillar(0.27, 0.28, 0.034, 12), scene.helmet, { at: [0, 0.004, 0] });
+    helmet.add(pillar(0.158, 0.178, 0.03, 8), scene.helmet, {
+      at: [0, 0, 0.19],
+      scale: [1.15, 1, 0.72],
     });
-    hat.add(pillar(0.17, 0.2, 0.03, 7), scene.helmet, {
-      at: [0, -0.002, 0.19],
-      scale: [1.1, 1, 0.8],
-    });
-    hat.add(new TorusGeometry(0.222, 0.026, 4, 10, Math.PI), WORKER.stripe, {
-      at: [0, 0.012, 0],
+    helmet.add(new TorusGeometry(0.23, 0.03, 4, 10, Math.PI), scene.helmet, {
+      at: [0, 0.008, 0],
       rotate: [0, QUARTER, 0],
-      scale: [1.03, 0.9, 1.5],
+      scale: [1.04, 0.9, 1.3],
     });
-    hat.add(pillar(0.042, 0.05, 0.03, 6), WORKER.stripe, { at: [0, 0.09, 0.225], ...front(1.15) });
+    helmet.add(pillar(0.078, 0.088, 0.06, 8), WORKER.boot, {
+      at: [0, 0.112, 0.232],
+      rotate: [1.25, 0, 0],
+    });
+    lamp.add(pillar(0.06, 0.06, 0.02, 8), WORKER.lamp, {
+      at: [0, 0.124, 0.266],
+      rotate: [1.25, 0, 0],
+    });
 
     for (const i of [0, 1] as const) {
-      arms[i].add(stone(0.075), shirt, { at: [0, -0.01, 0] });
-      arms[i].add(pillar(0.058, 0.052, 0.14, 6), shirt, { at: [0, -0.075, 0] });
-      forearms[i].add(pillar(0.046, 0.04, 0.1, 6), WORKER.skin, { at: [0, -0.045, 0] });
-      forearms[i].add(pillar(0.056, 0.05, 0.035, 6), WORKER.glove, { at: [0, -0.095, 0] });
-      forearms[i].add(stone(0.066), WORKER.glove, {
-        at: [0, -0.14, 0.01],
-        scale: [0.9, 1, 1.05],
+      arms[i].add(stone(0.092, 1), board.playerShirt, {
+        at: [0, -0.02, 0],
+        scale: [0.96, 1.15, 0.96],
       });
-      legs[i].add(pillar(0.09, 0.076, 0.17, 6), denim, { at: [0, -0.07, 0] });
+      arms[i].add(pillar(0.078, 0.076, 0.075, 7), board.playerShirt, { at: [0, -0.085, 0] });
+      // Rolled up sleeves, bare forearms and big gloves.
+      forearms[i].add(pillar(0.084, 0.084, 0.028, 7), board.playerShirt, { at: [0, 0, 0] });
+      forearms[i].add(pillar(0.06, 0.056, 0.07, 7), WORKER.skin, { at: [0, -0.04, 0] });
+      forearms[i].add(pillar(0.076, 0.07, 0.035, 7), WORKER.glove, { at: [0, -0.08, 0] });
+      forearms[i].add(stone(0.082, 1), WORKER.glove, {
+        at: [0, -0.125, 0.006],
+        scale: [0.88, 1.02, 1],
+      });
+      legs[i].add(pillar(0.088, 0.084, 0.09, 7), scene.denim, { at: [0, -0.035, 0] });
       const shin = shins[i];
-      shin.add(pillar(0.074, 0.07, 0.08, 6), denim, { at: [0, -0.03, 0] });
-      shin.add(pillar(0.082, 0.082, 0.03, 6), denimDark, { at: [0, -0.07, 0] });
-      shin.add(box(0.125, 0.075, 0.2), WORKER.boot, { at: [0, -0.118, 0.035] });
-      shin.add(stone(0.066), WORKER.boot, { at: [0, -0.118, 0.12], scale: [0.95, 0.6, 0.8] });
-      shin.add(box(0.135, 0.025, 0.235), WORKER.sole, { at: [0, -0.162, 0.045] });
+      shin.add(pillar(0.084, 0.09, 0.05, 7), scene.denim, { at: [0, -0.01, 0] });
+      shin.add(stone(0.1, 1), WORKER.boot, { at: [0, -0.06, 0.035], scale: [0.95, 0.72, 1.35] });
+      shin.add(box(0.178, 0.026, 0.255), WORKER.sole, { at: [0, -0.108, 0.035] });
     }
   },
 };

@@ -46,7 +46,6 @@ export interface SceneColors {
   readonly decorColors: readonly [string, string, string];
   readonly helmet: string;
   readonly denim: string;
-  readonly denimDark: string;
 }
 
 export interface BackdropColors {
@@ -113,7 +112,6 @@ export const THEMES = {
       decorColors: ['#3f7dff', '#6fb8ff', '#a9d6ff'],
       helmet: '#ffcb2e',
       denim: '#3f63b8',
-      denimDark: '#34539c',
     },
     backdrop: {
       kind: 'stars',
@@ -165,7 +163,6 @@ export const THEMES = {
       decorColors: ['#5b5f66', '#a56a35', '#c98b4e'],
       helmet: '#ffcb2e',
       denim: '#3f5f94',
-      denimDark: '#344f7c',
     },
     backdrop: {
       kind: 'dust',
@@ -204,7 +201,7 @@ export const THEMES = {
       crateDone: '#237558',
       crateDoneEdge: '#0f3d2d',
       playerSkin: '#2d4b73',
-      playerShirt: '#d9573f',
+      playerShirt: '#2b7a99',
     },
     scene: {
       keyLight: '#fff1da',
@@ -217,7 +214,6 @@ export const THEMES = {
       decorColors: ['#4c8553', '#5d9a63', '#74b277'],
       helmet: '#ffcb2e',
       denim: '#2f558c',
-      denimDark: '#274775',
     },
     backdrop: {
       kind: 'clouds',
@@ -256,7 +252,7 @@ export const THEMES = {
       crateDone: '#e6c35c',
       crateDoneEdge: '#6b5410',
       playerSkin: '#f2e8d5',
-      playerShirt: '#d96c4f',
+      playerShirt: '#4fa3b5',
     },
     scene: {
       keyLight: '#fff0b8',
@@ -269,7 +265,6 @@ export const THEMES = {
       decorColors: ['#2f6b4d', '#3a7d58', '#4a9266'],
       helmet: '#ff9b3d',
       denim: '#3d6390',
-      denimDark: '#325279',
     },
     backdrop: {
       kind: 'fireflies',
@@ -296,19 +291,19 @@ export const THEMES = {
   },
 } as const satisfies Record<string, Theme>;
 
-/** The worker looks the same in every theme, apart from shirt, dungarees and helmet. */
+/** The worker looks the same in every theme, apart from shirt, trousers and helmet. */
 export const WORKER = {
   skin: '#eeb58a',
-  nose: '#e39a70',
-  hair: '#5a3825',
+  nose: '#dc946c',
+  beard: '#efe6d8',
+  moustache: '#d6c8b4',
   eye: '#241a16',
-  glove: '#f4e7c6',
-  boot: '#6b452c',
-  sole: '#3a2619',
-  belt: '#8a5a32',
-  wood: '#c98b4e',
-  metal: '#d9dde4',
-  stripe: '#fff6dc',
+  spark: '#ffffff',
+  glove: '#7a5236',
+  leather: '#6a4630',
+  boot: '#4f382f',
+  sole: '#2c201c',
+  lamp: '#fff0a8',
 } as const;
 
 export type ThemeId = keyof typeof THEMES;
