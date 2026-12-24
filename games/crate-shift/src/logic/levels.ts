@@ -452,6 +452,32 @@ const SOURCES: readonly {
   ###`,
   },
   {
+    id: 'cs-61',
+    name: 'Loose Plank',
+    bestMoves: 39,
+    map: `
+######
+#   .#
+#   $##
+## $$ #
+ #*.  #
+ #@# .#
+ ######`,
+  },
+  {
+    id: 'cs-62',
+    name: 'Corner Shop',
+    bestMoves: 67,
+    map: `
+ ######
+##.##@#
+# *   #
+# $# .#
+#   $ #
+##  $.#
+ ######`,
+  },
+  {
     id: 'cs-32',
     name: 'Tool Room',
     bestMoves: 51,
@@ -463,6 +489,46 @@ const SOURCES: readonly {
 #@$$.#
 #  #.#
 ######`,
+  },
+  {
+    id: 'cs-63',
+    name: 'Paper Trail',
+    bestMoves: 78,
+    map: `
+ ######
+## . .#
+#@$#  #
+# $ $ #
+##  . #
+#.$ ###
+#####`,
+  },
+  {
+    id: 'cs-64',
+    name: 'Dead Weight',
+    bestMoves: 46,
+    map: `
+    ###
+#####+#
+#  ##$#
+#  #  #
+#  $$ #
+#*#.  #
+#.   ##
+######`,
+  },
+  {
+    id: 'cs-65',
+    name: 'Back Alley',
+    bestMoves: 60,
+    map: `
+ ######
+##@#  #
+#.$#  #
+#$ $  #
+#.   *#
+## .  #
+ ######`,
   },
   {
     id: 'cs-33',
@@ -478,6 +544,31 @@ const SOURCES: readonly {
  ######`,
   },
   {
+    id: 'cs-66',
+    name: 'Coal Chute',
+    bestMoves: 68,
+    map: `
+   ###
+####@##
+# .$  #
+#   # #
+#  $*.#
+#  .$ #
+#######`,
+  },
+  {
+    id: 'cs-67',
+    name: 'Second Shift',
+    bestMoves: 73,
+    map: `
+#######
+#@ $. #
+#.#   #
+# $$  #
+#.$ . #
+#######`,
+  },
+  {
     id: 'cs-34',
     name: 'Attic Stairs',
     bestMoves: 74,
@@ -489,6 +580,46 @@ const SOURCES: readonly {
 # $*  #
 # . ###
 #####`,
+  },
+  {
+    id: 'cs-68',
+    name: 'Cross Purpose',
+    bestMoves: 71,
+    map: `
+####
+#  ####
+# $  .#
+# $..$#
+#  *  #
+###@###
+  ###`,
+  },
+  {
+    id: 'cs-69',
+    name: 'Goods Lift',
+    bestMoves: 68,
+    map: `
+######
+#+#  #
+#    ##
+#.*$$.#
+##   $#
+ ##   #
+  #####`,
+  },
+  {
+    id: 'cs-70',
+    name: 'Old Stairwell',
+    bestMoves: 70,
+    map: `
+######
+#@#  ##
+# .$. #
+## $..#
+# $ $ #
+#   ###
+#  ##
+####`,
   },
   {
     id: 'cs-35',
@@ -504,6 +635,46 @@ const SOURCES: readonly {
 #######`,
   },
   {
+    id: 'cs-71',
+    name: 'Packing Room',
+    bestMoves: 79,
+    map: `
+######
+#@   ###
+# #$$ .#
+#* .$# #
+# #  # #
+#  .   #
+########`,
+  },
+  {
+    id: 'cs-72',
+    name: 'Rusty Hinge',
+    bestMoves: 80,
+    map: `
+   ####
+ ###@ ##
+##. #$ #
+# $ $. #
+# *$   #
+#. .  ##
+#######`,
+  },
+  {
+    id: 'cs-73',
+    name: 'Night Train',
+    bestMoves: 70,
+    map: `
+ ####
+##  #
+#@* ###
+#.$$  #
+## $  #
+ #   ##
+ ## ..#
+  #####`,
+  },
+  {
     id: 'cs-36',
     name: 'Tea Break',
     bestMoves: 65,
@@ -515,6 +686,33 @@ const SOURCES: readonly {
  #  . ###
  #    #
  ######`,
+  },
+  {
+    id: 'cs-74',
+    name: 'Side Track',
+    bestMoves: 75,
+    map: `
+  ####
+ ##  #
+ # . #
+##$  ###
+#+$*   #
+# $.   #
+########`,
+  },
+  {
+    id: 'cs-75',
+    name: 'Double Shelf',
+    bestMoves: 83,
+    map: `
+  #####
+###@ .#
+#  #$$#
+#. #  #
+#$ $  #
+#   # #
+# . . #
+#######`,
   },
   {
     id: 'cs-37',
@@ -532,6 +730,19 @@ const SOURCES: readonly {
  ####`,
   },
   {
+    id: 'cs-76',
+    name: 'Tin Roof',
+    bestMoves: 88,
+    map: `
+#######
+#@ #  #
+#  #  #
+#$$  $#
+#.$. .#
+## .  #
+ ######`,
+  },
+  {
     id: 'cs-38',
     name: 'Boiler Room',
     bestMoves: 100,
@@ -544,6 +755,74 @@ const SOURCES: readonly {
 ###$*##
  #@ ..#
  ######`,
+  },
+  {
+    id: 'cs-77',
+    name: 'Keystone',
+    bestMoves: 69,
+    map: `
+ ####
+ #  ###
+##. $+#
+# .$###
+# $   #
+##    #
+ # *  #
+ ######`,
+  },
+  {
+    id: 'cs-78',
+    name: 'Swap Shop',
+    bestMoves: 99,
+    map: `
+########
+#  #@. #
+#  $ $ #
+# .$#.##
+##$  .#
+ #    #
+ ######`,
+  },
+  {
+    id: 'cs-79',
+    name: 'Wrong Turn',
+    bestMoves: 90,
+    map: `
+ #####
+##.$ ###
+#@$    #
+# .#$  #
+##$   ##
+ #..  #
+ ######`,
+  },
+  {
+    id: 'cs-80',
+    name: 'Fish Bone',
+    bestMoves: 103,
+    map: `
+  #####
+###@ .#
+# $ # #
+#. $$ #
+#  .* #
+###  ##
+  #  #
+  ####`,
+  },
+  {
+    id: 'cs-81',
+    name: 'Trap Door',
+    bestMoves: 78,
+    map: `
+  #####
+ ##+ .#
+## $$##
+#   .#
+#  $ ##
+# #$. #
+# *   #
+#######`,
   },
   {
     id: 'cs-39',
@@ -561,6 +840,34 @@ const SOURCES: readonly {
 #####`,
   },
   {
+    id: 'cs-82',
+    name: 'Blind Corner',
+    bestMoves: 89,
+    map: `
+#######
+# .$. ##
+#  * $@#
+#..  # ##
+#$# #   #
+#   $   #
+##  #####
+ ####`,
+  },
+  {
+    id: 'cs-83',
+    name: 'Traffic Jam',
+    bestMoves: 86,
+    map: `
+    ####
+#####@ #
+#   $ $##
+# $*.#  #
+## . .  #
+ #   ####
+ ##  #
+  ####`,
+  },
+  {
     id: 'cs-40',
     name: 'Spiral',
     bestMoves: 84,
@@ -573,6 +880,20 @@ const SOURCES: readonly {
 # .$  #
 #   ###
 #####`,
+  },
+  {
+    id: 'cs-84',
+    name: 'Slip Road',
+    bestMoves: 102,
+    map: `
+   ####
+####. #
+#@$ $ #
+## #  #
+# .*  #
+# #$ .#
+# $.  #
+#######`,
   },
   {
     id: 'cs-41',
@@ -589,6 +910,61 @@ const SOURCES: readonly {
    #####`,
   },
   {
+    id: 'cs-85',
+    name: 'Catacomb',
+    bestMoves: 94,
+    map: `
+#######
+#@..$ #
+##$$  #
+# ..* #
+# $$  #
+##.  ##
+ #####`,
+  },
+  {
+    id: 'cs-86',
+    name: 'Log Jam',
+    bestMoves: 82,
+    map: `
+###
+#@####
+# #  #
+# $ .#
+## * ##
+#   $.#
+#  $  #
+#### .#
+   ####`,
+  },
+  {
+    id: 'cs-87',
+    name: 'Dry Dock',
+    bestMoves: 93,
+    map: `
+ #######
+ #     #
+##  $  #
+#@$$.###
+#   *###
+#.##.  #
+#.$    #
+########`,
+  },
+  {
+    id: 'cs-88',
+    name: 'Shell Game',
+    bestMoves: 109,
+    map: `
+  ####
+###  ###
+#  .$@ #
+# $ *  #
+## .$###
+ # . #
+ #####`,
+  },
+  {
     id: 'cs-42',
     name: 'Short Fuse',
     bestMoves: 87,
@@ -601,6 +977,20 @@ const SOURCES: readonly {
  #  .  ##
  #   ###
  #####`,
+  },
+  {
+    id: 'cs-89',
+    name: 'High Tide',
+    bestMoves: 111,
+    map: `
+ ####
+ #@ ###
+ #  * #
+ #$ # #
+## $$.#
+# . #.#
+#     #
+#######`,
   },
   {
     id: 'cs-43',
@@ -616,6 +1006,50 @@ const SOURCES: readonly {
   ######`,
   },
   {
+    id: 'cs-90',
+    name: 'Stone Garden',
+    bestMoves: 102,
+    map: `
+ #####
+##   ##
+# $ $ ##
+# .. $+#
+##.##  #
+# $##  #
+#  ##  #
+#  ##  #
+########`,
+  },
+  {
+    id: 'cs-91',
+    name: 'Detour',
+    bestMoves: 129,
+    map: `
+######
+#  . #
+#.$# #
+# $  #
+#   ###
+# # #@#
+#  $# #
+## .* #
+ #  ###
+ ####`,
+  },
+  {
+    id: 'cs-92',
+    name: 'Watchtower',
+    bestMoves: 143,
+    map: `
+#######
+#+$   #
+# #   #
+# $$ .#
+#.# $ #
+#.  ###
+#####`,
+  },
+  {
     id: 'cs-44',
     name: 'Crooked House',
     bestMoves: 106,
@@ -628,6 +1062,34 @@ const SOURCES: readonly {
  #$+ ##
  # . #
  #####`,
+  },
+  {
+    id: 'cs-93',
+    name: 'Tangle',
+    bestMoves: 108,
+    map: `
+#######
+#  .#@#
+#   $$#
+##*#$.#
+ #  $ #
+ #.   #
+ # .  #
+ ######`,
+  },
+  {
+    id: 'cs-94',
+    name: 'Pressure Point',
+    bestMoves: 124,
+    map: `
+  ######
+  #@$. #
+###.   #
+#  $*#.#
+#   $  #
+####  ##
+   #  #
+   ####`,
   },
   {
     id: 'cs-45',
@@ -645,6 +1107,19 @@ const SOURCES: readonly {
  ####`,
   },
   {
+    id: 'cs-95',
+    name: 'Labyrinth',
+    bestMoves: 121,
+    map: `
+   #####
+####   #
+#+*. # ##
+# #$$   #
+# $     #
+#.####  #
+###  ####`,
+  },
+  {
     id: 'cs-46',
     name: 'Full House',
     bestMoves: 100,
@@ -656,6 +1131,21 @@ const SOURCES: readonly {
 # .$#.$@#
 #    $.##
 ########`,
+  },
+  {
+    id: 'cs-96',
+    name: 'Iron Gate',
+    bestMoves: 159,
+    map: `
+#######
+#@##  #
+# ##  #
+#$$   #
+#.#   #
+# $ #.#
+#. $. #
+# $. ##
+######`,
   },
   {
     id: 'cs-47',
@@ -700,6 +1190,20 @@ const SOURCES: readonly {
     ####`,
   },
   {
+    id: 'cs-97',
+    name: 'Domino',
+    bestMoves: 119,
+    map: `
+  ####
+ ##@ ##
+ #  * #
+ #.$. ##
+##.#$  #
+#  $   #
+#   ####
+#####`,
+  },
+  {
     id: 'cs-50',
     name: 'Chimney',
     bestMoves: 122,
@@ -729,6 +1233,32 @@ const SOURCES: readonly {
     ####`,
   },
   {
+    id: 'cs-98',
+    name: 'Checkmate',
+    bestMoves: 152,
+    map: `
+ #######
+##@#  .#
+# $# .$#
+#. $ . #
+#   $ .#
+#####$ #
+    #  #
+    ####`,
+  },
+  {
+    id: 'cs-99',
+    name: 'Storm Cellar',
+    bestMoves: 159,
+    map: `
+#########
+#+$     #
+# $$# * #
+## ..  ##
+ #  #  #
+ #######`,
+  },
+  {
     id: 'cs-52',
     name: 'Lost Keys',
     bestMoves: 170,
@@ -755,6 +1285,21 @@ const SOURCES: readonly {
 # ##*# #
 #.##   #
 ########`,
+  },
+  {
+    id: 'cs-100',
+    name: 'Long Night',
+    bestMoves: 133,
+    map: `
+######
+#   .##
+# $$  #
+##.   #
+#@* ###
+#.$$#
+# . #
+##  #
+ ####`,
   },
   {
     id: 'cs-54',
@@ -875,12 +1420,13 @@ export const LEVELS: readonly LevelInfo[] = SOURCES.map((s) => {
   }
 });
 
-export type ChapterId = 'warmUp' | 'warehouse' | 'expert' | 'legend';
+export type ChapterId = 'warmUp' | 'warehouse' | 'expert' | 'master' | 'legend';
 
 /** Groups of levels in the list, in order. */
 export const CHAPTERS: readonly { readonly id: ChapterId; readonly count: number }[] = [
   { id: 'warmUp', count: 15 },
   { id: 'warehouse', count: 15 },
-  { id: 'expert', count: 15 },
-  { id: 'legend', count: 15 },
+  { id: 'expert', count: 25 },
+  { id: 'master', count: 25 },
+  { id: 'legend', count: 20 },
 ];

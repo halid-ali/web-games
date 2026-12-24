@@ -5,9 +5,9 @@ so they can later ship to app stores.
 
 ## Games
 
-| Game                                          | Status                                       |
-| --------------------------------------------- | -------------------------------------------- |
-| **Crate Shift**: push every crate onto a goal | Playable: 60 levels, touch and keyboard, PWA |
+| Game                                          | Status                                        |
+| --------------------------------------------- | --------------------------------------------- |
+| **Crate Shift**: push every crate onto a goal | Playable: 100 levels, touch and keyboard, PWA |
 
 ## Layout
 

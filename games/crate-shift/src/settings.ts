@@ -11,6 +11,8 @@ export interface Settings {
   /** Only heard while `sound` is on. */
   readonly music: boolean;
   readonly soundSet: SoundSetId;
+  /** For testing: every level can be played. Switched by tapping the title of the level list. */
+  readonly unlockAll: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -19,6 +21,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   music: true,
   soundSet: DEFAULT_SOUND_SET,
+  unlockAll: false,
 };
 const STORAGE_KEY = 'settings.v1';
 
@@ -36,6 +39,7 @@ export async function loadSettings(storage: KeyValueStorage): Promise<Settings> 
       sound?: unknown;
       music?: unknown;
       soundSet?: unknown;
+      unlockAll?: unknown;
     } | null;
     return {
       theme: isThemeId(parsed?.theme) ? parsed.theme : DEFAULT_SETTINGS.theme,
@@ -43,6 +47,7 @@ export async function loadSettings(storage: KeyValueStorage): Promise<Settings> 
       sound: typeof parsed?.sound === 'boolean' ? parsed.sound : DEFAULT_SETTINGS.sound,
       music: typeof parsed?.music === 'boolean' ? parsed.music : DEFAULT_SETTINGS.music,
       soundSet: isSoundSetId(parsed?.soundSet) ? parsed.soundSet : DEFAULT_SETTINGS.soundSet,
+      unlockAll: parsed?.unlockAll === true,
     };
   } catch {
     return DEFAULT_SETTINGS;

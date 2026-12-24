@@ -8,6 +8,11 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 24 Aralık · PR #19 · 100 bölüm
+
+- **40 yeni bölüm:** Toplam 100. Çoğu Usta ve yeni Büyük Usta grubunda, beşi Efsane'de. 31'den sonraki bölümlerin numaraları değişti, kayıtlı skorlar korunuyor.
+- **Test için kilit açma:** Bölüm listesindeki başlığa 5 kez dokununca bütün bölümler açılıyor, tekrar 5 dokunuşta kilitler geri geliyor. Geçici.
+
 ### 24 Aralık · PR #18 · 30 zor bölüm
 
 - **30 yeni bölüm:** Usta ve Efsane grupları tamamen yeni. Kasalar birbirine engel oluyor, çoğunda 4–5 kasa var. Toplam 60 bölüm.

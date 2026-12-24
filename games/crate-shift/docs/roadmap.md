@@ -5,8 +5,8 @@
 | Sıra | İş | Durum | Not |
 | --- | --- | --- | --- |
 | 1 | Gerçek cihazda doğrulama | <Badge type="warning">Sürüyor</Badge> | iPhone'da oynandı, sorun görülmedi. Offline ve ana ekrana ekleme ayrıca doğrulanacak ([C10](/crate-shift/issues#c10)) |
-| 2 | Zorluk ayarı | <Badge type="warning">Sürüyor</Badge> | İlk 30 bölüm kolay bulundu, 30 zor bölüm eklendi (PR #18). Bunlar oynanacak |
-| 3 | 100 bölüme tamamlama | <Badge type="info">Planlandı</Badge> | 40 bölüm daha. Zorluğu 31–60 oynandıktan sonra ayarlanacak |
+| 2 | Zorluk ayarı | <Badge type="warning">Sürüyor</Badge> | İlk 30 bölüm kolay bulundu, zor bölümler eklendi (PR #18). İkisi oynandı ve beğenildi, üst gruplar oynanacak |
+| 3 | 100 bölüme tamamlama | <Badge type="tip">Tamam</Badge> | 40 bölüm daha, PR #19 |
 | 4 | Oyun hissi paketleri | <Badge type="warning">Sürüyor</Badge> | Aşağıdaki listeye bakın |
 
 ## Oyun hissi paketleri {#oyun-hissi}
@@ -38,6 +38,7 @@ Mor tema ilk taslaklardan seçilmişti (B stili). Oynandıktan sonra beğenilmed
 ## Mağaza hazırlığı (ileride)
 
 - [ ] Capacitor projesi ve platform katmanının native sürümü (Preferences, Haptics)
+- [ ] Test için konan kilit açma dokunuşunu (`unlockAll`) kaldırmak
 - [ ] Mağaza ikonları ve ekran görüntüleri
 - [ ] Gizlilik politikası (veri toplanmıyor)
 - [ ] Apple'ın "sadece web sitesi" reddine karşı native özellikler

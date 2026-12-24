@@ -15,6 +15,7 @@ describe('settings', () => {
       sound: false,
       music: false,
       soundSet: 'crystal',
+      unlockAll: true,
     } as const;
     await saveSettings(storage, settings);
     expect(await loadSettings(storage)).toEqual(settings);
@@ -38,7 +39,7 @@ describe('settings', () => {
     const storage = createMemoryStorage();
     for (const raw of [
       '{"theme":"purple","style":"pixel"}',
-      '{"theme":3,"style":null,"sound":"no","music":1,"soundSet":"jazz"}',
+      '{"theme":3,"style":null,"sound":"no","music":1,"soundSet":"jazz","unlockAll":"yes"}',
       'null',
       '[]',
       '{not json',
