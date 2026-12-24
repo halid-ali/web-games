@@ -19,17 +19,21 @@ describe('progress', () => {
     expect(p.best.a).toEqual({ moves: 10, pushes: 2 });
   });
 
-  it('keeps the first unsolved levels open, so a hard one can wait', () => {
-    const many = ['a', 'b', 'c', 'd', 'e', 'f'];
-    const open = (p: typeof EMPTY_PROGRESS) => many.filter((_, i) => isUnlocked(p, many, i));
+  it('keeps the first unsolved levels of every chapter open, so a hard one can wait', () => {
+    const chapters = [
+      ['a', 'b', 'c', 'd', 'e', 'f'],
+      ['u', 'v', 'w', 'x'],
+    ];
+    const many = chapters.flat();
+    const open = (p: typeof EMPTY_PROGRESS) => many.filter((id) => isUnlocked(p, chapters, id));
     expect(OPEN_LEVELS).toBe(3);
-    expect(open(EMPTY_PROGRESS)).toEqual(['a', 'b', 'c']);
-    // Skipping "b" and solving "c" opens one more level, not two.
+    expect(open(EMPTY_PROGRESS)).toEqual(['a', 'b', 'c', 'u', 'v', 'w']);
+    // Skipping "b" and solving "c" opens one more level, not two, and only in that chapter.
     let p = recordSolve(EMPTY_PROGRESS, 'a', { moves: 1, pushes: 1 });
     p = recordSolve(p, 'c', { moves: 1, pushes: 1 });
-    expect(open(p)).toEqual(['a', 'b', 'c', 'd', 'e']);
+    expect(open(p)).toEqual(['a', 'b', 'c', 'd', 'e', 'u', 'v', 'w']);
     expect(solvedCount(p, many)).toBe(2);
-    expect(isUnlocked(p, many, many.length)).toBe(false);
+    expect(isUnlocked(p, chapters, 'unknown')).toBe(false);
   });
 
   it('saves and loads', async () => {

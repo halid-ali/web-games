@@ -4,11 +4,12 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 
 <StatGrid :items="[
   { label: 'Açık', value: 1, icon: 'alert-circle', tone: 'warning' },
-  { label: 'Çözüldü', value: 13, icon: 'circle-check', tone: 'tip' },
+  { label: 'Çözüldü', value: 14, icon: 'circle-check', tone: 'tip' },
 ]" />
 
 | No | Sorun | Kaynak | Önem | Durum |
 | --- | --- | --- | --- | --- |
+| [C15](#c15) | Zor bölümler kolay çözülüyor | Kullanıcı | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #18 |
 | [C14](#c14) | Hedefin içinde koyu leke | Kullanıcı | Düşük | <Badge type="tip">Çözüldü</Badge> PR #17 |
 | [C13](#c13) | Son kasanın efektleri görünmüyor | Tarayıcı testi | Orta | <Badge type="tip">Çözüldü</Badge> PR #10 |
 | [C12](#c12) | Mor temada kilitli kart yazısı ve hedefteki kasa zor seçiliyor | Kontrast ölçümü | Orta | <Badge type="tip">Çözüldü</Badge> PR #8 |
@@ -24,11 +25,24 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 | [C2](#c2) | İki bölüm baştan çözülemezdi | Çözücü | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C1](#c1) | Bir bölümde oyuncu yoktu | Ayrıştırıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #1 |
 
+## C15 · Zor bölümler kolay çözülüyor {#c15}
+
+**Tarih:** 24 Aralık 2026 · **Önem:** Yüksek · **Durum:** Çözüldü (PR #18), yeni bölümler henüz oynanmadı
+
+**Belirti:** Oyun iPhone'da oynandı, en zor bölümler bile kolayca çözüldü.
+
+**Kök neden:** Zorluk en az itme sayısıyla ölçülüyordu, bu da mesafeyi gösteriyor. Son bölüm `cs-30` 32 itme istiyordu ama üç kasa da birbirine hiç engel olmadan hedefine gidiyordu. Üretici de aynı ölçüyle arıyor, en fazla 4 kasa koyuyordu.
+
+**Çözüm:** [Zorluk puanı](/crate-shift/levels#zorluk-puani) kasaların birbirine ne kadar engel olduğunu ölçüyor. Üretici bu puanı yükselterek arıyor. Eski bölümlerin en yükseği 27 puan, yenileri 27–94.
+
+> [!IMPORTANT]
+> **Ders:** Bir ölçüye güvenmeden önce uçtaki örneklere bakılmalı. En zor sayılan bölümü bir kez oynamak yanlış ölçüyü hemen gösterirdi.
+
 ## C14 · Hedefin içinde koyu leke {#c14}
 
 **Tarih:** 24 Aralık 2026 · **Önem:** Düşük · **Durum:** Çözüldü (PR #17)
 
-**Belirti:** Low-poly stilde, 10. bölümün ilk hedefinde parlamanın içinde koyu, kenarı tırtıklı bir leke vardı. Ölçünce 16. bölümde iki hedefte daha çıktı.
+**Belirti:** Low-poly stilde, 10. bölümün (`cs-10`) ilk hedefinde parlamanın içinde koyu, kenarı tırtıklı bir leke vardı. Ölçünce 16. bölümde (`cs-16`) iki hedefte daha çıktı.
 
 **Kök neden:** Pürüzlü zeminin köşeleri rastgele oynuyor ve en fazla 0,0225 yüksekliğe çıkıyor. Hedefin parlaması ise 0,02 yükseklikte duran düz bir katmandı. 102 hedefin 3'ünde karonun ortası bu katmanı deliyordu.
 

@@ -8,6 +8,13 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 24 Aralık · PR #18 · 30 zor bölüm
+
+- **30 yeni bölüm:** Usta ve Efsane grupları tamamen yeni. Kasalar birbirine engel oluyor, çoğunda 4–5 kasa var. Toplam 60 bölüm.
+- **Yeni sıralama:** Bölümler artık itme sayısına göre değil, [zorluk puanına](/crate-shift/levels#zorluk-puani) göre sıralı. Eski bölümlerin numaraları değişti, kayıtlı skorlar korunuyor.
+- **Her grup baştan açık:** Çözülmemiş ilk üç bölüm artık her grupta ayrı sayılıyor. Zor bölümlere hemen geçilebiliyor.
+- Bölüm üreticisi yeniden yazıldı: rastgele odalar denemek yerine bir odayı adım adım zorlaştırıyor.
+
 ### 24 Aralık · PR #17 · Hedefin içindeki leke
 
 - 10. ve 16. bölümde bazı hedeflerin içinde görünen koyu, tırtıklı leke giderildi ([C14](issues.md#c14)).

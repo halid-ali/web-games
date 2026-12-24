@@ -53,6 +53,10 @@ import { skippablePause, type Pause } from './skippable.ts';
 import { levelThumbnail } from './thumbnail.ts';
 
 const IDS = LEVELS.map((l) => l.id);
+const CHAPTER_IDS = CHAPTERS.map(({ count }, i) => {
+  const from = CHAPTERS.slice(0, i).reduce((sum, c) => sum + c.count, 0);
+  return IDS.slice(from, from + count);
+});
 /** Quiet enough to think and to hear every step over it. */
 const MUSIC_VOLUME = 0.2;
 /** Holding a key against a wall repeats the move many times a second; one bump is enough. */
@@ -465,12 +469,12 @@ export class App {
     const { scrollTop } = this.levelsScreen;
     const solved = solvedCount(this.progress, IDS);
     const firstOpen = IDS.findIndex(
-      (id, i) => !(id in this.progress.best) && isUnlocked(this.progress, IDS, i),
+      (id) => !(id in this.progress.best) && isUnlocked(this.progress, CHAPTER_IDS, id),
     );
 
     const cards = LEVELS.map((level, i) => {
       const best = this.progress.best[level.id];
-      const open = isUnlocked(this.progress, IDS, i);
+      const open = isUnlocked(this.progress, CHAPTER_IDS, level.id);
       const card = h('button', { class: 'card' });
       card.type = 'button';
       const title = h('span', { class: 'card-title', text: `${i + 1}. ${level.name}` });
