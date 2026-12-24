@@ -14,7 +14,9 @@ export interface Cell {
 export interface Plan {
   readonly width: number;
   readonly height: number;
+  /** Plain floor and ice together. */
   readonly floor: readonly Cell[];
+  readonly ice: ReadonlySet<number>;
   readonly walls: readonly Cell[];
   readonly goals: readonly Cell[];
   /** Outer walls where something tall hides nothing behind it. */
@@ -47,6 +49,7 @@ export function planLevel(level: Level): Plan {
     width: level.width,
     height: level.height,
     floor: [...inside].map(at),
+    ice: new Set([...inside].filter((i) => level.ice[i])),
     walls,
     goals: level.goals.map(at),
     // The camera looks from the front, so only the cells behind a tall thing are covered.

@@ -20,6 +20,7 @@ export const SOUND_IDS = [
   'step1',
   'step2',
   'push',
+  'slide',
   'bump',
   'nope',
   'hint',
@@ -52,6 +53,8 @@ interface Instrument {
   note(freq: number, length: number): Samples;
   step(variant: 0 | 1): Samples;
   push(): Samples;
+  /** A crate gliding away over ice. */
+  slide(): Samples;
   bump(): Samples;
   /** Percussion under a crate landing on a goal. */
   land(): Samples;
@@ -116,6 +119,21 @@ const wood: Instrument = {
       },
       { sound: knock(196, 0.03), gain: 0.55 },
       { sound: knock(147, 0.03), gain: 0.4, at: 0.095 },
+    ),
+  slide: () =>
+    mix(
+      {
+        sound: noise({
+          seconds: 0.42,
+          decay: 0.16,
+          freq: 2100,
+          endFreq: 1100,
+          q: 1.6,
+          attack: 0.05,
+          seed: 51,
+        }),
+      },
+      { sound: knock(330, 0.02), gain: 0.18, at: 0.05 },
     ),
   bump: () =>
     mix(
@@ -192,6 +210,30 @@ const crystal: Instrument = {
         gain: 0.45,
       },
     ),
+  slide: () =>
+    mix(
+      {
+        sound: noise({
+          seconds: 0.45,
+          decay: 0.18,
+          freq: 3400,
+          endFreq: 5200,
+          q: 2,
+          attack: 0.06,
+          seed: 52,
+        }),
+      },
+      {
+        sound: tone({
+          freq: 1320,
+          seconds: 0.4,
+          attack: 0.05,
+          glide: 1.25,
+          partials: [{ ratio: 1, gain: 1, decay: 0.12 }],
+        }),
+        gain: 0.12,
+      },
+    ),
   bump: () =>
     tone({
       freq: 175,
@@ -219,6 +261,11 @@ const retro: Instrument = {
     mix(
       { sound: noise({ seconds: 0.13, decay: 0.05, freq: 900, endFreq: 420, q: 0.7, seed: 23 }) },
       { sound: pulse({ freq: 110, seconds: 0.12, decay: 0.05, glide: 0.75 }), gain: 0.4 },
+    ),
+  slide: () =>
+    mix(
+      { sound: noise({ seconds: 0.34, decay: 0.13, freq: 2600, endFreq: 1500, q: 0.9, seed: 53 }) },
+      { sound: pulse({ freq: 660, seconds: 0.3, decay: 0.1, duty: 0.25, glide: 0.55 }), gain: 0.2 },
     ),
   bump: () => pulse({ freq: 130, seconds: 0.1, decay: 0.04, glide: 0.55 }),
   land: () => pulse({ freq: 330, seconds: 0.05, decay: 0.02, glide: 2 }),
@@ -248,6 +295,7 @@ export function soundMakers(set: SoundSetId): Record<SoundId, () => Samples> {
     step1: () => finish(play.step(0), 0.16),
     step2: () => finish(play.step(1), 0.16),
     push: () => finish(play.push(), 0.34),
+    slide: () => finish(play.slide(), 0.22),
     bump: () => finish(play.bump(), 0.34),
     nope: () => finish(mix(...run(play, [B3, G3], 0.075, 0.25)), 0.24),
     hint: () => finish(echo(mix(...run(play, [E5, A5], 0.09, 0.5))), 0.3),

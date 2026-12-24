@@ -4,6 +4,8 @@ export const WALK_MS = 150;
 export const LONG_WALK_MS = 800;
 export const SHORTEST_STEP_MS = 75;
 export const PUSH_MS = 200;
+/** Each further cell a crate slides over ice: faster than he can push. */
+export const SLIDE_MS = 85;
 /** A new level puts itself together. Input never waits for it. */
 export const INTRO_MS = 850;
 /** A crate trembles this long after he starts to walk into it. */

@@ -7,6 +7,8 @@ import { isSolved, offset, type Action, type Direction, type GameState } from '.
 export type GameEvent =
   | { readonly type: 'step'; readonly dir: Direction }
   | { readonly type: 'push'; readonly dir: Direction; readonly from: number; readonly to: number }
+  /** The pushed crate went on over ice, `cells` further. `hit` tells if something stopped it. */
+  | { readonly type: 'slide'; readonly cells: number; readonly hit: boolean }
   /** A crate landed on a goal. `docked` counts the crates on goals now, this one included. */
   | { readonly type: 'dock'; readonly at: number; readonly docked: number; readonly total: number }
   /** A crate left a goal and is not on another one. */
@@ -32,8 +34,10 @@ export function eventsFor(before: GameState, action: Action, after: GameState): 
   if (after.position.pushes === before.position.pushes) return [{ type: 'step', dir }];
 
   const from = after.position.player;
-  const to = from + offset(level, dir);
+  const to = after.position.crates.find((c) => !before.position.crates.includes(c))!;
   const events: GameEvent[] = [{ type: 'push', dir, from, to }];
+  const cells = (to - from) / offset(level, dir) - 1;
+  if (cells) events.push({ type: 'slide', cells, hit: level.ice[to]! });
   if (level.goals.includes(to)) {
     const docked = after.position.crates.filter((c) => level.goals.includes(c)).length;
     events.push({ type: 'dock', at: to, docked, total: level.crates.length });

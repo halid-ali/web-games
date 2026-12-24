@@ -12,6 +12,13 @@ describe('generate', () => {
     expect(score).toBeGreaterThan(10);
   });
 
+  it('makes levels where the ice matters', () => {
+    const { map, pushes, score, withoutIce } = generate(3, 2, true);
+    expect(map).toMatch(/[~o]/);
+    expect(solve(parseLevel(map))?.pushes).toBe(pushes);
+    expect(score).toBeGreaterThan(withoutIce);
+  });
+
   it('makes the same level again from the same seed', () => {
     expect(generate(7, 2)).toEqual(generate(7, 2));
     expect(generate(8, 2).map).not.toBe(generate(7, 2).map);

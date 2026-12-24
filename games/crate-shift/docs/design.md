@@ -10,13 +10,14 @@ Oyuncu dört tema arasından seçer. Varsayılan **Gece**. Seçim, bölüm liste
 | Panel | <span class="swatch" style="--c:#222730"></span> `#222730` | <span class="swatch" style="--c:#35281f"></span> `#35281f` | <span class="swatch" style="--c:#fffaf2"></span> `#fffaf2` | <span class="swatch" style="--c:#1e3530"></span> `#1e3530` |
 | Vurgu | <span class="swatch" style="--c:#ff9f43"></span> `#ff9f43` | <span class="swatch" style="--c:#e8a33d"></span> `#e8a33d` | <span class="swatch" style="--c:#237558"></span> `#237558` | <span class="swatch" style="--c:#e6c35c"></span> `#e6c35c` |
 | Zemin | <span class="swatch" style="--c:#252b34"></span> `#252b34` | <span class="swatch" style="--c:#3a2c23"></span> `#3a2c23` | <span class="swatch" style="--c:#e8dfd0"></span> `#e8dfd0` | <span class="swatch" style="--c:#234038"></span> `#234038` |
+| Buz | <span class="swatch" style="--c:#5d7f9f"></span> `#5d7f9f` | <span class="swatch" style="--c:#56798f"></span> `#56798f` | <span class="swatch" style="--c:#9fcbe6"></span> `#9fcbe6` | <span class="swatch" style="--c:#4c7d8f"></span> `#4c7d8f` |
 | Duvar | <span class="swatch" style="--c:#4d5868"></span> `#4d5868` | <span class="swatch" style="--c:#b8684c"></span> `#b8684c` | <span class="swatch" style="--c:#8f8578"></span> `#8f8578` | <span class="swatch" style="--c:#8c9a8f"></span> `#8c9a8f` |
 | Hedef | <span class="swatch" style="--c:#3fd0e0"></span> `#3fd0e0` | <span class="swatch" style="--c:#5cc8b8"></span> `#5cc8b8` | <span class="swatch" style="--c:#237558"></span> `#237558` | <span class="swatch" style="--c:#e6c35c"></span> `#e6c35c` |
 | Kasa | <span class="swatch" style="--c:#ff9f43"></span> `#ff9f43` | <span class="swatch" style="--c:#d9963f"></span> `#d9963f` | <span class="swatch" style="--c:#ef7d5f"></span> `#ef7d5f` | <span class="swatch" style="--c:#c98b5a"></span> `#c98b5a` |
 | Hedefteki kasa | <span class="swatch" style="--c:#a6f0f7"></span> `#a6f0f7` | <span class="swatch" style="--c:#8fe0d2"></span> `#8fe0d2` | <span class="swatch" style="--c:#237558"></span> `#237558` | <span class="swatch" style="--c:#e6c35c"></span> `#e6c35c` |
 | Oyuncu | <span class="swatch" style="--c:#f5f7fa"></span> `#f5f7fa` | <span class="swatch" style="--c:#f0cfa8"></span> `#f0cfa8` | <span class="swatch" style="--c:#2d4b73"></span> `#2d4b73` | <span class="swatch" style="--c:#f2e8d5"></span> `#f2e8d5` |
 
-Her tema `theme.test.ts` içindeki kontrast kontrollerinden geçmek zorunda: metinler en az 4.5:1 (WCAG AA), duvar, hedef, kasa ve oyuncu zeminden ayrışmalı. Kasa ile hedefteki kasa arasında ton farkının yanında açıklık farkı da olmalı (en az 1.5:1), çünkü renk körlüğü olan oyuncular ikisini tonla değil açıklıkla ayırır.
+Her tema `theme.test.ts` içindeki kontrast kontrollerinden geçmek zorunda: metinler en az 4.5:1 (WCAG AA), duvar, hedef, kasa ve oyuncu zeminden, son üçü buzdan da ayrışmalı. Kasa ile hedefteki kasa arasında ton farkının yanında açıklık farkı da olmalı (en az 1.5:1), çünkü renk körlüğü olan oyuncular ikisini tonla değil açıklıkla ayırır.
 
 ## 3D dünya
 
@@ -28,10 +29,13 @@ Oyuncu iki stil arasından seçer. Stil renk temasından bağımsızdır.
 | --- | --- | --- |
 | Zemin ve duvar | Köşeli kayalar, her yüzeyi biraz farklı tonda | 0,2 birimlik küpler, kenarları kırık toprak |
 | Kasa | Kirişli, çapraz destekli sandık | Küplerden örülmüş, girintili panelli sandık |
+| Buz | Düz, parlak plakalar, ince ışık çizgileri | Parlak küpler, basamaklı ışık çizgileri |
 | Hedef | Altıgen halka | Küplerden halka |
 | Usta | Az yüzeyli figür | Küplerden figür |
 
 Duvarların üstündeki süsler temaya göre değişir: Gece'de kristal, Depo'da varil, Gündüz'de çalı, Orman'da çam. Süsler sadece arkasında oynanan kare olmayan duvarlara konur, hiçbir şeyi örtmez.
+
+Buz plakalarının arasında ince boşluklar vardır: oyuncu, kasanın nereye kadar kayacağını sayabilmeli.
 
 Duvarlar bilerek alçaktır (0,36 birim). İlk taslaklarda yüksek duvarlar arkalarındaki hedefleri örtüyordu.
 
@@ -60,6 +64,7 @@ Yüzü yukarıdan da görünsün diye hafifçe geriye yaslanır ve kaskı biraz 
 | --- | --- | --- |
 | Yürüme | Usta adım atar | Hafif tıkırtı, iki çeşit |
 | İtme | Kasaya yaslanır, kasanın iki yanından toz | Sürtünme ve tok vuruş |
+| Buzda kayma | Usta durur, kasa tek başına kayar | Uzaklaşan hışırtı, engele çarparsa tok vuruş |
 | Hedefe oturma | Kasa büyüyüp yerine oturur, halka ve kıvılcım | Melodinin sıradaki notası |
 | Dokunarak yürüme | Hedef kare kısaca parlar, oyuncu kareler arasında eşit hızla yürür | Ayak sesleri, uzun yolda seyrek |
 | Ulaşılamayan yer | Oyuncu başını sallar, dokunulan kasa titrer | İnen iki kısa nota |

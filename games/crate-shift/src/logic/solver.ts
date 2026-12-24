@@ -1,6 +1,6 @@
 import type { Level } from './level.ts';
 import { findPath } from './path.ts';
-import { DIRECTIONS, offset, type Direction, type Position } from './game.ts';
+import { DIRECTIONS, landing, offset, type Direction, type Position } from './game.ts';
 
 export interface Solution {
   /** Every player step, walks included. */
@@ -11,7 +11,7 @@ export interface Solution {
 
 /**
  * Cells a crate can still be pushed from onto some goal (ignoring other crates).
- * A crate on any other cell is stuck for good.
+ * A crate on any other cell is stuck for good. On ice another crate can stop it anywhere.
  */
 export function liveCells(level: Level): ReadonlySet<number> {
   const floor = (i: number) => i >= 0 && i < level.walls.length && !level.walls[i];
@@ -21,11 +21,14 @@ export function liveCells(level: Level): ReadonlySet<number> {
     const t = queue.shift()!;
     for (const dir of DIRECTIONS) {
       const d = offset(level, dir);
-      // A crate at t - d pushed in dir lands on t; the player stands at t - 2d.
-      const from = t - d;
-      if (!live.has(from) && floor(from) && floor(from - d)) {
-        live.add(from);
-        queue.push(from);
+      // A crate at t - d pushed in dir lands on t; the player stands at t - 2d. Over ice it
+      // may have come from further away.
+      for (let from = t - d; floor(from); from -= d) {
+        if (!live.has(from) && floor(from - d)) {
+          live.add(from);
+          queue.push(from);
+        }
+        if (!level.ice[from]) break;
       }
     }
   }
@@ -52,8 +55,8 @@ interface Node {
   readonly player: number;
   readonly crates: readonly number[];
   readonly parent: Node | null;
-  /** Where the pushed crate ended up. */
-  readonly crate: number;
+  /** Where the pushed crate stood before. */
+  readonly from: number;
   readonly dir: Direction;
 }
 
@@ -68,7 +71,7 @@ export function solve(level: Level, start?: Position, maxNodes = 1_000_000): Sol
     player: start?.player ?? level.player,
     crates: start?.crates ?? level.crates,
     parent: null,
-    crate: -1,
+    from: -1,
     dir: 'up',
   };
   if (first.crates.some((c) => !live.has(c))) return null;
@@ -91,15 +94,15 @@ export function solve(level: Level, start?: Position, maxNodes = 1_000_000): Sol
     for (const crate of node.crates) {
       for (const dir of DIRECTIONS) {
         const d = offset(level, dir);
-        const target = crate + d;
-        if (!region.has(crate - d) || level.walls[target] || crateSet.has(target)) continue;
-        if (!live.has(target)) continue;
+        if (!region.has(crate - d)) continue;
+        const target = landing(level, crate, d, (cell) => crateSet.has(cell));
+        if (target === crate || !live.has(target)) continue;
         const crates = node.crates.map((c) => (c === crate ? target : c)).sort((a, b) => a - b);
         const nextRegion = reachable(level, crate, new Set(crates));
         const key = keyOf(crates, nextRegion);
         if (seen.has(key)) continue;
         seen.add(key);
-        queue.push({ player: crate, crates, parent: node, crate: target, dir });
+        queue.push({ player: crate, crates, parent: node, from: crate, dir });
       }
     }
   }
@@ -114,14 +117,12 @@ function buildSolution(level: Level, first: Node, last: Node): Solution {
   const moves: Direction[] = [];
   let player = first.player;
   let crates = new Set(first.crates);
-  for (const push of pushes) {
-    const d = offset(level, push.dir);
-    const before = push.crate - d;
-    const walk = findPath(level, player, before - d, crates);
+  for (const { from, crates: after, dir } of pushes) {
+    const walk = findPath(level, player, from - offset(level, dir), crates);
     if (!walk) throw new Error('No walking path');
-    moves.push(...walk, push.dir);
-    crates = new Set([...crates].map((c) => (c === before ? push.crate : c)));
-    player = before;
+    moves.push(...walk, dir);
+    crates = new Set(after);
+    player = from;
   }
   return { moves, pushes: pushes.length };
 }
@@ -173,9 +174,9 @@ export function shortestSolution(level: Level, start?: Position): Direction[] | 
       let after: readonly number[] = crates;
       const pushed = crates.indexOf(target);
       if (pushed >= 0) {
-        const beyond = target + offsets[d]!;
-        if (!live[beyond] || crates.includes(beyond)) continue;
-        after = crates.map((c, i) => (i === pushed ? beyond : c)).sort((a, b) => a - b);
+        const rest = landing(level, target, offsets[d]!, (cell) => crates.includes(cell));
+        if (rest === target || !live[rest]) continue;
+        after = crates.map((c, i) => (i === pushed ? rest : c)).sort((a, b) => a - b);
       }
       const key = pack(target, after);
       if (seen.has(key)) continue;

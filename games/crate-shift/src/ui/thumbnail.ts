@@ -30,8 +30,13 @@ export function levelThumbnail(
   for (const i of playable) {
     const [x, y] = xy(i);
     parts.push(
-      `<rect x="${x + 0.5}" y="${y + 0.5}" width="9" height="9" rx="${tileRadius}" fill="${colors.floor}"/>`,
+      `<rect x="${x + 0.5}" y="${y + 0.5}" width="9" height="9" rx="${tileRadius}" fill="${level.ice[i] ? colors.ice : colors.floor}"/>`,
     );
+    if (level.ice[i]) {
+      parts.push(
+        `<path d="M${x + 3} ${y + 7}l4 -4" stroke="${colors.iceShine}" stroke-width="0.8" opacity="0.7"/>`,
+      );
+    }
   }
   for (const i of goals) {
     const [x, y] = xy(i);

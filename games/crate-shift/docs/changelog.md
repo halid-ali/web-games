@@ -8,6 +8,13 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 24 Aralık · PR #21 · Buz
+
+- **Yeni mekanik:** Buza itilen kasa, bir engele çarpana ya da buz bitene kadar kayıyor. Usta kaymıyor. Kayma tek itme sayılıyor ve tek geri al ile dönüyor.
+- **Buzhane:** 101–105. bölümler. İlk üçü kuralı yazısız öğretiyor. Diğer bölümler ve skorlar değişmedi.
+- Buz iki stilde ve dört temada çiziliyor, kartlarda da görünüyor. Kaymanın kendi animasyonu ve her ses setinde kendi sesi var.
+- İpucu, zorluk puanı ve bölüm üreticisi buzu biliyor.
+
 ### 24 Aralık · PR #20 · Testler bölüm başına
 
 - Bütün bölümleri tek seferde dolaşan testler bölüm başına ayrıldı. CI artık yavaş bir makinede süre sınırına takılmıyor ([C16](issues.md#c16)). Oyunda değişiklik yok.

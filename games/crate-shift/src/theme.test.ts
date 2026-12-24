@@ -40,6 +40,11 @@ const CHECKS: [string, (t: Theme) => [string, string], number][] = [
   ['goal on floor', (t) => [t.board.goal, t.board.floor], 3],
   ['crate on floor', (t) => [t.board.crate, t.board.floor], 2],
   ['player on floor', (t) => [t.board.playerSkin, t.board.floor], 3],
+  ['ice on floor', (t) => [t.board.ice, t.board.floor], 1.3],
+  ['shine on ice', (t) => [t.board.iceShine, t.board.ice], 1.5],
+  ['goal on ice', (t) => [t.board.goal, t.board.ice], 2],
+  ['crate on ice', (t) => [t.board.crate, t.board.ice], 1.5],
+  ['player on ice', (t) => [t.board.playerSkin, t.board.ice], 3],
   // Colorblind players tell a crate on a goal apart by lightness, not hue.
   ['crate vs crate on goal', (t) => [t.board.crate, t.board.crateDone], 1.5],
 ];

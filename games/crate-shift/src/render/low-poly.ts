@@ -78,19 +78,40 @@ function decorate({ scene }: Theme, cell: Cell, rng: Rng, matte: Sculpture, glow
   }
 }
 
+/** Two or three thin slanted lines of light, on most cells of the ice. */
+function streaks(ice: Sculpture, color: string, x: number, z: number, rng: Rng): void {
+  if (rng.next() < 0.3) return;
+  const dx = (rng.next() - 0.5) * 0.3;
+  const dz = (rng.next() - 0.5) * 0.3;
+  [0.42, 0.26, 0.14].slice(0, rng.int(2, 3)).forEach((length, i) => {
+    ice.add(box(length, 0.006, 0.03), color, {
+      at: [x + dx + i * 0.05, 0, z + dz + i * 0.1],
+      rotate: [0, Math.PI / 4, 0],
+    });
+  });
+}
+
 /** Rough stones, facets instead of curves. */
 export const lowPoly: Builder = {
-  ground(plan, theme, { matte, glow }) {
+  ground(plan, theme, { matte, glow, ice }) {
     const { board, scene, colorScheme } = theme;
     const rng = createRng(11);
     const night = colorScheme === 'dark';
     const turned = () => rng.int(0, 3) * QUARTER;
+    const goals = new Set(plan.goals.map((goal) => goal.index));
     for (const { x, z } of [...plan.floor, ...plan.walls]) {
       matte.startCell(x, z);
       const soil = darker(scene.soil, night ? 0.2 : 0.05);
       matte.add(box(1, 0.55, 1), soil, { at: [x, -0.37, z], rough: 0.04, shades: 0.2, rng });
     }
-    for (const { x, z } of plan.floor) {
+    for (const { x, z, index } of plan.floor) {
+      if (plan.ice.has(index)) {
+        ice.startCell(x, z);
+        // Smooth, but with thin gaps: the player has to count how far a crate will slide.
+        ice.add(box(0.97, 0.1, 0.97), board.ice, { at: [x, -0.055, z], shades: 0.05, rng });
+        if (!goals.has(index)) streaks(ice, board.iceShine, x, z, rng);
+        continue;
+      }
       matte.startCell(x, z);
       const color = vary(night ? blend(board.floor, 'white', 0.05) : board.floor, rng, 0.02);
       matte.add(box(1, 0.1, 1, 2), color, {

@@ -59,12 +59,14 @@ function decorate({ scene }: Theme, cell: Cell, rng: Rng, matte: Sculpture, glow
 
 /** Everything out of small cubes. */
 export const voxel: Builder = {
-  ground(plan, theme, { matte, glow }) {
+  ground(plan, theme, { matte, glow, ice }) {
     const { board, scene, colorScheme } = theme;
     const rng = createRng(11);
     const night = colorScheme === 'dark';
     // Grid lines run through the middle of a cube, so cells share one set of coordinates.
     const cubes = new Voxels(CUBE);
+    const frozen = new Voxels(CUBE);
+    const goals = new Set(plan.goals.map((goal) => goal.index));
     const at = (cell: Cell, x: number, z: number): [number, number] => [
       cell.x / CUBE + x,
       cell.z / CUBE + z,
@@ -87,6 +89,13 @@ export const voxel: Builder = {
         for (const z of SPAN) {
           const line = x === -2 || z === -2;
           const [cx, cz] = at(cell, x, z);
+          if (plan.ice.has(cell.index)) {
+            // Slanted streaks of light that run on from cell to cell.
+            const shine = !goals.has(cell.index) && Math.round(cx + cz) % 7 === 0;
+            const plain = vary(board.ice, rng, 0.02, line ? -0.05 : 0.01);
+            frozen.set(cx, -0.5, cz, shine && rng.next() < 0.6 ? board.iceShine : plain);
+            continue;
+          }
           cubes.set(cx, -0.5, cz, vary(floor, rng, line ? 0.01 : 0.03, line ? -0.022 : 0.012));
         }
       }
@@ -109,11 +118,12 @@ export const voxel: Builder = {
       }
     }
     const shift = [(plan.width - 1) / 2, (plan.height - 1) / 2] as const;
-    cubes.cellOf = (x, z) => [
+    cubes.cellOf = frozen.cellOf = (x, z) => [
       Math.round(x + shift[0]) - shift[0],
       Math.round(z + shift[1]) - shift[1],
     ];
     cubes.addTo(matte);
+    frozen.addTo(ice);
 
     for (const { x, z } of plan.goals) {
       glow.startCell(x, z);

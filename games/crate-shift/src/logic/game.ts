@@ -48,6 +48,25 @@ export function newGame(level: Level): GameState {
   return { level, position: startPosition(level), history: [] };
 }
 
+/**
+ * Where a crate comes to rest after a push by `d`: the next cell, or on ice the last free
+ * cell before something stops it or the ice ends. Its own cell if it cannot move at all.
+ */
+export function landing(
+  level: Pick<Level, 'walls' | 'ice'>,
+  crate: number,
+  d: number,
+  isCrate: (cell: number) => boolean,
+): number {
+  let at = crate;
+  do {
+    const next = at + d;
+    if (level.walls[next] || isCrate(next)) break;
+    at = next;
+  } while (level.ice[at]);
+  return at;
+}
+
 /** Returns the next position, or null if the move is blocked. */
 export function tryMove(level: Level, pos: Position, dir: Direction): Position | null {
   const d = offset(level, dir);
@@ -57,9 +76,9 @@ export function tryMove(level: Level, pos: Position, dir: Direction): Position |
   if (crateIndex === -1) {
     return { ...pos, player: target, moves: pos.moves + 1 };
   }
-  const beyond = target + d;
-  if (level.walls[beyond] || pos.crates.includes(beyond)) return null;
-  const crates = pos.crates.map((c, i) => (i === crateIndex ? beyond : c)).sort((a, b) => a - b);
+  const rest = landing(level, target, d, (cell) => pos.crates.includes(cell));
+  if (rest === target) return null;
+  const crates = pos.crates.map((c, i) => (i === crateIndex ? rest : c)).sort((a, b) => a - b);
   return { player: target, crates, moves: pos.moves + 1, pushes: pos.pushes + 1 };
 }
 
