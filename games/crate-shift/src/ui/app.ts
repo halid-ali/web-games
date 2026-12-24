@@ -53,6 +53,9 @@ import { skippablePause, type Pause } from './skippable.ts';
 import { levelThumbnail } from './thumbnail.ts';
 
 const IDS = LEVELS.map((l) => l.id);
+/** Taps on the title that open all levels, and the milliseconds they may take. */
+const UNLOCK_TAPS = 5;
+const UNLOCK_WINDOW = 3000;
 const CHAPTER_IDS = CHAPTERS.map(({ count }, i) => {
   const from = CHAPTERS.slice(0, i).reduce((sum, c) => sum + c.count, 0);
   return IDS.slice(from, from + count);
@@ -122,6 +125,8 @@ export class App {
   private settings: Settings = DEFAULT_SETTINGS;
   private thumbnails: string[] = [];
   private levelIndex = 0;
+  /** When the title of the level list was tapped lately. */
+  private titleTaps: readonly number[] = [];
   private lastPlayed: number | null = null;
   private game: GameState | null = null;
   private board: BoardView | null = null;
@@ -474,7 +479,7 @@ export class App {
 
     const cards = LEVELS.map((level, i) => {
       const best = this.progress.best[level.id];
-      const open = isUnlocked(this.progress, CHAPTER_IDS, level.id);
+      const open = this.settings.unlockAll || isUnlocked(this.progress, CHAPTER_IDS, level.id);
       const card = h('button', { class: 'card' });
       card.type = 'button';
       const title = h('span', { class: 'card-title', text: `${i + 1}. ${level.name}` });
@@ -535,7 +540,9 @@ export class App {
       home.append(h('span', { text: t.games }));
       titleBlock.append(home);
     }
-    titleBlock.append(h('h1', { text: 'Crate Shift' }));
+    const title = h('h1', { text: 'Crate Shift' });
+    title.addEventListener('click', () => this.tapTitle());
+    titleBlock.append(title);
 
     const starCount = LEVELS.reduce((sum, _, i) => sum + this.starsOf(i), 0);
     const starTotal = LEVELS.length * MAX_STARS;
@@ -622,6 +629,18 @@ export class App {
     );
     this.overlay.hidden = true;
     this.gameScreen.hidden = true;
+  }
+
+  /** A hidden switch for testing: five quick taps open all levels, five more lock them again. */
+  private tapTitle(): void {
+    const now = performance.now();
+    this.titleTaps = [...this.titleTaps.filter((at) => now - at < UNLOCK_WINDOW), now];
+    if (this.titleTaps.length < UNLOCK_TAPS) return;
+    this.titleTaps = [];
+    this.settings = { ...this.settings, unlockAll: !this.settings.unlockAll };
+    this.platform.haptics.success();
+    this.showLevels();
+    void saveSettings(this.platform.storage, this.settings);
   }
 
   /** Goes back to the list, through history when we added an entry for the level. */

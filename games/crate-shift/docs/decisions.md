@@ -54,3 +54,5 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | Zorluğun ölçüsü | En az itme sayısı (#13) | **Kasaların birbirine ne kadar engel olduğu** ([puan](/crate-shift/levels#zorluk-puani)). İtme sayısı mesafeyi ölçüyordu: en zor sayılan bölümde kasalar dümdüz hedefe gidiyordu | #18 |
 | Bölüm kilidi | Baştan sona tek sıra (#13); hepsi açık | **Her grubun çözülmemiş ilk üç bölümü açık.** İyi bir oyuncu kolay bölümleri bitirmeden zorlara geçebiliyor | #18 |
 | Yeni bölümlerin sayısı | Tek seferde 100 bölüme çıkmak | **Önce 30 zor bölüm, oynandıktan sonra gerisi.** Zorluk yalnızca oynanarak doğrulanabiliyor, yanlış ayar 70 bölüme birden yayılmasın | #18 |
+| Test için kilit açma | Ayarlarda anahtar; adreste parametre | **Başlığa 5 kez dokunmak.** Oyuncu görmüyor. Ana ekrana eklenmiş uygulamada adres çubuğu olmadığı için parametre orada çalışmazdı. Geçici, mağaza sürümünden önce kalkacak | #19 |
+| Son 40 bölümün zorluğu | Bütün aralığa eşit yaymak | **Çoğu 28–57 puan.** Oynanan 27 ve 34 puanlık bölümler yeterince zor bulundu | #19 |

@@ -27,7 +27,7 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 
 ## C15 · Zor bölümler kolay çözülüyor {#c15}
 
-**Tarih:** 24 Aralık 2026 · **Önem:** Yüksek · **Durum:** Çözüldü (PR #18), yeni bölümler henüz oynanmadı
+**Tarih:** 24 Aralık 2026 · **Önem:** Yüksek · **Durum:** Çözüldü (PR #18), yeni bölümlerden ikisi oynandı ve yeterince zor bulundu
 
 **Belirti:** Oyun iPhone'da oynandı, en zor bölümler bile kolayca çözüldü.
 

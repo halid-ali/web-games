@@ -29,7 +29,7 @@ games/crate-shift/
    │  ├─ path.ts                   en kısa yürüyüş, dokunuşun anlamı
    │  ├─ solver.ts                 BFS çözücü, ölü kareler, en az hamle
    │  ├─ stars.ts                  hamle sayısından yıldız
-   │  └─ levels.ts                 60 bölüm, dört grup
+   │  └─ levels.ts                 100 bölüm, beş grup
    ├─ render/
    │  ├─ board-view.ts             tahtanın dışarıya açık yüzü: göster, güncelle, dokunulan kare
    │  ├─ world.ts                  zemin, ışık, malzemeler, zafer dalgası
@@ -136,13 +136,13 @@ flowchart LR
   D -- hayır --> A[Kuyruğa ekle] --> Q
 ```
 
-Bugünkü 60 bölümün en ağırı bilgisayarda yaklaşık 0,4 saniyede çözülüyor.
+Bugünkü 100 bölümün en ağırı bilgisayarda yaklaşık 0,4 saniyede çözülüyor.
 
 ## İpucu
 
 `findHint` bulunulan durumdan en az hamleli çözümü arar ve içindeki ilk itmeyi döndürür. Çözüm yoksa geçmişte ikili arama yapar: çözülemeyen bir durum sonradan çözülür hale gelmediği için son çözülebilir an birkaç aramayla bulunur.
 
-`shortestSolution` adım adım genişlik öncelikli arama yapar. Her durum (oyuncu ve kasalar) tek bir sayıya paketlenir, ölü karelere itme hiç denenmez. 60 bölümde rastgele oyun ortası durumlarla ölçüldü: bilgisayarda ipucu en fazla 0,5 saniye, kilitlenmiş bir durumda kaç geri al gerektiğini bulmak en fazla 1,4 saniye sürüyor.
+`shortestSolution` adım adım genişlik öncelikli arama yapar. Her durum (oyuncu ve kasalar) tek bir sayıya paketlenir, ölü karelere itme hiç denenmez. 100 bölümde rastgele oyun ortası durumlarla ölçüldü: bilgisayarda ipucu en fazla 0,5 saniye, kilitlenmiş bir durumda kaç geri al gerektiğini bulmak en fazla 1,6 saniye sürüyor.
 
 Arama bir Web Worker'da çalışır (`ui/hints.ts`). Süren arama yarıda kesilemediği için yeni bir hamle gelince worker kapatılır. İpucu, oyuncu kasaya yürürken ekranda kalır; itme, geri al ya da baştan onu siler.
 
@@ -225,7 +225,7 @@ flowchart LR
 - **Klavye:** Ok tuşları ve WASD hareket, Z / U / Backspace geri al, R baştan, H ipucu.
 - **Navigasyon:** Bölüm açılınca `history.pushState` ile bir geçmiş kaydı eklenir. Geri tuşu (`popstate`) bölüm listesini açar.
 
-## Kayıt
+## Kayıt {#kayit}
 
 | Alan | Değer |
 | --- | --- |
@@ -234,6 +234,9 @@ flowchart LR
 | Daha iyi skor | Daha az hamle, eşitlikte daha az itme |
 | Kilit kuralı | Çözülenler ve her grubun çözülmemiş ilk üç bölümü açık |
 | Bozuk veri | Yok sayılır, geçerli kayıtlar korunur |
+
+> [!TIP]
+> **Test için bütün bölümleri açmak:** Bölüm listesindeki "Crate Shift" başlığına 3 saniye içinde 5 kez dokunun. Tekrar 5 dokunuş kilitleri geri getirir. Seçim `settings.v1` içinde `unlockAll` olarak saklanır, skorlara dokunmaz. Mağaza sürümünden önce kaldırılacak.
 
 Kayıt `Platform.storage` üzerinden yapılır. `localStorage` çalışmazsa (örneğin gizli sekme) bellekte tutulur.
 

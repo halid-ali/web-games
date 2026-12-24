@@ -1,9 +1,9 @@
 # Bölümler
 
-60 özgün bölüm, zorluk puanına göre kolaydan zora sıralı. Bütün bölümler bu proje için tasarlandı. Başka oyunlardan ya da hazır koleksiyonlardan bölüm alınmaz.
+100 özgün bölüm, zorluk puanına göre kolaydan zora sıralı. Bütün bölümler bu proje için tasarlandı. Başka oyunlardan ya da hazır koleksiyonlardan bölüm alınmaz.
 
 <StatGrid :items="[
-  { label: 'Bölüm', value: 60, icon: 'grid-dots', tone: 'brand' },
+  { label: 'Bölüm', value: 100, icon: 'grid-dots', tone: 'brand' },
   { label: 'Zorluk puanı', value: '1–94', icon: 'flask', tone: 'tip' },
 ]" />
 
@@ -13,10 +13,11 @@
 | --- | --- | --- | --- |
 | Isınma | 1–15 | 1–11 | Elle çizilenler ve ilk üreticinin kolay kalanları |
 | Depo | 16–30 | 12–27 | İlk üretici, elle seçildi (`cs-10` elle çizildi) |
-| Usta | 31–45 | 27–57 | Yeni üretici, elle seçildi |
-| Efsane | 46–60 | 58–94 | Yeni üretici, elle seçildi |
+| Usta | 31–55 | 27–42 | Yeni üretici, elle seçildi |
+| Büyük Usta | 56–80 | 43–57 | Yeni üretici, elle seçildi |
+| Efsane | 81–100 | 58–94 | Yeni üretici, elle seçildi |
 
-Her grubun çözülmemiş ilk üç bölümü açıktır. Takılan oyuncu bir bölümü atlayabilir, iyi bir oyuncu doğrudan Usta ya da Efsane'den başlayabilir.
+Her grubun çözülmemiş ilk üç bölümü açıktır. Takılan oyuncu bir bölümü atlayabilir, iyi bir oyuncu doğrudan Usta, Büyük Usta ya da Efsane'den başlayabilir. Geliştirirken bütün bölümleri açmak için: [Kayıt](/crate-shift/technical#kayit).
 
 ## Zorluk puanı {#zorluk-puani}
 
@@ -66,35 +67,75 @@ Puanı `tools/difficulty.ts` hesaplar: **fazla itme + kasa değişimi + itme say
 | 29 | `cs-15` | Low Ceiling | 9×6 | 4 | 24 | 12 | 7 | 19 | 38 | ≤ 42 | ≤ 57 |
 | 30 | `cs-28` | Back Office | 8×10 | 4 | 27 | 12 | 7 | 31 | 81 | ≤ 90 | ≤ 122 |
 | 31 | `cs-31` | Small Cellar | 7×7 | 4 | 27 | 10 | 13 | 15 | 45 | ≤ 50 | ≤ 68 |
-| 32 | `cs-32` | Tool Room | 6×7 | 5 | 30 | 12 | 13 | 19 | 51 | ≤ 57 | ≤ 77 |
-| 33 | `cs-33` | Six Corners | 7×7 | 5 | 34 | 14 | 15 | 21 | 51 | ≤ 57 | ≤ 77 |
-| 34 | `cs-34` | Attic Stairs | 7×7 | 5 | 35 | 16 | 14 | 21 | 74 | ≤ 82 | ≤ 111 |
-| 35 | `cs-35` | Side Pocket | 7×7 | 4 | 37 | 16 | 15 | 22 | 77 | ≤ 85 | ≤ 116 |
-| 36 | `cs-36` | Tea Break | 9×7 | 4 | 39 | 18 | 15 | 23 | 65 | ≤ 72 | ≤ 98 |
-| 37 | `cs-37` | Hairpin | 7×9 | 4 | 41 | 18 | 16 | 26 | 86 | ≤ 95 | ≤ 129 |
-| 38 | `cs-38` | Boiler Room | 7×8 | 4 | 42 | 18 | 17 | 27 | 100 | ≤ 110 | ≤ 150 |
-| 39 | `cs-39` | Funnel | 8×9 | 4 | 45 | 20 | 16 | 36 | 126 | ≤ 139 | ≤ 189 |
-| 40 | `cs-40` | Spiral | 7×8 | 4 | 47 | 22 | 18 | 26 | 84 | ≤ 93 | ≤ 126 |
-| 41 | `cs-41` | Broken Steps | 8×8 | 4 | 49 | 16 | 25 | 31 | 93 | ≤ 103 | ≤ 140 |
-| 42 | `cs-42` | Short Fuse | 9×8 | 5 | 51 | 26 | 17 | 32 | 87 | ≤ 96 | ≤ 131 |
-| 43 | `cs-43` | Twin Vaults | 8×7 | 4 | 52 | 26 | 18 | 32 | 97 | ≤ 107 | ≤ 146 |
-| 44 | `cs-44` | Crooked House | 7×8 | 5 | 56 | 24 | 23 | 37 | 106 | ≤ 117 | ≤ 159 |
-| 45 | `cs-45` | Bottleneck | 7×9 | 5 | 57 | 26 | 21 | 38 | 126 | ≤ 139 | ≤ 189 |
-| 46 | `cs-46` | Full House | 9×7 | 6 | 58 | 28 | 21 | 35 | 100 | ≤ 110 | ≤ 150 |
-| 47 | `cs-47` | Knot | 9×7 | 5 | 62 | 30 | 22 | 38 | 131 | ≤ 145 | ≤ 197 |
-| 48 | `cs-48` | Long Shelf | 7×9 | 5 | 63 | 32 | 21 | 39 | 108 | ≤ 119 | ≤ 162 |
-| 49 | `cs-49` | Cold Storage | 8×8 | 5 | 64 | 32 | 22 | 38 | 114 | ≤ 126 | ≤ 171 |
-| 50 | `cs-50` | Chimney | 8×7 | 5 | 65 | 30 | 24 | 42 | 122 | ≤ 135 | ≤ 183 |
-| 51 | `cs-51` | Hourglass | 8×10 | 3 | 66 | 38 | 15 | 50 | 125 | ≤ 138 | ≤ 188 |
-| 52 | `cs-52` | Lost Keys | 8×8 | 4 | 69 | 32 | 27 | 38 | 170 | ≤ 187 | ≤ 255 |
-| 53 | `cs-53` | Ring Road | 8×8 | 5 | 71 | 38 | 21 | 49 | 153 | ≤ 169 | ≤ 230 |
-| 54 | `cs-54` | Anchor | 9×8 | 4 | 72 | 36 | 24 | 46 | 148 | ≤ 163 | ≤ 222 |
-| 55 | `cs-55` | Clockwork | 7×8 | 5 | 75 | 38 | 25 | 46 | 138 | ≤ 152 | ≤ 207 |
-| 56 | `cs-56` | Hook | 8×10 | 4 | 75 | 42 | 19 | 54 | 146 | ≤ 161 | ≤ 219 |
-| 57 | `cs-57` | Backstage | 8×7 | 5 | 76 | 40 | 25 | 45 | 167 | ≤ 184 | ≤ 251 |
-| 58 | `cs-58` | Needle | 7×8 | 5 | 79 | 40 | 26 | 50 | 161 | ≤ 178 | ≤ 242 |
-| 59 | `cs-59` | Double Bind | 8×10 | 5 | 86 | 50 | 22 | 55 | 167 | ≤ 184 | ≤ 251 |
-| 60 | `cs-60` | Grand Finale | 8×9 | 5 | 94 | 56 | 22 | 62 | 175 | ≤ 193 | ≤ 263 |
+| 32 | `cs-61` | Loose Plank | 7×7 | 4 | 28 | 10 | 14 | 15 | 39 | ≤ 43 | ≤ 59 |
+| 33 | `cs-62` | Corner Shop | 7×7 | 4 | 29 | 14 | 10 | 19 | 67 | ≤ 74 | ≤ 101 |
+| 34 | `cs-32` | Tool Room | 6×7 | 5 | 30 | 12 | 13 | 19 | 51 | ≤ 57 | ≤ 77 |
+| 35 | `cs-63` | Paper Trail | 7×7 | 4 | 30 | 10 | 14 | 23 | 78 | ≤ 86 | ≤ 117 |
+| 36 | `cs-64` | Dead Weight | 7×8 | 4 | 30 | 14 | 11 | 21 | 46 | ≤ 51 | ≤ 69 |
+| 37 | `cs-65` | Back Alley | 7×7 | 4 | 32 | 14 | 12 | 22 | 60 | ≤ 66 | ≤ 90 |
+| 38 | `cs-33` | Six Corners | 7×7 | 5 | 34 | 14 | 15 | 21 | 51 | ≤ 57 | ≤ 77 |
+| 39 | `cs-66` | Coal Chute | 7×7 | 4 | 34 | 14 | 15 | 18 | 68 | ≤ 75 | ≤ 102 |
+| 40 | `cs-67` | Second Shift | 7×6 | 4 | 34 | 14 | 15 | 20 | 73 | ≤ 81 | ≤ 110 |
+| 41 | `cs-34` | Attic Stairs | 7×7 | 5 | 35 | 16 | 14 | 21 | 74 | ≤ 82 | ≤ 111 |
+| 42 | `cs-68` | Cross Purpose | 7×7 | 4 | 35 | 14 | 16 | 19 | 71 | ≤ 79 | ≤ 107 |
+| 43 | `cs-69` | Goods Lift | 7×7 | 4 | 36 | 14 | 16 | 22 | 68 | ≤ 75 | ≤ 102 |
+| 44 | `cs-70` | Old Stairwell | 7×8 | 4 | 36 | 14 | 16 | 22 | 70 | ≤ 77 | ≤ 105 |
+| 45 | `cs-35` | Side Pocket | 7×7 | 4 | 37 | 16 | 15 | 22 | 77 | ≤ 85 | ≤ 116 |
+| 46 | `cs-71` | Packing Room | 8×7 | 4 | 37 | 16 | 15 | 22 | 79 | ≤ 87 | ≤ 119 |
+| 47 | `cs-72` | Rusty Hinge | 8×7 | 5 | 37 | 16 | 15 | 24 | 80 | ≤ 88 | ≤ 120 |
+| 48 | `cs-73` | Night Train | 7×8 | 4 | 38 | 18 | 13 | 27 | 70 | ≤ 77 | ≤ 105 |
+| 49 | `cs-36` | Tea Break | 9×7 | 4 | 39 | 18 | 15 | 23 | 65 | ≤ 72 | ≤ 98 |
+| 50 | `cs-74` | Side Track | 8×7 | 4 | 39 | 18 | 15 | 24 | 75 | ≤ 83 | ≤ 113 |
+| 51 | `cs-75` | Double Shelf | 7×8 | 4 | 40 | 18 | 14 | 31 | 83 | ≤ 92 | ≤ 125 |
+| 52 | `cs-37` | Hairpin | 7×9 | 4 | 41 | 18 | 16 | 26 | 86 | ≤ 95 | ≤ 129 |
+| 53 | `cs-76` | Tin Roof | 7×7 | 4 | 41 | 20 | 14 | 26 | 88 | ≤ 97 | ≤ 132 |
+| 54 | `cs-38` | Boiler Room | 7×8 | 4 | 42 | 18 | 17 | 27 | 100 | ≤ 110 | ≤ 150 |
+| 55 | `cs-77` | Keystone | 7×8 | 4 | 42 | 22 | 13 | 26 | 69 | ≤ 76 | ≤ 104 |
+| 56 | `cs-78` | Swap Shop | 8×7 | 4 | 43 | 18 | 18 | 26 | 99 | ≤ 109 | ≤ 149 |
+| 57 | `cs-79` | Wrong Turn | 8×7 | 4 | 43 | 22 | 14 | 28 | 90 | ≤ 99 | ≤ 135 |
+| 58 | `cs-80` | Fish Bone | 7×8 | 4 | 44 | 18 | 19 | 26 | 103 | ≤ 114 | ≤ 155 |
+| 59 | `cs-81` | Trap Door | 7×8 | 5 | 44 | 20 | 17 | 28 | 78 | ≤ 86 | ≤ 117 |
+| 60 | `cs-39` | Funnel | 8×9 | 4 | 45 | 20 | 16 | 36 | 126 | ≤ 139 | ≤ 189 |
+| 61 | `cs-82` | Blind Corner | 9×8 | 5 | 46 | 22 | 16 | 30 | 89 | ≤ 98 | ≤ 134 |
+| 62 | `cs-83` | Traffic Jam | 9×8 | 4 | 46 | 22 | 15 | 34 | 86 | ≤ 95 | ≤ 129 |
+| 63 | `cs-40` | Spiral | 7×8 | 4 | 47 | 22 | 18 | 26 | 84 | ≤ 93 | ≤ 126 |
+| 64 | `cs-84` | Slip Road | 7×8 | 5 | 47 | 20 | 19 | 30 | 102 | ≤ 113 | ≤ 153 |
+| 65 | `cs-41` | Broken Steps | 8×8 | 4 | 49 | 16 | 25 | 31 | 93 | ≤ 103 | ≤ 140 |
+| 66 | `cs-85` | Catacomb | 7×7 | 6 | 49 | 20 | 22 | 26 | 94 | ≤ 104 | ≤ 141 |
+| 67 | `cs-86` | Log Jam | 7×9 | 4 | 49 | 24 | 17 | 30 | 82 | ≤ 91 | ≤ 123 |
+| 68 | `cs-87` | Dry Dock | 8×8 | 5 | 49 | 24 | 17 | 32 | 93 | ≤ 103 | ≤ 140 |
+| 69 | `cs-88` | Shell Game | 8×7 | 4 | 50 | 24 | 18 | 31 | 109 | ≤ 120 | ≤ 164 |
+| 70 | `cs-42` | Short Fuse | 9×8 | 5 | 51 | 26 | 17 | 32 | 87 | ≤ 96 | ≤ 131 |
+| 71 | `cs-89` | High Tide | 7×8 | 4 | 51 | 24 | 19 | 30 | 111 | ≤ 123 | ≤ 167 |
+| 72 | `cs-43` | Twin Vaults | 8×7 | 4 | 52 | 26 | 18 | 32 | 97 | ≤ 107 | ≤ 146 |
+| 73 | `cs-90` | Stone Garden | 8×9 | 4 | 52 | 28 | 16 | 33 | 102 | ≤ 113 | ≤ 153 |
+| 74 | `cs-91` | Detour | 7×10 | 4 | 54 | 26 | 20 | 31 | 129 | ≤ 142 | ≤ 194 |
+| 75 | `cs-92` | Watchtower | 7×7 | 4 | 55 | 26 | 20 | 37 | 143 | ≤ 158 | ≤ 215 |
+| 76 | `cs-44` | Crooked House | 7×8 | 5 | 56 | 24 | 23 | 37 | 106 | ≤ 117 | ≤ 159 |
+| 77 | `cs-93` | Tangle | 7×8 | 5 | 56 | 26 | 20 | 38 | 108 | ≤ 119 | ≤ 162 |
+| 78 | `cs-94` | Pressure Point | 8×8 | 4 | 56 | 28 | 19 | 35 | 124 | ≤ 137 | ≤ 186 |
+| 79 | `cs-45` | Bottleneck | 7×9 | 5 | 57 | 26 | 21 | 38 | 126 | ≤ 139 | ≤ 189 |
+| 80 | `cs-95` | Labyrinth | 9×7 | 4 | 57 | 30 | 18 | 37 | 121 | ≤ 134 | ≤ 182 |
+| 81 | `cs-46` | Full House | 9×7 | 6 | 58 | 28 | 21 | 35 | 100 | ≤ 110 | ≤ 150 |
+| 82 | `cs-96` | Iron Gate | 7×9 | 5 | 60 | 28 | 22 | 38 | 159 | ≤ 175 | ≤ 239 |
+| 83 | `cs-47` | Knot | 9×7 | 5 | 62 | 30 | 22 | 38 | 131 | ≤ 145 | ≤ 197 |
+| 84 | `cs-48` | Long Shelf | 7×9 | 5 | 63 | 32 | 21 | 39 | 108 | ≤ 119 | ≤ 162 |
+| 85 | `cs-49` | Cold Storage | 8×8 | 5 | 64 | 32 | 22 | 38 | 114 | ≤ 126 | ≤ 171 |
+| 86 | `cs-97` | Domino | 8×8 | 4 | 64 | 34 | 20 | 38 | 119 | ≤ 131 | ≤ 179 |
+| 87 | `cs-50` | Chimney | 8×7 | 5 | 65 | 30 | 24 | 42 | 122 | ≤ 135 | ≤ 183 |
+| 88 | `cs-51` | Hourglass | 8×10 | 3 | 66 | 38 | 15 | 50 | 125 | ≤ 138 | ≤ 188 |
+| 89 | `cs-98` | Checkmate | 8×8 | 5 | 67 | 32 | 24 | 42 | 152 | ≤ 168 | ≤ 228 |
+| 90 | `cs-99` | Storm Cellar | 9×6 | 4 | 68 | 34 | 24 | 39 | 159 | ≤ 175 | ≤ 239 |
+| 91 | `cs-52` | Lost Keys | 8×8 | 4 | 69 | 32 | 27 | 38 | 170 | ≤ 187 | ≤ 255 |
+| 92 | `cs-53` | Ring Road | 8×8 | 5 | 71 | 38 | 21 | 49 | 153 | ≤ 169 | ≤ 230 |
+| 93 | `cs-100` | Long Night | 7×9 | 5 | 71 | 36 | 23 | 46 | 133 | ≤ 147 | ≤ 200 |
+| 94 | `cs-54` | Anchor | 9×8 | 4 | 72 | 36 | 24 | 46 | 148 | ≤ 163 | ≤ 222 |
+| 95 | `cs-55` | Clockwork | 7×8 | 5 | 75 | 38 | 25 | 46 | 138 | ≤ 152 | ≤ 207 |
+| 96 | `cs-56` | Hook | 8×10 | 4 | 75 | 42 | 19 | 54 | 146 | ≤ 161 | ≤ 219 |
+| 97 | `cs-57` | Backstage | 8×7 | 5 | 76 | 40 | 25 | 45 | 167 | ≤ 184 | ≤ 251 |
+| 98 | `cs-58` | Needle | 7×8 | 5 | 79 | 40 | 26 | 50 | 161 | ≤ 178 | ≤ 242 |
+| 99 | `cs-59` | Double Bind | 8×10 | 5 | 86 | 50 | 22 | 55 | 167 | ≤ 184 | ≤ 251 |
+| 100 | `cs-60` | Grand Finale | 8×9 | 5 | 94 | 56 | 22 | 62 | 175 | ≤ 193 | ≤ 263 |
 
 ## Haritalar
 
@@ -600,7 +641,37 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>32. Tool Room</summary>
+<summary>32. Loose Plank</summary>
+
+```text
+######
+#   .#
+#   $##
+## $$ #
+ #*.  #
+ #@# .#
+ ######
+```
+
+</details>
+
+<details>
+<summary>33. Corner Shop</summary>
+
+```text
+ ######
+##.##@#
+# *   #
+# $# .#
+#   $ #
+##  $.#
+ ######
+```
+
+</details>
+
+<details>
+<summary>34. Tool Room</summary>
 
 ```text
 ######
@@ -615,7 +686,53 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>33. Six Corners</summary>
+<summary>35. Paper Trail</summary>
+
+```text
+ ######
+## . .#
+#@$#  #
+# $ $ #
+##  . #
+#.$ ###
+#####
+```
+
+</details>
+
+<details>
+<summary>36. Dead Weight</summary>
+
+```text
+    ###
+#####+#
+#  ##$#
+#  #  #
+#  $$ #
+#*#.  #
+#.   ##
+######
+```
+
+</details>
+
+<details>
+<summary>37. Back Alley</summary>
+
+```text
+ ######
+##@#  #
+#.$#  #
+#$ $  #
+#.   *#
+## .  #
+ ######
+```
+
+</details>
+
+<details>
+<summary>38. Six Corners</summary>
 
 ```text
  ######
@@ -630,7 +747,36 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>34. Attic Stairs</summary>
+<summary>39. Coal Chute</summary>
+
+```text
+   ###
+####@##
+# .$  #
+#   # #
+#  $*.#
+#  .$ #
+#######
+```
+
+</details>
+
+<details>
+<summary>40. Second Shift</summary>
+
+```text
+#######
+#@ $. #
+#.#   #
+# $$  #
+#.$ . #
+#######
+```
+
+</details>
+
+<details>
+<summary>41. Attic Stairs</summary>
 
 ```text
 #######
@@ -645,7 +791,53 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>35. Side Pocket</summary>
+<summary>42. Cross Purpose</summary>
+
+```text
+####
+#  ####
+# $  .#
+# $..$#
+#  *  #
+###@###
+  ###
+```
+
+</details>
+
+<details>
+<summary>43. Goods Lift</summary>
+
+```text
+######
+#+#  #
+#    ##
+#.*$$.#
+##   $#
+ ##   #
+  #####
+```
+
+</details>
+
+<details>
+<summary>44. Old Stairwell</summary>
+
+```text
+######
+#@#  ##
+# .$. #
+## $..#
+# $ $ #
+#   ###
+#  ##
+####
+```
+
+</details>
+
+<details>
+<summary>45. Side Pocket</summary>
 
 ```text
     ###
@@ -660,7 +852,53 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>36. Tea Break</summary>
+<summary>46. Packing Room</summary>
+
+```text
+######
+#@   ###
+# #$$ .#
+#* .$# #
+# #  # #
+#  .   #
+########
+```
+
+</details>
+
+<details>
+<summary>47. Rusty Hinge</summary>
+
+```text
+   ####
+ ###@ ##
+##. #$ #
+# $ $. #
+# *$   #
+#. .  ##
+#######
+```
+
+</details>
+
+<details>
+<summary>48. Night Train</summary>
+
+```text
+ ####
+##  #
+#@* ###
+#.$$  #
+## $  #
+ #   ##
+ ## ..#
+  #####
+```
+
+</details>
+
+<details>
+<summary>49. Tea Break</summary>
 
 ```text
  #####
@@ -675,7 +913,38 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>37. Hairpin</summary>
+<summary>50. Side Track</summary>
+
+```text
+  ####
+ ##  #
+ # . #
+##$  ###
+#+$*   #
+# $.   #
+########
+```
+
+</details>
+
+<details>
+<summary>51. Double Shelf</summary>
+
+```text
+  #####
+###@ .#
+#  #$$#
+#. #  #
+#$ $  #
+#   # #
+# . . #
+#######
+```
+
+</details>
+
+<details>
+<summary>52. Hairpin</summary>
 
 ```text
   ###
@@ -692,7 +961,22 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>38. Boiler Room</summary>
+<summary>53. Tin Roof</summary>
+
+```text
+#######
+#@ #  #
+#  #  #
+#$$  $#
+#.$. .#
+## .  #
+ ######
+```
+
+</details>
+
+<details>
+<summary>54. Boiler Room</summary>
 
 ```text
   #####
@@ -708,7 +992,85 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>39. Funnel</summary>
+<summary>55. Keystone</summary>
+
+```text
+ ####
+ #  ###
+##. $+#
+# .$###
+# $   #
+##    #
+ # *  #
+ ######
+```
+
+</details>
+
+<details>
+<summary>56. Swap Shop</summary>
+
+```text
+########
+#  #@. #
+#  $ $ #
+# .$#.##
+##$  .#
+ #    #
+ ######
+```
+
+</details>
+
+<details>
+<summary>57. Wrong Turn</summary>
+
+```text
+ #####
+##.$ ###
+#@$    #
+# .#$  #
+##$   ##
+ #..  #
+ ######
+```
+
+</details>
+
+<details>
+<summary>58. Fish Bone</summary>
+
+```text
+  #####
+###@ .#
+# $ # #
+#. $$ #
+#  .* #
+###  ##
+  #  #
+  ####
+```
+
+</details>
+
+<details>
+<summary>59. Trap Door</summary>
+
+```text
+  #####
+ ##+ .#
+## $$##
+#   .#
+#  $ ##
+# #$. #
+# *   #
+#######
+```
+
+</details>
+
+<details>
+<summary>60. Funnel</summary>
 
 ```text
 ########
@@ -725,7 +1087,39 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>40. Spiral</summary>
+<summary>61. Blind Corner</summary>
+
+```text
+#######
+# .$. ##
+#  * $@#
+#..  # ##
+#$# #   #
+#   $   #
+##  #####
+ ####
+```
+
+</details>
+
+<details>
+<summary>62. Traffic Jam</summary>
+
+```text
+    ####
+#####@ #
+#   $ $##
+# $*.#  #
+## . .  #
+ #   ####
+ ##  #
+  ####
+```
+
+</details>
+
+<details>
+<summary>63. Spiral</summary>
 
 ```text
   #####
@@ -741,7 +1135,23 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>41. Broken Steps</summary>
+<summary>64. Slip Road</summary>
+
+```text
+   ####
+####. #
+#@$ $ #
+## #  #
+# .*  #
+# #$ .#
+# $.  #
+#######
+```
+
+</details>
+
+<details>
+<summary>65. Broken Steps</summary>
 
 ```text
 ######
@@ -757,7 +1167,70 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>42. Short Fuse</summary>
+<summary>66. Catacomb</summary>
+
+```text
+#######
+#@..$ #
+##$$  #
+# ..* #
+# $$  #
+##.  ##
+ #####
+```
+
+</details>
+
+<details>
+<summary>67. Log Jam</summary>
+
+```text
+###
+#@####
+# #  #
+# $ .#
+## * ##
+#   $.#
+#  $  #
+#### .#
+   ####
+```
+
+</details>
+
+<details>
+<summary>68. Dry Dock</summary>
+
+```text
+ #######
+ #     #
+##  $  #
+#@$$.###
+#   *###
+#.##.  #
+#.$    #
+########
+```
+
+</details>
+
+<details>
+<summary>69. Shell Game</summary>
+
+```text
+  ####
+###  ###
+#  .$@ #
+# $ *  #
+## .$###
+ # . #
+ #####
+```
+
+</details>
+
+<details>
+<summary>70. Short Fuse</summary>
 
 ```text
 ########
@@ -773,7 +1246,23 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>43. Twin Vaults</summary>
+<summary>71. High Tide</summary>
+
+```text
+ ####
+ #@ ###
+ #  * #
+ #$ # #
+## $$.#
+# . #.#
+#     #
+#######
+```
+
+</details>
+
+<details>
+<summary>72. Twin Vaults</summary>
 
 ```text
   ######
@@ -788,7 +1277,57 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>44. Crooked House</summary>
+<summary>73. Stone Garden</summary>
+
+```text
+ #####
+##   ##
+# $ $ ##
+# .. $+#
+##.##  #
+# $##  #
+#  ##  #
+#  ##  #
+########
+```
+
+</details>
+
+<details>
+<summary>74. Detour</summary>
+
+```text
+######
+#  . #
+#.$# #
+# $  #
+#   ###
+# # #@#
+#  $# #
+## .* #
+ #  ###
+ ####
+```
+
+</details>
+
+<details>
+<summary>75. Watchtower</summary>
+
+```text
+#######
+#+$   #
+# #   #
+# $$ .#
+#.# $ #
+#.  ###
+#####
+```
+
+</details>
+
+<details>
+<summary>76. Crooked House</summary>
 
 ```text
 ####
@@ -804,7 +1343,39 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>45. Bottleneck</summary>
+<summary>77. Tangle</summary>
+
+```text
+#######
+#  .#@#
+#   $$#
+##*#$.#
+ #  $ #
+ #.   #
+ # .  #
+ ######
+```
+
+</details>
+
+<details>
+<summary>78. Pressure Point</summary>
+
+```text
+  ######
+  #@$. #
+###.   #
+#  $*#.#
+#   $  #
+####  ##
+   #  #
+   ####
+```
+
+</details>
+
+<details>
+<summary>79. Bottleneck</summary>
 
 ```text
  #####
@@ -821,7 +1392,22 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>46. Full House</summary>
+<summary>80. Labyrinth</summary>
+
+```text
+   #####
+####   #
+#+*. # ##
+# #$$   #
+# $     #
+#.####  #
+###  ####
+```
+
+</details>
+
+<details>
+<summary>81. Full House</summary>
 
 ```text
 ########
@@ -836,7 +1422,24 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>47. Knot</summary>
+<summary>82. Iron Gate</summary>
+
+```text
+#######
+#@##  #
+# ##  #
+#$$   #
+#.#   #
+# $ #.#
+#. $. #
+# $. ##
+######
+```
+
+</details>
+
+<details>
+<summary>83. Knot</summary>
 
 ```text
 #######
@@ -851,7 +1454,7 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>48. Long Shelf</summary>
+<summary>84. Long Shelf</summary>
 
 ```text
 ######
@@ -868,7 +1471,7 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>49. Cold Storage</summary>
+<summary>85. Cold Storage</summary>
 
 ```text
  ######
@@ -884,7 +1487,23 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>50. Chimney</summary>
+<summary>86. Domino</summary>
+
+```text
+  ####
+ ##@ ##
+ #  * #
+ #.$. ##
+##.#$  #
+#  $   #
+#   ####
+#####
+```
+
+</details>
+
+<details>
+<summary>87. Chimney</summary>
 
 ```text
 ####
@@ -899,7 +1518,7 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>51. Hourglass</summary>
+<summary>88. Hourglass</summary>
 
 ```text
  ###
@@ -917,7 +1536,37 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>52. Lost Keys</summary>
+<summary>89. Checkmate</summary>
+
+```text
+ #######
+##@#  .#
+# $# .$#
+#. $ . #
+#   $ .#
+#####$ #
+    #  #
+    ####
+```
+
+</details>
+
+<details>
+<summary>90. Storm Cellar</summary>
+
+```text
+#########
+#+$     #
+# $$# * #
+## ..  ##
+ #  #  #
+ #######
+```
+
+</details>
+
+<details>
+<summary>91. Lost Keys</summary>
 
 ```text
 ########
@@ -933,7 +1582,7 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>53. Ring Road</summary>
+<summary>92. Ring Road</summary>
 
 ```text
 ########
@@ -949,7 +1598,24 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>54. Anchor</summary>
+<summary>93. Long Night</summary>
+
+```text
+######
+#   .##
+# $$  #
+##.   #
+#@* ###
+#.$$#
+# . #
+##  #
+ ####
+```
+
+</details>
+
+<details>
+<summary>94. Anchor</summary>
 
 ```text
 #####
@@ -965,7 +1631,7 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>55. Clockwork</summary>
+<summary>95. Clockwork</summary>
 
 ```text
 ####
@@ -981,7 +1647,7 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>56. Hook</summary>
+<summary>96. Hook</summary>
 
 ```text
  #####
@@ -999,7 +1665,7 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>57. Backstage</summary>
+<summary>97. Backstage</summary>
 
 ```text
 #####
@@ -1014,7 +1680,7 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>58. Needle</summary>
+<summary>98. Needle</summary>
 
 ```text
 #####
@@ -1030,7 +1696,7 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>59. Double Bind</summary>
+<summary>99. Double Bind</summary>
 
 ```text
   ####
@@ -1048,7 +1714,7 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 </details>
 
 <details>
-<summary>60. Grand Finale</summary>
+<summary>100. Grand Finale</summary>
 
 ```text
  ####
@@ -1088,20 +1754,34 @@ Sayılar sırasıyla ilk seed, kasa sayısı ve süre (saniye). Sonuç, en zorda
 
 60.000 durumdan büyük odalar atılır. Bu sınır, ipucu aramasının telefonda da kısa kalmasını sağlar.
 
-31–60 arası bölümler 468 adaydan geldi. Puan aralığına eşit yayılan 36 aday ölçülerle, 30'u haritalara tek tek bakılarak seçildi. Yeniden üretmek için seed ve kasa sayısı:
+31–100 arası bölümler (`cs-31` ve sonrası) 550 adaydan iki turda seçildi. İlk 30'u bütün puan aralığına eşit yayıldı. İki bölüm oynanıp yeterince zor bulununca sonraki 40'ın 35'i 28–57, beşi 58–94 arasından seçildi. Her turda önce ölçülerle, sonra haritalara tek tek bakılarak elendi. Yeniden üretmek için seed ve kasa sayısı:
 
 | Kimlik | Seed | Kasa | Kimlik | Seed | Kasa | Kimlik | Seed | Kasa |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `cs-31` | 20047 | 4 | `cs-41` | 20011 | 4 | `cs-51` | 10079 | 3 |
-| `cs-32` | 60000 | 5 | `cs-42` | 70006 | 5 | `cs-52` | 20038 | 4 |
-| `cs-33` | 80004 | 5 | `cs-43` | 20051 | 4 | `cs-53` | 70001 | 5 |
-| `cs-34` | 70008 | 5 | `cs-44` | 70005 | 5 | `cs-54` | 30038 | 4 |
-| `cs-35` | 40014 | 4 | `cs-45` | 80010 | 5 | `cs-55` | 80002 | 5 |
-| `cs-36` | 20008 | 4 | `cs-46` | 90003 | 6 | `cs-56` | 20019 | 4 |
-| `cs-37` | 40038 | 4 | `cs-47` | 70002 | 5 | `cs-57` | 60002 | 5 |
-| `cs-38` | 20032 | 4 | `cs-48` | 60008 | 5 | `cs-58` | 50008 | 5 |
-| `cs-39` | 30003 | 4 | `cs-49` | 60007 | 5 | `cs-59` | 70000 | 5 |
-| `cs-40` | 30009 | 4 | `cs-50` | 50001 | 5 | `cs-60` | 80001 | 5 |
+| `cs-31` | 20047 | 4 | `cs-55` | 80002 | 5 | `cs-79` | 130013 | 4 |
+| `cs-32` | 60000 | 5 | `cs-56` | 20019 | 4 | `cs-80` | 120012 | 4 |
+| `cs-33` | 80004 | 5 | `cs-57` | 60002 | 5 | `cs-81` | 140000 | 5 |
+| `cs-34` | 70008 | 5 | `cs-58` | 50008 | 5 | `cs-82` | 150006 | 5 |
+| `cs-35` | 40014 | 4 | `cs-59` | 70000 | 5 | `cs-83` | 30033 | 4 |
+| `cs-36` | 20008 | 4 | `cs-60` | 80001 | 5 | `cs-84` | 180003 | 5 |
+| `cs-37` | 40038 | 4 | `cs-61` | 110014 | 4 | `cs-85` | 90004 | 6 |
+| `cs-38` | 20032 | 4 | `cs-62` | 120001 | 4 | `cs-86` | 30030 | 4 |
+| `cs-39` | 30003 | 4 | `cs-63` | 30034 | 4 | `cs-87` | 150001 | 5 |
+| `cs-40` | 30009 | 4 | `cs-64` | 40042 | 4 | `cs-88` | 20044 | 4 |
+| `cs-41` | 20011 | 4 | `cs-65` | 30019 | 4 | `cs-89` | 120006 | 4 |
+| `cs-42` | 70006 | 5 | `cs-66` | 20013 | 4 | `cs-90` | 40031 | 4 |
+| `cs-43` | 20051 | 4 | `cs-67` | 30014 | 4 | `cs-91` | 20007 | 4 |
+| `cs-44` | 70005 | 5 | `cs-68` | 120009 | 4 | `cs-92` | 30035 | 4 |
+| `cs-45` | 80010 | 5 | `cs-69` | 130011 | 4 | `cs-93` | 150005 | 5 |
+| `cs-46` | 90003 | 6 | `cs-70` | 20036 | 4 | `cs-94` | 40025 | 4 |
+| `cs-47` | 70002 | 5 | `cs-71` | 20017 | 4 | `cs-95` | 30029 | 4 |
+| `cs-48` | 60008 | 5 | `cs-72` | 50004 | 5 | `cs-96` | 140004 | 5 |
+| `cs-49` | 60007 | 5 | `cs-73` | 40006 | 4 | `cs-97` | 30012 | 4 |
+| `cs-50` | 50001 | 5 | `cs-74` | 110001 | 4 | `cs-98` | 140002 | 5 |
+| `cs-51` | 10079 | 3 | `cs-75` | 30027 | 4 | `cs-99` | 20026 | 4 |
+| `cs-52` | 20038 | 4 | `cs-76` | 20006 | 4 | `cs-100` | 150003 | 5 |
+| `cs-53` | 70001 | 5 | `cs-77` | 110011 | 4 |  |  |  |
+| `cs-54` | 30038 | 4 | `cs-78` | 120005 | 4 |  |  |  |
 
 ## Yeni bölüm eklemek
 

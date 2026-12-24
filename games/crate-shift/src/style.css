@@ -104,6 +104,8 @@ svg {
   margin: 0;
   font-size: 28px;
   font-weight: 600;
+  /* Tapped quickly to open all levels: no zooming in. */
+  touch-action: manipulation;
 }
 
 .head-tools {
