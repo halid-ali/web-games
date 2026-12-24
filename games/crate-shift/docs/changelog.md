@@ -8,6 +8,11 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 24 Aralık · PR #22 · Buzhane tamam
+
+- **15 yeni buzlu bölüm:** Buzhane 20, oyun 120 bölüm oldu. Öğretici bölümlerden sonra dört kolay basamak var, sonra zorluk 70 puana kadar çıkıyor.
+- Thin Ice ve Cold Feet'in numaraları 108 ve 111 oldu, kayıtlı skorlar korunuyor.
+
 ### 24 Aralık · PR #21 · Buz
 
 - **Yeni mekanik:** Buza itilen kasa, bir engele çarpana ya da buz bitene kadar kayıyor. Usta kaymıyor. Kayma tek itme sayılıyor ve tek geri al ile dönüyor.

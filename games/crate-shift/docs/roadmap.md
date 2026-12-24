@@ -7,7 +7,7 @@
 | 1 | Gerçek cihazda doğrulama | <Badge type="warning">Sürüyor</Badge> | iPhone'da oynandı, sorun görülmedi. Offline ve ana ekrana ekleme ayrıca doğrulanacak ([C10](/crate-shift/issues#c10)) |
 | 2 | Zorluk ayarı | <Badge type="warning">Sürüyor</Badge> | İlk 30 bölüm kolay bulundu, zor bölümler eklendi (PR #18). İkisi oynandı ve beğenildi, üst gruplar oynanacak |
 | 3 | 100 bölüme tamamlama | <Badge type="tip">Tamam</Badge> | 40 bölüm daha, PR #19 |
-| 4 | Oyun hissi paketleri | <Badge type="warning">Sürüyor</Badge> | Aşağıdaki listeye bakın |
+| 4 | Oyun hissi paketleri | <Badge type="tip">Tamam</Badge> | Aşağıdaki listeye bakın |
 
 ## Oyun hissi paketleri {#oyun-hissi}
 
@@ -18,7 +18,7 @@ Oyun doğru çalışıyor ama oyuncuya az tepki veriyordu. Her paket ayrı bir P
 3. ~~Dokunarak yürüme~~ Yapıldı (PR #12): boş kareye dokununca yürür, yandaki kasaya dokununca iter.
 4. ~~Atmosfer~~ Yapıldı: 3D tahta ve usta (PR #15), arka planlar, canlı açılış ve müzik (PR #16).
 5. ~~İçerik~~ Yapıldı: 20 yeni bölüm (PR #13) ve ipucu butonu (PR #14).
-6. **Yeni mekanik: buz.** Kural, görünüm, ses ve Buzhane'nin ilk 5 bölümü yapıldı (PR #21). Bunlar oynandıktan sonra grup 20 bölüme tamamlanacak.
+6. ~~Yeni mekanik: buz~~ Yapıldı: kural, görünüm ve ses (PR #21), 20 bölümlük Buzhane (PR #22). Zorluğu oynanarak doğrulanacak.
 
 ## Renk teması ve stil {#renk-temasi}
 

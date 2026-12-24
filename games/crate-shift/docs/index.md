@@ -2,13 +2,13 @@
 
 Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **iter**, çekemez. Bütün kutular hedeflere oturunca bölüm biter. Mekanik türün genel kuralı. İsim, bölümler, görseller ve kod tamamen bu projeye ait.
 
-<Badge type="tip">Oynanabilir</Badge> <Badge type="info">105 bölüm</Badge> <Badge type="info">PWA</Badge>
+<Badge type="tip">Oynanabilir</Badge> <Badge type="info">120 bölüm</Badge> <Badge type="info">PWA</Badge>
 
 [Oyunu aç →](https://halid-ali.github.io/web-games/crate-shift/)
 
 <StatGrid :items="[
-  { label: 'Bölüm', value: 105, icon: 'grid-dots', tone: 'brand' },
-  { label: 'Test', value: 558, icon: 'flask', tone: 'tip' },
+  { label: 'Bölüm', value: 120, icon: 'grid-dots', tone: 'brand' },
+  { label: 'Test', value: 618, icon: 'flask', tone: 'tip' },
   { label: 'Çözülen sorun', value: 12, icon: 'circle-check', tone: 'tip' },
   { label: 'Açık sorun', value: 1, icon: 'alert-circle', tone: 'warning' },
 ]" />
@@ -21,7 +21,7 @@ Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **i
   { title: 'Sorunlar', text: 'Kaydırma, kontrast, navigasyon ve diğerleri: neden ve çözüm.', link: '/crate-shift/issues', icon: 'bug' },
   { title: 'Tasarım', text: 'Dört renk teması, iki 3D stil, kasklı usta, efektler ve seçilen taslaklar.', link: '/crate-shift/design', icon: 'palette' },
   { title: 'Teknik yapı', text: 'Katmanlar, veri akışı, çözücü, çizim ve kayıt.', link: '/crate-shift/technical', icon: 'cpu' },
-  { title: 'Bölümler', text: '105 bölümün listesi, zorluk puanı ve tasarım kuralları.', link: '/crate-shift/levels', icon: 'grid-dots' },
+  { title: 'Bölümler', text: '120 bölümün listesi, zorluk puanı ve tasarım kuralları.', link: '/crate-shift/levels', icon: 'grid-dots' },
 ]" />
 
 ## Nasıl oynanır
@@ -39,7 +39,7 @@ Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **i
 
 - 3D tahta, iki stil: Low-poly ve Voxel. Oyuncu, baretli bir usta.
 - Her temanın kendi yaşayan arka planı. Bölümler açılırken kare kare kuruluyor.
-- Altı grupta 105 özgün bölüm. Her grubun çözülmemiş ilk üç bölümü hep açık.
+- Altı grupta 120 özgün bölüm. Her grubun çözülmemiş ilk üç bölümü hep açık.
 - Buz: itilen kasa, bir engele çarpana ya da buz bitene kadar kayar.
 - Her bölüm için en iyi skor: önce daha az hamle, eşitlikte daha az itme. Hem bölüm kartında hem oyun ekranında görünür.
 - İpucu: sıradaki doğru itmeyi gösterir ya da kaç kez geri almak gerektiğini söyler.
