@@ -45,10 +45,13 @@ const TAP_MS = 500;
 const LOOK_SPEED = (Math.PI * 2) / 375;
 /** A trackpad reports longer ways than a finger, and goes on a little after the fingers lift. */
 const WHEEL_SPEED = (Math.PI * 2) / 900;
-/** Slower than this per event is only the end of that, and no reason to keep the board turned. */
-const WHEEL_REST = 3;
-/** Nobody reports the end of a scroll gesture, so a short silence has to do. */
-const WHEEL_END_MS = 140;
+/** So much sideways scrolling is meant; less may be a shaky hand. */
+const WHEEL_START = 6;
+/**
+ * Nobody reports the end of a scroll gesture, so silence has to do. Long enough for fingers
+ * that rest on the trackpad for a moment.
+ */
+const WHEEL_END_MS = 400;
 
 export interface PointerHandlers {
   onSwipe(dir: Direction): void;
@@ -56,7 +59,10 @@ export interface PointerHandlers {
   /** The board is being turned, by this angle since the gesture began. */
   onLook(angle: number): void;
   onLookEnd(): void;
-  /** Whether a mouse drag from here turns the board instead of taking a step. */
+  /**
+   * Whether a mouse drag from here turns the board instead of taking a step: beside it, or
+   * anywhere while it is turned.
+   */
   isFree(clientX: number, clientY: number): boolean;
 }
 
@@ -83,11 +89,27 @@ export function bindPointer(
   let start: { x: number; y: number; id: number; at: number; done: boolean } | null = null;
   const fingers = new Map<number, Finger>();
   let looking = false;
+  /** How far the board was turned before the fingers that are down now began to move. */
+  let base = 0;
   let scrolled = 0;
   let scrollEnd: ReturnType<typeof setTimeout> | undefined;
+
+  const angle = () => {
+    const ways = [...fingers.values()].map((f) => f.x - f.startX);
+    const way = ways.reduce((sum, dx) => sum + dx, 0) / Math.max(1, ways.length);
+    // The near edge of the board follows the fingers, so the camera goes the other way.
+    return base - way * LOOK_SPEED;
+  };
   const endLook = () => {
+    clearTimeout(scrollEnd);
+    scrolled = 0;
+    base = 0;
     if (looking) onLookEnd();
     looking = false;
+  };
+  const endLookSoon = () => {
+    clearTimeout(scrollEnd);
+    scrollEnd = setTimeout(endLook, WHEEL_END_MS);
   };
 
   const down = (e: PointerEvent) => {
@@ -96,17 +118,17 @@ export function bindPointer(
     const right = mouse && e.button === 2;
     if (e.button !== 0 && !right) return;
     const { clientX: x, clientY: y } = e;
+    // Trackpads take a resting finger for a click, so pressing a mouse never ends a turn.
+    if (e.isPrimary && !mouse) endLook();
+    clearTimeout(scrollEnd);
+    base = looking ? angle() : 0;
     // Only the first finger is primary, so any others left in the list were lost on the way.
-    if (e.isPrimary) {
-      fingers.clear();
-      endLook();
-    }
+    if (e.isPrimary) fingers.clear();
     // What the first finger did until the second one came is not part of the turn.
     for (const [id, finger] of fingers) fingers.set(id, { startX: finger.x, x: finger.x });
     fingers.set(e.pointerId, { startX: x, x });
-    clearTimeout(scrollEnd);
     el.setPointerCapture(e.pointerId);
-    if (fingers.size > 1 || right || (mouse && isFree(x, y))) {
+    if (looking || fingers.size > 1 || right || (mouse && isFree(x, y))) {
       looking = true;
       start = null;
       return;
@@ -122,10 +144,7 @@ export function bindPointer(
     const finger = fingers.get(e.pointerId);
     if (finger) finger.x = e.clientX;
     if (looking) {
-      const ways = [...fingers.values()].map((f) => f.x - f.startX);
-      const way = ways.reduce((sum, dx) => sum + dx, 0) / ways.length;
-      // The near edge of the board follows the fingers, so the camera goes the other way.
-      if (finger) onLook(-way * LOOK_SPEED);
+      if (finger) onLook(angle());
       return;
     }
     if (!start || start.done || e.pointerId !== start.id) return;
@@ -136,7 +155,12 @@ export function bindPointer(
   };
   /** The turn ends with the first finger that lifts; the other one does not take a step. */
   const release = (e: PointerEvent) => {
-    if (fingers.delete(e.pointerId)) endLook();
+    if (!fingers.has(e.pointerId)) return;
+    base = angle();
+    fingers.delete(e.pointerId);
+    // A click in the middle of scrolling: the fingers may still be on the trackpad.
+    if (scrolled) endLookSoon();
+    else endLook();
   };
   const up = (e: PointerEvent) => {
     release(e);
@@ -153,16 +177,22 @@ export function bindPointer(
 
   const wheel = (e: WheelEvent) => {
     // Pinching arrives as a wheel with ctrl and stays what it is: zooming the page.
-    if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    if (e.ctrlKey) return;
+    // Once the board turns, fingers may drift up and down.
+    if (!looking && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
     // Otherwise the browser would go back a page.
     e.preventDefault();
-    if (fingers.size || Math.abs(e.deltaX) < WHEEL_REST) return;
-    if (!looking) scrolled = 0;
-    looking = true;
+    if (!e.deltaX) return;
     scrolled += e.deltaX;
-    onLook(scrolled * WHEEL_SPEED);
-    clearTimeout(scrollEnd);
-    scrollEnd = setTimeout(endLook, WHEEL_END_MS);
+    if (!fingers.size) endLookSoon();
+    if (!looking) {
+      if (Math.abs(scrolled) < WHEEL_START) return;
+      looking = true;
+      base = scrolled * WHEEL_SPEED;
+    } else {
+      base += e.deltaX * WHEEL_SPEED;
+    }
+    onLook(angle());
   };
   /** The menu would cover the board and swallow the end of the drag. */
   const menu = (e: Event) => e.preventDefault();

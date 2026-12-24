@@ -207,7 +207,7 @@ export class App {
         this.board?.look(angle);
       },
       onLookEnd: () => this.board?.lookAhead(),
-      isFree: (x, y) => this.board?.cellAt(x, y) === null,
+      isFree: (x, y) => this.board?.turned === true || this.board?.cellAt(x, y) === null,
     });
     // Browser and Android back button: from a level, go back to the level list.
     window.addEventListener('popstate', () => {

@@ -42,6 +42,8 @@ const ALONG: Readonly<Record<Direction, Vector3>> = {
 };
 const FRONT = 0;
 const UNDO_MS = 120;
+/** The board never gets wider than this, however wide the window is. In CSS pixels. */
+const MAX_WIDTH = 696;
 /** The board swings back to the front; after this long about a third of the way is left. */
 const SWING_MS = 130;
 /** Below this step time the legs would blur, so he takes longer strides instead. */
@@ -191,6 +193,11 @@ export class BoardView {
     return pickCell(this.view.camera, point, this.plan, crates);
   }
 
+  /** Whether the board does not show its front right now. */
+  get turned(): boolean {
+    return Math.abs(this.spin) > 0.05;
+  }
+
   /** Turns the board by this angle since the player took hold of it. */
   look(angle: number): void {
     // Taken hold of again on its way back, it goes on from there.
@@ -270,7 +277,8 @@ export class BoardView {
     const { clientWidth, clientHeight } = this.parent;
     if (!clientWidth || !clientHeight || !this.plan) return;
     this.renderer.setSize(clientWidth, clientHeight);
-    this.view.fit(this.plan, clientWidth / clientHeight);
+    const share = Math.min(1, MAX_WIDTH / clientWidth);
+    this.view.fit(this.plan, clientWidth / clientHeight, share);
     this.lastDrawn = 0;
   }
 

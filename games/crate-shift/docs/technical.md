@@ -193,7 +193,7 @@ flowchart LR
 - **Usta:** Her eklem bir gruptur. Eklemlerin yeri stile göre değişir ve modelin yanında durur (`rig`), hareketler ortaktır. `pose` o anki açıları yürüme ve itme ağırlıklarından hesaplar. Ağırlıklar yumuşak değiştiği için hareketler birbirine karışır, tek tek adımlar akıcı bir yürüyüşe dönüşür.
 - **Zafer dalgası** ekran kartında hesaplanır: zemin tek büyük model olduğu için parçaları JavaScript'ten oynatılamaz.
 - **Bölüm açılışı** da ekran kartında hesaplanır. Zemindeki her köşe hangi kareye ait olduğunu bilir (`cell`), kareler ustadan uzaklıklarına göre sırayla büyür. Gölgeler aynı hareketi `customDepthMaterial` ile yapar. İlk hamle `endIntro` ile her şeyi yerine koyar.
-- **Kamera:** `View` her ekran oranında ve her yönde bütün tahtayı sığdıran uzaklığı arar. Ön görünüş hemen, diğer yönler (15 derecede bir) ilk gerektiğinde hesaplanır, aradakiler karıştırılır.
+- **Kamera:** `View` her ekran oranında ve her yönde bütün tahtayı sığdıran uzaklığı arar. Ön görünüş hemen, diğer yönler (15 derecede bir) ilk gerektiğinde hesaplanır, aradakiler karıştırılır. Çizim alanı pencere kadar geniştir ki tahtanın yanındaki bütün boşluk dönüşe yarasın, tahta ise en fazla 696 piksel genişler.
 - **Etrafına bakmak** yalnızca kamerayı oynatır (`look`, `lookAhead`), oyunun durumuna ve yönlere dokunmaz. Usta her yönden kameraya göre geriye yaslanır ve başıyla oyuncuyu izler.
 - **Dokunma:** `pickCell` ekrandaki noktadan bir ışın gönderir, önce kasa ve duvar kutularına, sonra zemine bakar. Görünen neyse o seçilir.
 - **Pil:** Hiçbir şey olmazken saniyede en fazla 30 kare çizilir, gölgeler daha seyrek yenilenir. Bölüm listesindeyken çizim durur.
@@ -227,7 +227,7 @@ flowchart LR
 
 - **Kaydırma:** 24 CSS piksel sonra yön belirlenir, adım atılır, parmak kalkana kadar başka adım atılmaz. Yön, `swipeDirection(dx, dy, eşik)` ile hesaplanır (test edilmiş).
 - **İki parmak** tahtayı döndürür: 375 piksel tam bir tur. İkinci parmak değince başlamış kaydırma iptal olur. İlk kalkan parmak dönüşü bitirir, kalan parmak adım attırmaz. Farede, tahtanın yanındaki boşluktan başlayan ya da sağ tuşla yapılan sürükleme aynı işi yapar.
-- **Trackpad**'de iki parmakla kaydırma `wheel` olayı olarak gelir ve bittiği bildirilmez. 140 ms sessizlik dönüşü bitirir, parmaklar kalktıktan sonraki yavaş kuyruk sayılmaz. İki parmakla tıklamak sağ tıktır: tahtada menü açılmaz, yoksa sürüklemenin bittiği duyulmaz.
+- **Trackpad**'de iki parmakla kaydırma `wheel` olayı olarak gelir ve bittiği bildirilmez. 400 ms sessizlik dönüşü bitirir, böylece bir an duran parmaklar tahtayı bırakmış sayılmaz. Dönüş sürerken ya da tahta dönükken basmak adım attırmaz ve dönüşü bitirmez, çünkü trackpad duran bir parmağı tık sanabilir ([C17](/crate-shift/issues#c17)). İki parmakla tıklamak sağ tıktır: tahtada menü açılmaz, yoksa sürüklemenin bittiği duyulmaz.
 - **Dokunma:** En fazla 12 piksel oynayan ve 500 ms'den kısa süren basış dokunmadır. 12 ile 24 piksel arası yarım kalmış kaydırma sayılır ve yok sayılır.
 - **Dokunuşun anlamı** `planTap` ile bulunur (saf ve test edilmiş): boş kare yürüyüş, yandaki kasa tek itme, gerisi "ulaşılamaz".
 - **Yürüyüş** zamanlayıcıyla adım adım ilerler. Toplam süre yaklaşık 800 ms, adım başına en az 75, en fazla 150 ms. Her yeni komut zamanlayıcıyı iptal eder.

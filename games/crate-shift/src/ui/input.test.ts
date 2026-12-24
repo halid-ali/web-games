@@ -161,19 +161,46 @@ describe('bindPointer', () => {
     vi.advanceTimersByTime(100);
     scroll(125);
     vi.advanceTimersByTime(100);
-    // The trackpad rolls out: these keep neither the board turned nor the page from staying.
-    expect(scroll(1)).toBe(false);
-    vi.advanceTimersByTime(60);
-    scroll(1);
-    expect(seen).toEqual(['look 40', 'look 90', 'front']);
-    // The next time starts anew.
+    // Slow fingers, and fingers that rest for a moment, keep the board turned.
+    expect(scroll(1, 2)).toBe(false);
+    vi.advanceTimersByTime(350);
+    expect(seen).toEqual(['look 40', 'look 90', 'look 90']);
+    vi.advanceTimersByTime(100);
+    expect(seen.slice(3)).toEqual(['front']);
+    // The next time starts anew, and a shaky hand does not start anything.
+    scroll(-3);
+    vi.advanceTimersByTime(500);
+    expect(seen).toHaveLength(4);
     scroll(-100);
-    vi.advanceTimersByTime(200);
-    expect(seen.slice(3)).toEqual(['look -40', 'front']);
+    vi.advanceTimersByTime(500);
+    expect(seen.slice(4)).toEqual(['look -40', 'front']);
     // Scrolling up and down and pinching are none of our business.
     expect(scroll(5, 80)).toBe(true);
     expect(scroll(50, 0, true)).toBe(true);
-    expect(seen).toHaveLength(5);
+    expect(seen).toHaveLength(6);
+    vi.useRealTimers();
+  });
+
+  it('goes on turning when the trackpad reports a click in between', () => {
+    vi.useFakeTimers();
+    // Not free: the board has turned under the pointer.
+    const { seen, send } = listen(false);
+    const mouse = { pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, clientY: 0 };
+    send('wheel', { deltaX: 100, deltaY: 0, ctrlKey: false });
+    send('pointerdown', { ...mouse, buttons: 1, clientX: 50, timeStamp: 0 });
+    send('pointerup', { ...mouse, buttons: 0, clientX: 50, timeStamp: 40 });
+    send('wheel', { deltaX: 100, deltaY: 0, ctrlKey: false });
+    // Neither an end nor a tap, and no jump back to the start.
+    expect(seen).toEqual(['look 40', 'look 80']);
+    // Scrolling with the button held down counts too, and a drag adds to it.
+    send('pointerdown', { ...mouse, buttons: 1, clientX: 50, timeStamp: 0 });
+    send('wheel', { deltaX: 25, deltaY: 0, ctrlKey: false });
+    vi.advanceTimersByTime(2000);
+    send('pointermove', { ...mouse, buttons: 1, clientX: 125, timeStamp: 0 });
+    expect(seen.slice(2)).toEqual(['look 90', 'look 18']);
+    send('pointerup', { ...mouse, buttons: 0, clientX: 125, timeStamp: 0 });
+    vi.advanceTimersByTime(500);
+    expect(seen.slice(4)).toEqual(['front']);
     vi.useRealTimers();
   });
 });

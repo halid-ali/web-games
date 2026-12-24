@@ -22,13 +22,16 @@ const QUARTER = Math.PI / 2;
 /** Keeps the whole board in the picture and centered, for any screen shape and direction. */
 export class View {
   private plan: Pick<Plan, 'width' | 'height'> = { width: 1, height: 1 };
+  private share = 1;
   /** From the front to one side. All other directions see a mirror image of these. */
   private shots: (Shot | undefined)[] = [];
 
   constructor(readonly camera: PerspectiveCamera) {}
 
-  fit(plan: Pick<Plan, 'width' | 'height'>, aspect: number): void {
+  /** `share` is how much of the width the board may use; the rest stays empty. */
+  fit(plan: Pick<Plan, 'width' | 'height'>, aspect: number, share = 1): void {
     this.plan = plan;
+    this.share = share;
     this.camera.aspect = aspect;
     this.shots = [];
     this.place();
@@ -85,7 +88,7 @@ export class View {
         this.aim(spin, 0, 0, { distance, target });
         span = this.measure(this.plan);
       }
-      if (span.side > FILL || span.high - span.low > FILL * 2) {
+      if (span.side > FILL * this.share || span.high - span.low > FILL * 2) {
         near = distance;
       } else {
         far = distance;

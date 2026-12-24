@@ -377,7 +377,9 @@ svg {
 .board {
   flex: 1;
   min-height: 0;
-  margin: 0 12px;
+  /* Wider than the rest of the screen, so that all the space beside the board can turn it. */
+  width: calc(100vw - 24px);
+  margin: 0 calc(50% - 50vw + 12px);
   touch-action: none;
   cursor: pointer;
   position: relative;

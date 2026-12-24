@@ -38,6 +38,21 @@ describe('View', () => {
   });
 });
 
+describe('View in a wide window', () => {
+  it('uses no more than its share of the width', () => {
+    const plan = planLevel(LEVELS[2]!.level);
+    const side = (share: number) => {
+      const view = new View(new PerspectiveCamera(26, 1, 0.1, 300));
+      view.fit(plan, 2, share);
+      return Math.max(
+        ...plan.walls.map((w) => Math.abs(new Vector3(w.x, 0, w.z).project(view.camera).x)),
+      );
+    };
+    expect(side(0.4)).toBeLessThan(0.4);
+    expect(side(0.4)).toBeLessThan(side(1));
+  });
+});
+
 describe('View from other sides', () => {
   // Wide, deep and big boards.
   it.each([1, 21, 23, 25, 100])('keeps level %i in the picture all the way around', (level) => {
