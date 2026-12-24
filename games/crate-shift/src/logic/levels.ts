@@ -4,7 +4,9 @@ import { parseLevel, type Level } from './level.ts';
  * Original Crate Shift levels, easiest first.
  * Levels 1 to 10 by id were drawn by hand, the rest come from tools/level-generator.ts and were
  * picked by eye. The order follows the score of tools/difficulty.ts; levels.test.ts checks it
- * and solves every level. Ids are the keys of saved scores, so they never change.
+ * and solves every level. Levels with ice form a chapter of their own at the end, with its own
+ * order, so new ones never change the numbers before them. Ids are the keys of saved scores, so
+ * they never change.
  * Do not add levels copied from other games or public collections.
  */
 const SOURCES: readonly {
@@ -1403,6 +1405,70 @@ const SOURCES: readonly {
 #     ##
 #######`,
   },
+  {
+    id: 'cs-101',
+    name: 'First Slide',
+    bestMoves: 5,
+    map: `
+#########
+#       #
+#@$~~~ .#
+#       #
+#########`,
+  },
+  {
+    id: 'cs-102',
+    name: 'Hard Stop',
+    bestMoves: 6,
+    map: `
+########
+#   @  #
+# $~~~ #
+#  ~o###
+#  ~~~ #
+#      #
+########`,
+  },
+  {
+    id: 'cs-103',
+    name: 'Bumper',
+    bestMoves: 13,
+    map: `
+#########
+#       #
+# $~~~o.#
+# $~~~~ #
+#  @    #
+#########`,
+  },
+  {
+    id: 'cs-104',
+    name: 'Thin Ice',
+    bestMoves: 64,
+    map: `
+ ####
+ #@ ###
+##*~~~#
+#  ~~~#
+# $o~~#
+#    ##
+##   #
+ #####`,
+  },
+  {
+    id: 'cs-105',
+    name: 'Cold Feet',
+    bestMoves: 101,
+    map: `
+#######
+#@  $.#
+#  ~~ #
+###o~ #
+###~~##
+#.$$  #
+#     #
+#######`,
+  },
 ];
 
 export interface LevelInfo {
@@ -1420,7 +1486,7 @@ export const LEVELS: readonly LevelInfo[] = SOURCES.map((s) => {
   }
 });
 
-export type ChapterId = 'warmUp' | 'warehouse' | 'expert' | 'master' | 'legend';
+export type ChapterId = 'warmUp' | 'warehouse' | 'expert' | 'master' | 'legend' | 'iceHouse';
 
 /** Groups of levels in the list, in order. */
 export const CHAPTERS: readonly { readonly id: ChapterId; readonly count: number }[] = [
@@ -1429,4 +1495,5 @@ export const CHAPTERS: readonly { readonly id: ChapterId; readonly count: number
   { id: 'expert', count: 25 },
   { id: 'master', count: 25 },
   { id: 'legend', count: 20 },
+  { id: 'iceHouse', count: 5 },
 ];

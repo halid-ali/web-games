@@ -25,6 +25,13 @@ describe('levelThumbnail', () => {
     expect(svg).not.toMatch(/rx="[1-9]/);
   });
 
+  it('shows ice in its own color', () => {
+    const { board } = THEMES.night;
+    const svg = levelThumbnail(parseLevel('#######\n#@$~~o#\n#######'), board);
+    expect(svg.split(`fill="${board.ice}"`)).toHaveLength(4);
+    expect(svg.match(/<circle/g)).toHaveLength(1);
+  });
+
   it('works for every level', () => {
     for (const { level } of LEVELS)
       expect(levelThumbnail(level, THEMES.night.board)).toMatch(/^<svg[\s\S]*<\/svg>$/);

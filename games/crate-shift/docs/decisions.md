@@ -56,3 +56,6 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | Yeni bölümlerin sayısı | Tek seferde 100 bölüme çıkmak | **Önce 30 zor bölüm, oynandıktan sonra gerisi.** Zorluk yalnızca oynanarak doğrulanabiliyor, yanlış ayar 70 bölüme birden yayılmasın | #18 |
 | Test için kilit açma | Ayarlarda anahtar; adreste parametre | **Başlığa 5 kez dokunmak.** Oyuncu görmüyor. Ana ekrana eklenmiş uygulamada adres çubuğu olmadığı için parametre orada çalışmazdı. Geçici, mağaza sürümünden önce kalkacak | #19 |
 | Son 40 bölümün zorluğu | Bütün aralığa eşit yaymak | **Çoğu 28–57 puan.** Oynanan 27 ve 34 puanlık bölümler yeterince zor bulundu | #19 |
+| Buzda ne kayar? | Usta da kaysın | **Yalnızca kasalar.** Usta da kaysa dokunulan kareye gitmek ve kaydırma başına bir adım kuralı bozulurdu | #21 |
+| Buzlu bölümlerin yeri | Zorluğa göre diğerlerinin arasına | **Sonda kendi grubu (Buzhane).** Kural kolay bölümlerle öğretiliyor, diğer bölümlerin numaraları kaymıyor | #21 |
+| Buzun rengi | Soluk beyaz | **Temaya göre orta tonda mavi, üstünde beyaz ışık çizgileri.** Beyaza yakın buzda açık renkli hedefler kayboluyordu, kontrast testi bunu denetliyor | #21 |

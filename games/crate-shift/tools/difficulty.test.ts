@@ -18,13 +18,20 @@ describe('rateLevel', () => {
     expect(switches).toBeGreaterThan(4);
   });
 
+  it('counts a slide over ice as one push', () => {
+    const { pushes, detour } = rateLevel(parseLevel('#########\n#@$~~~ .#\n#########'));
+    expect({ pushes, detour }).toEqual({ pushes: 2, detour: 0 });
+    // It would slide across the goal and never come back.
+    expect(() => rateLevel(parseLevel('########\n#@$~o~ #\n########'))).toThrow('cannot be solved');
+  });
+
   it('refuses levels that cannot be solved', () => {
     expect(() => rateLevel(parseLevel('#####\n#$ .#\n#@  #\n#####'))).toThrow('cannot be solved');
   });
 
   it('gives up on searches that grow too big', () => {
-    const { width, walls, goals } = parseLevel('#######\n#@ $ .#\n#  $ .#\n#     #\n#######');
-    expect(PositionGraph.explore({ width, walls, goals }, 10)).toBeNull();
-    expect(PositionGraph.explore({ width, walls, goals }, 10_000)).not.toBeNull();
+    const board = parseLevel('#######\n#@ $ .#\n#  $ .#\n#     #\n#######');
+    expect(PositionGraph.explore(board, 10)).toBeNull();
+    expect(PositionGraph.explore(board, 10_000)).not.toBeNull();
   });
 });

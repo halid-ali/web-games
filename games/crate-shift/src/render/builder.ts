@@ -7,6 +7,8 @@ export interface Surfaces {
   readonly matte: Sculpture;
   /** Lit from inside: goals and crystals. */
   readonly glow: Sculpture;
+  /** Smooth and shiny. */
+  readonly ice: Sculpture;
 }
 
 /** Where the parts of the worker are attached. Limbs hang down from their joint. */

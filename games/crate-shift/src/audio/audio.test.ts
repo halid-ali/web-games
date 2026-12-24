@@ -41,8 +41,9 @@ describe('sound sets', () => {
     for (const set of SOUND_SET_IDS) {
       const sounds = createSounds(set);
       const peak = (id: SoundId) => loudest(sounds[id]);
-      for (const id of ['step1', 'step2', 'push', 'bump'] as const) {
-        expect(sounds[id].length / SAMPLE_RATE, `${set} ${id}`).toBeLessThan(0.3);
+      for (const id of ['step1', 'step2', 'push', 'slide', 'bump'] as const) {
+        const longest = id === 'slide' ? 0.5 : 0.3;
+        expect(sounds[id].length / SAMPLE_RATE, `${set} ${id}`).toBeLessThan(longest);
         expect(peak(id), `${set} ${id}`).toBeLessThan(peak('dock1'));
       }
       expect(peak('solved')).toBeGreaterThan(peak('dock1'));
@@ -68,6 +69,14 @@ describe('cuesFor', () => {
 
   it('plays the solved tune instead of the last note', () => {
     expect(ids([push, dock(4, 4), { type: 'solved' }])).toEqual(['push', 'solved']);
+  });
+
+  it('lets a crate land later the further it slides', () => {
+    const slide = (cells: number): GameEvent => ({ type: 'slide', cells, hit: true });
+    expect(ids([push, slide(2)])).toEqual(['push', 'slide', 'bump']);
+    expect(ids([push, slide(2), dock(1, 4)])).toEqual(['push', 'slide', 'dock1']);
+    const landing = (events: GameEvent[]) => cuesFor(events, 1).at(-1)!.delay!;
+    expect(landing([push, slide(3), dock(1, 4)])).toBeGreaterThan(landing([push, dock(1, 4)]));
   });
 
   it('varies repeated steps', () => {

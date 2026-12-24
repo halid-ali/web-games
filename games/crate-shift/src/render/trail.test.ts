@@ -1,6 +1,7 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { Trail, type Step } from './trail.ts';
+import { PUSH_MS, SLIDE_MS } from '../timing.ts';
+import { shares, Trail, type Step } from './trail.ts';
 
 const step = (x: number, more: Partial<Step<string>> = {}): Step<string> => ({
   from: new Vector3(x, 0, 0),
@@ -39,5 +40,24 @@ describe('Trail', () => {
     trail.clear();
     trail.advance(500);
     expect([trail.has('a'), arrived]).toEqual([false, false]);
+  });
+});
+
+describe('shares', () => {
+  it('keeps worker and crate together on a normal push', () => {
+    expect(shares({ ms: PUSH_MS }, 0.4)).toEqual({ worker: 0.4, crate: 0.4 });
+  });
+
+  it('lets the crate go on alone over ice', () => {
+    const slide = 3;
+    const step = { ms: PUSH_MS + slide * SLIDE_MS, slide };
+    const stop = PUSH_MS / step.ms;
+    // Until he stops, both have gone the same way: one of the four cells of the crate.
+    expect(shares(step, stop / 2).worker).toBeCloseTo(0.5);
+    expect(shares(step, stop / 2).crate).toBeCloseTo(0.5 / 4);
+    expect(shares(step, stop).worker).toBeCloseTo(1);
+    expect(shares(step, stop).crate).toBeCloseTo(1 / 4);
+    expect(shares(step, (1 + stop) / 2)).toEqual({ worker: 1, crate: expect.closeTo(2.5 / 4) });
+    expect(shares(step, 1)).toEqual({ worker: 1, crate: expect.closeTo(1) });
   });
 });

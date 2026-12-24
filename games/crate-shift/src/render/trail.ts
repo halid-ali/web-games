@@ -1,4 +1,5 @@
 import type { Vector3 } from 'three';
+import { SLIDE_MS } from '../timing.ts';
 
 /** One step of the worker, and of the crate in front of him when he pushes. */
 export interface Step<C> {
@@ -6,9 +7,25 @@ export interface Step<C> {
   readonly to: Vector3;
   readonly ms: number;
   readonly crate?: { readonly crate: C; readonly from: Vector3; readonly to: Vector3 };
+  /** Cells the crate slides on alone, after he has stopped. */
+  readonly slide?: number;
   readonly onArrive?: () => void;
   /** Undo: he walks backwards and keeps looking the same way. */
   readonly back?: boolean;
+}
+
+/**
+ * How far he and the crate have come on their ways, from 0 to 1. Usually both walk side by
+ * side; before a slide he goes one cell with the crate and then stays behind.
+ */
+export function shares(
+  { ms, slide = 0 }: Pick<Step<unknown>, 'ms' | 'slide'>,
+  part: number,
+): { worker: number; crate: number } {
+  const together = 1 - (slide * SLIDE_MS) / ms;
+  const worker = Math.min(1, part / together);
+  const alone = slide ? Math.max(0, part - together) / (1 - together) : 0;
+  return { worker, crate: (worker + alone * slide) / (1 + slide) };
 }
 
 /**

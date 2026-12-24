@@ -18,7 +18,7 @@ Oyun doğru çalışıyor ama oyuncuya az tepki veriyordu. Her paket ayrı bir P
 3. ~~Dokunarak yürüme~~ Yapıldı (PR #12): boş kareye dokununca yürür, yandaki kasaya dokununca iter.
 4. ~~Atmosfer~~ Yapıldı: 3D tahta ve usta (PR #15), arka planlar, canlı açılış ve müzik (PR #16).
 5. ~~İçerik~~ Yapıldı: 20 yeni bölüm (PR #13) ve ipucu butonu (PR #14).
-6. **Yeni mekanik:** örneğin buzlu zemin.
+6. **Yeni mekanik: buz.** Kural, görünüm, ses ve Buzhane'nin ilk 5 bölümü yapıldı (PR #21). Bunlar oynandıktan sonra grup 20 bölüme tamamlanacak.
 
 ## Renk teması ve stil {#renk-temasi}
 

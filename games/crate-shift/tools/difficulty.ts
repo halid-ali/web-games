@@ -20,6 +20,7 @@ export interface Board {
   readonly width: number;
   /** Everything outside the room has to be a wall too. */
   readonly walls: readonly boolean[];
+  readonly ice: readonly boolean[];
   readonly goals: readonly number[];
 }
 
@@ -40,7 +41,10 @@ export class PositionGraph {
   private readonly pushes: number[] = [];
   /** Per position and crate: fewest crate changes to the end if that crate is pushed next. */
   private readonly switches: number[] = [];
-  /** Per goal and cell: pushes for a crate that is alone on the board. */
+  /**
+   * Per goal and cell: pushes for a crate that is alone on the board. On ice it may stop
+   * anywhere, so this is never too much.
+   */
   private readonly alone: readonly number[][];
   private readonly steps: readonly number[];
   private readonly count: number;
@@ -96,7 +100,10 @@ export class PositionGraph {
     return { score: score(pushes, detour, switches), pushes, detour, switches };
   }
 
-  /** The hardest start with at most `solved` crates already on a goal. */
+  /**
+   * The hardest start with at most `solved` crates already on a goal. Nobody starts on ice:
+   * the level format has no sign for it.
+   */
   hardest(solved: number): number | null {
     let best: number | null = null;
     let top = 0;
@@ -104,7 +111,8 @@ export class PositionGraph {
       // Cheap upper limit first: a detour is never longer than the whole solution.
       const pushes = this.pushes[place]!;
       if (score(pushes, pushes, this.fewestSwitches(place)) <= top) continue;
-      const { crates } = this.start(place);
+      const { player, crates } = this.start(place);
+      if (this.board.ice[player] || crates.some((c) => this.board.ice[c])) continue;
       if (crates.filter((c) => this.board.goals.includes(c)).length > solved) continue;
       const found = this.difficulty(place).score;
       if (found <= top) continue;
@@ -115,7 +123,7 @@ export class PositionGraph {
   }
 
   private fill(maxPositions: number): boolean {
-    const { walls, goals } = this.board;
+    const { walls, ice, goals } = this.board;
     const { blocked, region, count } = this;
     const solved = [...goals].sort((a, b) => a - b);
     for (const cell of solved) blocked[cell] = true;
@@ -132,23 +140,29 @@ export class PositionGraph {
       for (const cell of crates) blocked[cell] = true;
       this.flood(player);
       const here = this.regionId;
-      const pulls: [number, number][] = [];
+      const pulls: [number, number, number][] = [];
       crates.forEach((crate, i) => {
         for (const d of this.steps) {
-          if (region[crate + d] === here && !blocked[crate + 2 * d]) pulls.push([i, d]);
+          // On ice it only came to rest here if something stopped it on the other side.
+          if (ice[crate] && !blocked[crate - d]) continue;
+          // Over ice it may have come from further away.
+          for (let to = crate + d; !blocked[to]; to += d) {
+            if (region[to] === here && !blocked[to + d]) pulls.push([i, to, to + d]);
+            if (!ice[to]) break;
+          }
         }
       });
-      for (const [i, d] of pulls) {
+      for (const [i, to, stand] of pulls) {
         const crate = crates[i]!;
-        const moved = crates.map((c, j) => (j === i ? c + d : c)).sort((a, b) => a - b);
+        const moved = crates.map((c, j) => (j === i ? to : c)).sort((a, b) => a - b);
         blocked[crate] = false;
-        blocked[crate + d] = true;
-        const next = this.add(this.pack(this.flood(crate + 2 * d), moved), pushes, FAR);
-        blocked[crate + d] = false;
+        blocked[to] = true;
+        const next = this.add(this.pack(this.flood(stand), moved), pushes, FAR);
+        blocked[to] = false;
         blocked[crate] = true;
         // Positions come in order of pushes, so the values of this one are final by now.
         if (this.pushes[next] !== pushes) continue;
-        const at = next * count + moved.indexOf(crate + d);
+        const at = next * count + moved.indexOf(to);
         const same = this.switches[place * count + i]!;
         this.switches[at] = Math.min(this.switches[at]!, same, other);
       }
@@ -202,16 +216,19 @@ export class PositionGraph {
   }
 
   private distances(goal: number): number[] {
-    const { walls } = this.board;
+    const { walls, ice } = this.board;
     const result = walls.map(() => FAR);
     result[goal] = 0;
     const queue = [goal];
     for (const cell of queue) {
       for (const d of this.steps) {
-        const next = cell + d;
-        if (walls[next] || walls[next + d] || result[next] !== FAR) continue;
-        result[next] = result[cell]! + 1;
-        queue.push(next);
+        for (let next = cell + d; !walls[next]; next += d) {
+          if (!walls[next + d] && result[next] === FAR) {
+            result[next] = result[cell]! + 1;
+            queue.push(next);
+          }
+          if (!ice[next]) break;
+        }
       }
     }
     return result;
@@ -246,7 +263,8 @@ function score(pushes: number, detour: number, switches: number): number {
 export function rateLevel(level: Level): Difficulty {
   const inside = playableCells(level);
   const walls = level.walls.map((_, cell) => !inside.has(cell));
-  const graph = PositionGraph.explore({ width: level.width, walls, goals: level.goals }, 500_000);
+  const { width, ice, goals } = level;
+  const graph = PositionGraph.explore({ width, walls, ice, goals }, 500_000);
   const place = graph?.find(level);
   if (!graph || place == null) throw new Error('Level is too big or cannot be solved');
   return graph.difficulty(place);

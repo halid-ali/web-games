@@ -15,6 +15,9 @@
 
 export interface BoardColors {
   readonly floor: string;
+  /** Ice, and the light streaks that make it look slippery. */
+  readonly ice: string;
+  readonly iceShine: string;
   readonly wall: string;
   readonly mortar: string;
   readonly goal: string;
@@ -87,6 +90,8 @@ export const THEMES = {
     colorScheme: 'dark',
     board: {
       floor: '#252b34',
+      ice: '#5d7f9f',
+      iceShine: '#c4dcee',
       wall: '#4d5868',
       mortar: '#39424f',
       goal: '#3fd0e0',
@@ -137,6 +142,8 @@ export const THEMES = {
     colorScheme: 'dark',
     board: {
       floor: '#3a2c23',
+      ice: '#56798f',
+      iceShine: '#bdd6e2',
       wall: '#b8684c',
       mortar: '#8c4a33',
       goal: '#5cc8b8',
@@ -187,6 +194,8 @@ export const THEMES = {
     colorScheme: 'light',
     board: {
       floor: '#e8dfd0',
+      ice: '#9fcbe6',
+      iceShine: '#f4fbff',
       wall: '#8f8578',
       mortar: '#736a5f',
       goal: '#237558',
@@ -237,6 +246,8 @@ export const THEMES = {
     colorScheme: 'dark',
     board: {
       floor: '#234038',
+      ice: '#4c7d8f',
+      iceShine: '#bfe0e6',
       wall: '#8c9a8f',
       mortar: '#6b7a70',
       goal: '#e6c35c',

@@ -12,10 +12,10 @@ import type { Direction, GameEvent, GameState } from '../logic/index.ts';
 import { reducedMotion } from '../motion.ts';
 import type { StyleId } from '../styles.ts';
 import { THEMES, type ThemeId } from '../theme.ts';
-import { BUMP_LEAD_MS, CHEER_MS, PUSH_MS, WALK_MS } from '../timing.ts';
+import { BUMP_LEAD_MS, CHEER_MS, PUSH_MS, SLIDE_MS, WALK_MS } from '../timing.ts';
 import { Effects } from './effects.ts';
 import { cellAt, planLevel, toVector, type Plan } from './plan.ts';
-import { Trail } from './trail.ts';
+import { shares, Trail } from './trail.ts';
 import { pickCell, View } from './view.ts';
 import { Worker } from './worker.ts';
 import { World } from './world.ts';
@@ -153,7 +153,11 @@ export class BoardView {
     const from = this.floor(before.position.player);
     const to = this.floor(state.position.player);
     if (push) {
-      this.pushCrate(from, to, push, find('dock') !== undefined, find('solved') !== undefined);
+      this.pushCrate(from, to, push, {
+        slide: find('slide')?.cells ?? 0,
+        docks: find('dock') !== undefined,
+        solves: find('solved') !== undefined,
+      });
     } else if (find('step')) {
       this.trail.push({ from, to, ms: pace ?? WALK_MS });
     } else if (find('undo') && from.distanceTo(to) < 1.01) {
@@ -291,8 +295,7 @@ export class BoardView {
     from: Vector3,
     to: Vector3,
     push: Extract<GameEvent, { type: 'push' }>,
-    docks: boolean,
-    solves: boolean,
+    { slide, docks, solves }: { slide: number; docks: boolean; solves: boolean },
   ): void {
     const crate = this.crates.find((c) => c.at === push.from);
     if (!crate) {
@@ -304,7 +307,8 @@ export class BoardView {
     this.trail.push({
       from,
       to,
-      ms: PUSH_MS,
+      ms: PUSH_MS + slide * SLIDE_MS,
+      slide,
       crate: { crate, from: this.floor(push.from), to: this.floor(push.to) },
       onArrive: () => {
         if (docks) this.land(crate);
@@ -475,14 +479,16 @@ export class BoardView {
     if (step && !step.back) {
       this.heading = Math.atan2(step.to.x - step.from.x, step.to.z - step.from.z);
     }
+    const begun = step ? shares(step, this.trail.part).worker : 0;
     const walked = this.trail.advance(ms);
     const current = this.trail.current;
-    if (current) {
-      worker.root.position.lerpVectors(current.from, current.to, this.trail.part);
+    const share = current && shares(current, this.trail.part);
+    if (current && share) {
+      worker.root.position.lerpVectors(current.from, current.to, share.worker);
       current.crate?.crate.mesh.position.lerpVectors(
         current.crate.from,
         current.crate.to,
-        this.trail.part,
+        share.crate,
       );
     } else if (walked && this.state) {
       worker.root.position.copy(this.floor(this.state.position.player));
@@ -493,12 +499,14 @@ export class BoardView {
       if (walked && !waiting) crate.mesh.position.copy(this.floor(crate.at));
     }
 
-    if (step) this.phase += walked * Math.PI * Math.min(1, step.ms / FASTEST_FOOT_MS);
+    // His feet stand still while a crate slides away from him.
+    const strides = step?.slide ? (current === step ? share!.worker : 1) - begun : walked;
+    if (step) this.phase += strides * Math.PI * Math.min(1, step.ms / FASTEST_FOOT_MS);
     // The weights follow a little late, so single steps join into one walk.
-    const pushing = step?.crate !== undefined && !step.back;
+    const pushing = step?.crate !== undefined && !step.back && begun < 1;
     const follow = 1 - Math.exp(-ms / (step ? 45 : 90));
     this.push += ((pushing ? 1 : 0) - this.push) * follow;
-    this.walk += ((step && !pushing ? 1 : 0) - this.walk) * follow;
+    this.walk += ((step && !pushing && begun < 1 ? 1 : 0) - this.walk) * follow;
 
     const turn = this.heading - worker.root.rotation.y;
     const shortest = Math.atan2(Math.sin(turn), Math.cos(turn));

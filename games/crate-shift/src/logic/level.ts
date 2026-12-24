@@ -3,12 +3,15 @@
  *   #  wall          @  player          $  crate
  *   .  goal          +  player on goal  *  crate on goal
  *   space, - or _    floor
+ *   ~  ice           o  goal on ice
  */
 export interface Level {
   readonly width: number;
   readonly height: number;
   /** walls[index] is true for a wall. index = y * width + x. */
   readonly walls: readonly boolean[];
+  /** ice[index] is true for ice, where a pushed crate slides on. Goals can lie on ice. */
+  readonly ice: readonly boolean[];
   readonly goals: readonly number[];
   readonly player: number;
   /** Sorted crate positions. */
@@ -26,6 +29,7 @@ export function parseLevel(text: string): Level {
   if (!height || !width) throw new LevelError('Level is empty');
 
   const walls: boolean[] = [];
+  const ice: boolean[] = [];
   const goals: number[] = [];
   const crates: number[] = [];
   let player = -1;
@@ -35,13 +39,14 @@ export function parseLevel(text: string): Level {
       const ch = rows[y]![x] ?? ' ';
       const i = y * width + x;
       walls.push(ch === '#');
-      if (ch === '.' || ch === '+' || ch === '*') goals.push(i);
+      ice.push(ch === '~' || ch === 'o');
+      if (ch === '.' || ch === '+' || ch === '*' || ch === 'o') goals.push(i);
       if (ch === '$' || ch === '*') crates.push(i);
       if (ch === '@' || ch === '+') {
         if (player !== -1) throw new LevelError('Level has more than one player');
         player = i;
       }
-      if (!'#@+$*. -_'.includes(ch)) throw new LevelError(`Unknown character "${ch}"`);
+      if (!'#@+$*. -_~o'.includes(ch)) throw new LevelError(`Unknown character "${ch}"`);
     }
   }
 
@@ -51,7 +56,7 @@ export function parseLevel(text: string): Level {
     throw new LevelError(`Level has ${crates.length} crates but ${goals.length} goals`);
   }
 
-  const level: Level = { width, height, walls, goals, player, crates };
+  const level: Level = { width, height, walls, ice, goals, player, crates };
   assertEnclosed(level);
   return level;
 }

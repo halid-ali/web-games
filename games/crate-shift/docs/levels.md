@@ -1,9 +1,9 @@
 # Bölümler
 
-100 özgün bölüm, zorluk puanına göre kolaydan zora sıralı. Bütün bölümler bu proje için tasarlandı. Başka oyunlardan ya da hazır koleksiyonlardan bölüm alınmaz.
+105 özgün bölüm, zorluk puanına göre kolaydan zora sıralı. Buzlu bölümler sonda kendi grubunda durur ve kolaydan yeniden başlar. Bütün bölümler bu proje için tasarlandı. Başka oyunlardan ya da hazır koleksiyonlardan bölüm alınmaz.
 
 <StatGrid :items="[
-  { label: 'Bölüm', value: 100, icon: 'grid-dots', tone: 'brand' },
+  { label: 'Bölüm', value: 105, icon: 'grid-dots', tone: 'brand' },
   { label: 'Zorluk puanı', value: '1–94', icon: 'flask', tone: 'tip' },
 ]" />
 
@@ -16,8 +16,18 @@
 | Usta | 31–55 | 27–42 | Yeni üretici, elle seçildi |
 | Büyük Usta | 56–80 | 43–57 | Yeni üretici, elle seçildi |
 | Efsane | 81–100 | 58–94 | Yeni üretici, elle seçildi |
+| Buzhane | 101–105 | 2–36 | İlk üçü kuralı öğretir ve elle çizildi, son ikisi üreticiden |
 
 Her grubun çözülmemiş ilk üç bölümü açıktır. Takılan oyuncu bir bölümü atlayabilir, iyi bir oyuncu doğrudan Usta, Büyük Usta ya da Efsane'den başlayabilir. Geliştirirken bütün bölümleri açmak için: [Kayıt](/crate-shift/technical#kayit).
+
+## Buz {#buz}
+
+- Buza itilen kasa, bir engele çarpana ya da buzun dışındaki ilk kareye varana kadar kayar. Usta kaymaz.
+- Buzun üstündeki hedefte kasa ancak önünde duvar ya da başka bir kasa varsa durur. Yoksa kayıp geçer.
+- Kayma ne kadar uzun olursa olsun bir itme ve bir hamledir, tek geri al ile döner.
+
+> [!IMPORTANT]
+> Buz hiçbir zaman yeni bir çözüm yolu açmaz: usta aynı kasayı buzsuz da kare kare oraya itebilirdi. Buz yalnızca seçenekleri daraltır. Bu yüzden üretici her odayı bir de buzsuz puanlar ve aradaki farkı büyütmeye çalışır. `cs-104` buzsuz 1, buzla 29 puan.
 
 ## Zorluk puanı {#zorluk-puani}
 
@@ -136,10 +146,15 @@ Puanı `tools/difficulty.ts` hesaplar: **fazla itme + kasa değişimi + itme say
 | 98 | `cs-58` | Needle | 7×8 | 5 | 79 | 40 | 26 | 50 | 161 | ≤ 178 | ≤ 242 |
 | 99 | `cs-59` | Double Bind | 8×10 | 5 | 86 | 50 | 22 | 55 | 167 | ≤ 184 | ≤ 251 |
 | 100 | `cs-60` | Grand Finale | 8×9 | 5 | 94 | 56 | 22 | 62 | 175 | ≤ 193 | ≤ 263 |
+| 101 | `cs-101` | First Slide | 9×5 | 1 | 2 | 0 | 1 | 2 | 5 | ≤ 6 | ≤ 8 |
+| 102 | `cs-102` | Hard Stop | 8×7 | 1 | 2 | 0 | 1 | 2 | 6 | ≤ 7 | ≤ 9 |
+| 103 | `cs-103` | Bumper | 9×6 | 2 | 3 | 0 | 2 | 3 | 13 | ≤ 15 | ≤ 20 |
+| 104 | `cs-104` | Thin Ice | 7×8 | 2 | 29 | 18 | 6 | 19 | 64 | ≤ 71 | ≤ 96 |
+| 105 | `cs-105` | Cold Feet | 7×8 | 3 | 36 | 19 | 11 | 22 | 101 | ≤ 112 | ≤ 152 |
 
 ## Haritalar
 
-Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki kasa, `+` hedefteki oyuncu.
+Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki kasa, `+` hedefteki oyuncu, `~` buz, `o` buzdaki hedef.
 
 <details>
 <summary>1. First Push</summary>
@@ -1730,11 +1745,85 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 
 </details>
 
+<details>
+<summary>101. First Slide</summary>
+
+```text
+#########
+#       #
+#@$~~~ .#
+#       #
+#########
+```
+
+</details>
+
+<details>
+<summary>102. Hard Stop</summary>
+
+```text
+########
+#   @  #
+# $~~~ #
+#  ~o###
+#  ~~~ #
+#      #
+########
+```
+
+</details>
+
+<details>
+<summary>103. Bumper</summary>
+
+```text
+#########
+#       #
+# $~~~o.#
+# $~~~~ #
+#  @    #
+#########
+```
+
+</details>
+
+<details>
+<summary>104. Thin Ice</summary>
+
+```text
+ ####
+ #@ ###
+##*~~~#
+#  ~~~#
+# $o~~#
+#    ##
+##   #
+ #####
+```
+
+</details>
+
+<details>
+<summary>105. Cold Feet</summary>
+
+```text
+#######
+#@  $.#
+#  ~~ #
+###o~ #
+###~~##
+#.$$  #
+#     #
+#######
+```
+
+</details>
+
 ## Tasarım kuralları
 
 1. **Özgün olmalı:** Başka oyunlardan ya da hazır koleksiyonlardan bölüm alınmaz.
 2. **Çözülebilir olmalı:** `levels.test.ts` her bölümü çözücüyle çözer ve çözümü oynatarak bölümün bittiğini kontrol eder.
-3. **Sıralı olmalı:** Bölümler [zorluk puanına](#zorluk-puani) göre artan sırada durur. Test bunu da kontrol eder.
+3. **Sıralı olmalı:** Bölümler [zorluk puanına](#zorluk-puani) göre artan sırada durur, Buzhane kendi içinde. Test bunu da kontrol eder.
 4. **Baştan bitmiş olmamalı** ve **benzersiz olmalı:** Aynı harita iki kez olamaz.
 
 ## Bölüm üreticisi
@@ -1745,12 +1834,14 @@ Harita karakterleri: `#` duvar, `@` oyuncu, `$` kasa, `.` hedef, `*` hedefteki k
 node games/crate-shift/tools/generate-levels.mjs 20000 4 60
 ```
 
-Sayılar sırasıyla ilk seed, kasa sayısı ve süre (saniye). Sonuç, en zordan kolaya sıralı JSON'dur. Bir seed ve kasa sayısı her zaman aynı bölümü verir.
+Sayılar sırasıyla ilk seed, kasa sayısı ve süre (saniye). Sonuç, en zordan kolaya sıralı JSON'dur. Bir seed ve kasa sayısı her zaman aynı bölümü verir. Sona `ice` eklenirse buzlu bölüm üretir: `generate-levels.mjs 200000 2 60 ice`.
 
 1. **Rastgele oda:** 7–9 kare genişlik, 7–10 kare yükseklik, çoğu birbirine yakın hedefler.
 2. **Geriye arama:** Çözülmüş tahtadan başlayıp kasalar hedeflerden geri çekilir. Böylece odanın çözülebilen bütün başlangıçları bulunur ve puanı en yüksek olan seçilir.
 3. **Adım adım zorlaştırma:** Bir duvar eklenir ya da silinir veya bir hedef taşınır. Oda kolaylaşmadıysa değişiklik kalır. 150 deneme üst üste puanı yükseltmezse oda bitmiştir.
 4. **Temizlik:** Çözümün kullanmadığı çıkmazlar duvarla doldurulur.
+
+Buzlu odalarda buz tek parça ve 5–16 karedir. Hiçbir kasa ve usta buzun üstünde başlamaz.
 
 60.000 durumdan büyük odalar atılır. Bu sınır, ipucu aramasının telefonda da kısa kalmasını sağlar.
 
@@ -1782,6 +1873,7 @@ Sayılar sırasıyla ilk seed, kasa sayısı ve süre (saniye). Sonuç, en zorda
 | `cs-52` | 20038 | 4 | `cs-76` | 20006 | 4 | `cs-100` | 150003 | 5 |
 | `cs-53` | 70001 | 5 | `cs-77` | 110011 | 4 |  |  |  |
 | `cs-54` | 30038 | 4 | `cs-78` | 120005 | 4 |  |  |  |
+Buzlu bölümler: `cs-104` seed 200099, 2 kasa; `cs-105` seed 220000, 3 kasa (217 adaydan).
 
 ## Yeni bölüm eklemek
 

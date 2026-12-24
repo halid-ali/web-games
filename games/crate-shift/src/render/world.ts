@@ -31,7 +31,7 @@ export function builderFor(style: StyleId): Builder {
 }
 
 export function surfaces(): Surfaces {
-  return { matte: new Sculpture(), glow: new Sculpture() };
+  return { matte: new Sculpture(), glow: new Sculpture(), ice: new Sculpture() };
 }
 
 /** The ground lifts and lights up in a ring that runs out from one point. */
@@ -76,6 +76,11 @@ export class World {
     flatShading: true,
     roughness: 0.92,
   });
+  private readonly frozen = new MeshStandardMaterial({
+    vertexColors: true,
+    flatShading: true,
+    roughness: 0.28,
+  });
   private readonly glowing = new MeshBasicMaterial({ vertexColors: true });
   private readonly shade = new MeshDepthMaterial();
   private readonly haloStrength: number;
@@ -89,10 +94,12 @@ export class World {
   ) {
     const builder = builderFor(style);
     this.wave.color.value.set(theme.board.goal);
-    this.ground.onBeforeCompile = (shader) => {
-      this.addWave(shader);
-      this.addIntro(shader);
-    };
+    for (const material of [this.ground, this.frozen]) {
+      material.onBeforeCompile = (shader) => {
+        this.addWave(shader);
+        this.addIntro(shader);
+      };
+    }
     this.glowing.onBeforeCompile = (shader) => this.addIntro(shader);
     this.shade.onBeforeCompile = (shader) => this.addIntro(shader);
 
@@ -101,9 +108,12 @@ export class World {
     const ground = this.mesh(out.matte.build(), this.ground);
     const glow = this.mesh(out.glow.build(), this.glowing);
     glow.castShadow = false;
+    const ice = this.mesh(out.ice.build(), this.frozen);
+    ice.castShadow = false;
+    ice.visible = plan.ice.size > 0;
     // Shadows are drawn from their own picture, which has to move along.
     ground.customDepthMaterial = this.shade;
-    this.root.add(ground, glow, ...lights(theme, Math.max(plan.width, plan.height)));
+    this.root.add(ground, glow, ice, ...lights(theme, Math.max(plan.width, plan.height)));
 
     // Goals shine onto the floor around them.
     const dark = theme.colorScheme === 'dark';
@@ -178,6 +188,7 @@ export class World {
     for (const shape of this.shapes) shape.dispose();
     this.ground.dispose();
     this.glowing.dispose();
+    this.frozen.dispose();
     this.halo.map?.dispose();
     this.halo.dispose();
     this.solid.dispose();

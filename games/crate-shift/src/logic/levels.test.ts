@@ -50,8 +50,16 @@ describe('LEVELS', () => {
     expect(rating(info).pushes).toBe(solution(info)!.pushes);
   });
 
-  it('is ordered from easy to hard', () => {
+  it('keeps ice in its own chapter at the end', () => {
+    const { id, count } = CHAPTERS.at(-1)!;
+    expect(id).toBe('iceHouse');
+    const icy = LEVELS.map((l) => l.level.ice.includes(true));
+    expect(icy).toEqual(LEVELS.map((_, i) => i >= LEVELS.length - count));
+  });
+
+  it('is ordered from easy to hard, with a new start on ice', () => {
     const scores = LEVELS.map((l) => rating(l).score);
-    expect(scores).toEqual([...scores].sort((a, b) => a - b));
+    const ice = scores.splice(LEVELS.length - CHAPTERS.at(-1)!.count);
+    for (const part of [scores, ice]) expect(part).toEqual([...part].sort((a, b) => a - b));
   });
 });

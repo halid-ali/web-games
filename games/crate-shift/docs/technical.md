@@ -24,12 +24,12 @@ games/crate-shift/
    ├─ logic/                       SAF: çizim ve tarayıcı yok
    │  ├─ level.ts                  bölüm formatı, oyun alanı, görünür duvarlar
    │  ├─ game.ts                   state, action, reduce
-   │  ├─ events.ts                 bir hamlede ne oldu: itme, oturma, çarpma
+   │  ├─ events.ts                 bir hamlede ne oldu: itme, kayma, oturma, çarpma
    │  ├─ hint.ts                   sıradaki doğru itme ya da kaç geri al gerektiği
    │  ├─ path.ts                   en kısa yürüyüş, dokunuşun anlamı
    │  ├─ solver.ts                 BFS çözücü, ölü kareler, en az hamle
    │  ├─ stars.ts                  hamle sayısından yıldız
-   │  └─ levels.ts                 100 bölüm, beş grup
+   │  └─ levels.ts                 105 bölüm, altı grup
    ├─ render/
    │  ├─ board-view.ts             tahtanın dışarıya açık yüzü: göster, güncelle, dokunulan kare
    │  ├─ world.ts                  zemin, ışık, malzemeler, zafer dalgası
@@ -98,6 +98,7 @@ type Action =
 ```
 
 - `reduce` hiçbir şeyi yerinde değiştirmez. Hamle yapılamıyorsa aynı state nesnesini döndürür, arayüz bunu "değişiklik yok" diye anlar.
+- `landing` itilen kasanın nerede duracağını söyler. Buz kuralının tek kaynağıdır: oyun, iki çözücü ve üretici aynı fonksiyonu kullanır. Yalnızca zorluk puanındaki geriye arama kuralı tersinden uygular, test ikisini her bölümde karşılaştırır.
 - `joined` işaretli hamle uzun bir yürüyüşün devamıdır: `history`'ye yeni kayıt eklemez, bu yüzden "Geri al" bütün yürüyüşü geri alır. Kasa itemez.
 - Bölüm bittikten sonra hamle kabul edilmez.
 - State JSON'a çevrilebilir. Bu, ileride ağ üzerinden göndermeyi ve kaydetmeyi mümkün kılar.
@@ -113,6 +114,8 @@ type Action =
 | `$` | Kasa |
 | `*` | Hedefteki kasa |
 | `.` | Hedef |
+| `~` | Buz |
+| `o` | Buzdaki hedef |
 
 Ayrıştırıcı şunları reddeder: oyuncu yok ya da birden fazla, kasa yok, kasa ve hedef sayısı farklı, bilinmeyen karakter, oyuncunun haritanın kenarından çıkabildiği açık bölüm.
 
@@ -122,7 +125,7 @@ Ayrıştırıcı şunları reddeder: oyuncu yok ya da birden fazla, kasa yok, ka
 
 1. **Arama birimi itmedir:** Her düğüm bir kasa düzeni ve oyuncunun ulaşabildiği bölge. Yürüme adımları düğüm sayılmaz.
 2. **Bölge normalleştirme:** Oyuncunun tam yeri değil, ulaşabildiği bölgenin en küçük hücresi anahtara yazılır. Aynı bölgedeki konumlar tek düğüm sayılır.
-3. **Ölü kareler:** Hedeflerden geriye doğru "çekme" ile ulaşılabilen kareler hesaplanır. Kasa bunların dışına itilirse bir daha hedefe ulaşamaz, o dal hiç açılmaz.
+3. **Ölü kareler:** Hedeflerden geriye doğru "çekme" ile ulaşılabilen kareler hesaplanır. Kasa bunların dışına itilirse bir daha hedefe ulaşamaz, o dal hiç açılmaz. Buzda başka bir kasa durdurabileceği için kaymanın geçtiği her kare canlı sayılır.
 4. **Sınır:** 1.000.000 düğümü aşarsa `null` döner.
 
 ```mermaid
@@ -184,6 +187,7 @@ flowchart LR
 - **Ölçü:** Bir kare bir birimdir, tahta sahnenin ortasındadır.
 - **Modeller kodla kurulur**, dosya yoktur. `Sculpture` yüzlerce küçük renkli şekli tek modelde birleştirir. Böylece bir bölüm, gölgeler dahil, yaklaşık 40 çizim çağrısıyla çizilir. `Voxels` iki küp arasında kalan, hiç görünmeyecek yüzleri atlar.
 - **Durum önde, görüntü arkada:** Sayaçlar ve sesler hamleyi hemen gösterir. Görüntü, `Trail` içinde bekleyen adımları sırayla oynatır; adım birikirse hızlanır. Girdi bu yüzden hiç beklemez, usta da her kareden geçer.
+- **Kayma** tek bir adımdır. `shares` adımın ne kadarında ustanın, ne kadarında yalnız kasanın ilerlediğini hesaplar.
 - **Usta:** Her eklem bir gruptur. `pose` o anki açıları yürüme ve itme ağırlıklarından hesaplar. Ağırlıklar yumuşak değiştiği için hareketler birbirine karışır, tek tek adımlar akıcı bir yürüyüşe dönüşür.
 - **Zafer dalgası** ekran kartında hesaplanır: zemin tek büyük model olduğu için parçaları JavaScript'ten oynatılamaz.
 - **Bölüm açılışı** da ekran kartında hesaplanır. Zemindeki her köşe hangi kareye ait olduğunu bilir (`cell`), kareler ustadan uzaklıklarına göre sırayla büyür. Gölgeler aynı hareketi `customDepthMaterial` ile yapar. İlk hamle `endIntro` ile her şeyi yerine koyar.
@@ -207,7 +211,7 @@ flowchart LR
 
 - **Dosya yok:** Her ses açılışta örnek dizisi olarak hesaplanır. Sayfa takılmasın diye sesler tek tek üretilir. Sadece seçili set hesaplanır, set değişince yenisi üretilir.
 - **Melodi:** Notalar Do majör pentatonik dizide, hangi sırayla çalınırsa çalınsın uyumlu. Kaçıncı kasa oturduysa o nota çalınır, son kasada bölüm sonu ezgisi başlar.
-- **Zamanlama:** Oturma sesi, kasanın hedefe vardığı ana denk gelecek kadar gecikir (`timing.ts`).
+- **Zamanlama:** Oturma sesi, kasanın hedefe vardığı ana denk gelecek kadar gecikir (`timing.ts`). Buzda her kare kayma için biraz daha gecikir.
 - **Tekrar yormasın diye** yürüme ve itme her seferinde biraz farklı hızda çalınır. Duvara basılı tutunca çarpma en fazla 220 ms'de bir tekrarlanır.
 - **Müzik** bir Web Worker'da hesaplanır, hazır olunca `setMusic` ile çalmaya başlar. Döngünün sonundan taşan notalar başa eklenir, bu yüzden geçiş duyulmaz. Müzik kapalıysa hiç hesaplanmaz.
 - **iOS:** Tarayıcı sesi ancak dokunuştan sonra açar, arama gelince ya da arka planda durdurur. Bu yüzden dokunuş dinleyicileri kalıcıdır. Ses türü `ambient`: sessiz moda uyar, oyuncunun müziğini kesmez.
@@ -286,17 +290,18 @@ flowchart LR
 | `logic/events.test.ts` | Adım, itme, oturma, çıkma, çarpma, geri al, bitiş olayları |
 | `audio/audio.test.ts` | Her sette bütün sesler, kırpılma ve tık sesi yok, melodi sırası, müzik döngüsünün eksiz olması |
 | `logic/hint.test.ts` | Sıradaki itme, kaç geri al gerektiği, bir bölümü sadece ipuçlarıyla en az hamlede bitirme |
+| `logic/ice.test.ts` | Kayma, durma, hedefin üstünden geçme, geri al, olaylar, buzda çözüm ve ipucu |
 | `logic/path.test.ts` | En kısa yol, kasalara dokunmama, yandaki kasayı itme, bağlı hamleler |
 | `logic/solver.test.ts` | En az itme, çözümsüz durumlar, ara durumdan çözme, ölü kareler |
 | `logic/levels.test.ts` | Her bölüm benzersiz, çözülebilir, zorluk sırasında, en az hamle sayısı doğru, puan çözücüyle aynı itme sayısını buluyor |
 | `logic/stars.test.ts` | Yıldız sınırları |
 | `tools/difficulty.test.ts` | Zorluk puanı: düz giden kasalar kolay, engel olanlar zor, çözülemeyen ve çok büyük bölümler |
-| `tools/level-generator.test.ts` | Üretilen bölüm çözülebilir, aynı seed aynı bölümü verir |
+| `tools/level-generator.test.ts` | Üretilen bölüm çözülebilir, aynı seed aynı bölümü verir, buzlu bölüm buz olmadan daha kolaydır |
 | `progress.test.ts` | Daha iyi skor, kilitler, kaydet / yükle, bozuk veri |
 | `ui/input.test.ts` | Kaydırma yönü ve eşik, dokunma ile kaydırmanın ayrılması |
 | `ui/thumbnail.test.ts` | Önizleme SVG'si |
 | `theme.test.ts` | Her temanın kontrastı, renk biçimi, CSS blokları, renklerin tek dosyada kalması |
 | `settings.test.ts` | Tema, stil, ses, müzik ve ses seti kaydı, eski kayıtlar, bilinmeyen değer ve bozuk veri |
 | `render/view.test.ts` | Her bölüm üç ekran oranında kadraja sığıyor, dokunulan nokta görünen kareyi veriyor |
-| `render/trail.test.ts` | Adım süresi, birikince hızlanma, sırayla her kareden geçme |
+| `render/trail.test.ts` | Adım süresi, kaymada usta ile kasanın payı, birikince hızlanma, sırayla her kareden geçme |
 | `render/models.test.ts` | İki stil ve dört temada kasa ve usta modelleri, her hareketin geçerli olması, her bölümde üçgen sayısı sınırı ve parlamanın altında kalan zemin |
