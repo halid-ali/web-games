@@ -10,6 +10,7 @@ const en = {
     warmUp: 'Warm-up',
     warehouse: 'Warehouse',
     expert: 'Expert',
+    legend: 'Legend',
   } satisfies Record<ChapterId, string>,
   solvedCount: (solved: number, total: number) => `${solved} of ${total} levels solved`,
   level: (n: number) => `Level ${n}`,
@@ -68,7 +69,7 @@ export type Strings = typeof en;
 const tr: Strings = {
   games: 'Oyunlar',
   levels: 'Bölümler',
-  chapterNames: { warmUp: 'Isınma', warehouse: 'Depo', expert: 'Usta' },
+  chapterNames: { warmUp: 'Isınma', warehouse: 'Depo', expert: 'Usta', legend: 'Efsane' },
   solvedCount: (solved, total) => `${total} bölümden ${solved} tanesi tamam`,
   level: (n) => `Bölüm ${n}`,
   moves: 'Hamle',

@@ -4,9 +4,9 @@
 
 | Sıra | İş | Durum | Not |
 | --- | --- | --- | --- |
-| 1 | Gerçek cihazda doğrulama | <Badge type="warning">Bekliyor</Badge> | 3D akıcılığı, ses, offline, ana ekrana ekleme, Türkçe metinler, "Oyunlar" bağlantısının gizlenmesi |
-| 2 | Zorluk ayarı | <Badge type="info">Planlandı</Badge> | Yeni bölümler ölçülerle seçildi. Oynanarak ayarlanacak |
-| 3 | Yeni bölümler | <Badge type="tip">Tamam</Badge> | 20 yeni bölüm, PR #13 |
+| 1 | Gerçek cihazda doğrulama | <Badge type="warning">Sürüyor</Badge> | iPhone'da oynandı, sorun görülmedi. Offline ve ana ekrana ekleme ayrıca doğrulanacak ([C10](/crate-shift/issues#c10)) |
+| 2 | Zorluk ayarı | <Badge type="warning">Sürüyor</Badge> | İlk 30 bölüm kolay bulundu, 30 zor bölüm eklendi (PR #18). Bunlar oynanacak |
+| 3 | 100 bölüme tamamlama | <Badge type="info">Planlandı</Badge> | 40 bölüm daha. Zorluğu 31–60 oynandıktan sonra ayarlanacak |
 | 4 | Oyun hissi paketleri | <Badge type="warning">Sürüyor</Badge> | Aşağıdaki listeye bakın |
 
 ## Oyun hissi paketleri {#oyun-hissi}

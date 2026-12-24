@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { rateLevel } from '../../tools/difficulty.ts';
 import { isSolved, newGame, reduce } from './game.ts';
 import { CHAPTERS, LEVELS, type LevelInfo } from './levels.ts';
 import { shortestSolution, solve } from './solver.ts';
@@ -37,8 +38,8 @@ describe('LEVELS', () => {
     expect(info.bestMoves).toBe(shortestSolution(info.level)?.length);
   });
 
-  it('is ordered from fewest to most pushes', () => {
-    const pushes = LEVELS.map((l) => solution(l)!.pushes);
-    expect(pushes).toEqual([...pushes].sort((a, b) => a - b));
+  it('is ordered from easy to hard', () => {
+    const scores = LEVELS.map((l) => rateLevel(l.level).score);
+    expect(scores).toEqual([...scores].sort((a, b) => a - b));
   });
 });

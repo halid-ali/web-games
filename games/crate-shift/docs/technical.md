@@ -6,7 +6,7 @@
 games/crate-shift/
 ├─ index.html, vite.config.ts      Vite ve PWA ayarları (base: './')
 ├─ pwa-assets.config.ts            ikonlar public/icon.svg'den üretilir
-├─ tools/                          bölüm üreticisi (oyuna dahil değil)
+├─ tools/                          bölüm üreticisi ve zorluk puanı (oyuna dahil değil)
 └─ src/
    ├─ main.ts                      dil seçimi, platform, App başlatma
    ├─ i18n.ts                      Türkçe ve İngilizce metinler
@@ -29,7 +29,7 @@ games/crate-shift/
    │  ├─ path.ts                   en kısa yürüyüş, dokunuşun anlamı
    │  ├─ solver.ts                 BFS çözücü, ölü kareler, en az hamle
    │  ├─ stars.ts                  hamle sayısından yıldız
-   │  └─ levels.ts                 30 bölüm, üç grup
+   │  └─ levels.ts                 60 bölüm, dört grup
    ├─ render/
    │  ├─ board-view.ts             tahtanın dışarıya açık yüzü: göster, güncelle, dokunulan kare
    │  ├─ world.ts                  zemin, ışık, malzemeler, zafer dalgası
@@ -136,13 +136,13 @@ flowchart LR
   D -- hayır --> A[Kuyruğa ekle] --> Q
 ```
 
-Bugünkü 30 bölümün en ağırı bilgisayarda yaklaşık 0,4 saniyede çözülüyor.
+Bugünkü 60 bölümün en ağırı bilgisayarda yaklaşık 0,4 saniyede çözülüyor.
 
 ## İpucu
 
 `findHint` bulunulan durumdan en az hamleli çözümü arar ve içindeki ilk itmeyi döndürür. Çözüm yoksa geçmişte ikili arama yapar: çözülemeyen bir durum sonradan çözülür hale gelmediği için son çözülebilir an birkaç aramayla bulunur.
 
-`shortestSolution` adım adım genişlik öncelikli arama yapar. Her durum (oyuncu ve kasalar) tek bir sayıya paketlenir, ölü karelere itme hiç denenmez. 30 bölümde rastgele oyun ortası durumlarla ölçüldü: bilgisayarda en uzun arama 0,23 saniye, çözülemeyen durumlar neredeyse anında.
+`shortestSolution` adım adım genişlik öncelikli arama yapar. Her durum (oyuncu ve kasalar) tek bir sayıya paketlenir, ölü karelere itme hiç denenmez. 60 bölümde rastgele oyun ortası durumlarla ölçüldü: bilgisayarda ipucu en fazla 0,5 saniye, kilitlenmiş bir durumda kaç geri al gerektiğini bulmak en fazla 1,4 saniye sürüyor.
 
 Arama bir Web Worker'da çalışır (`ui/hints.ts`). Süren arama yarıda kesilemediği için yeni bir hamle gelince worker kapatılır. İpucu, oyuncu kasaya yürürken ekranda kalır; itme, geri al ya da baştan onu siler.
 
@@ -232,7 +232,7 @@ flowchart LR
 | Anahtar | `crate-shift:progress.v1` |
 | Biçim | `{"best": {"cs-03": {"moves": 23, "pushes": 4}}}` |
 | Daha iyi skor | Daha az hamle, eşitlikte daha az itme |
-| Kilit kuralı | Çözülenler ve çözülmemiş ilk üç bölüm açık |
+| Kilit kuralı | Çözülenler ve her grubun çözülmemiş ilk üç bölümü açık |
 | Bozuk veri | Yok sayılır, geçerli kayıtlar korunur |
 
 Kayıt `Platform.storage` üzerinden yapılır. `localStorage` çalışmazsa (örneğin gizli sekme) bellekte tutulur.
@@ -287,6 +287,8 @@ flowchart LR
 | `logic/solver.test.ts` | En az itme, çözümsüz durumlar, ara durumdan çözme, ölü kareler |
 | `logic/levels.test.ts` | Her bölüm benzersiz, çözülebilir, zorluk sırasında, en az hamle sayısı doğru |
 | `logic/stars.test.ts` | Yıldız sınırları |
+| `tools/difficulty.test.ts` | Zorluk puanı: düz giden kasalar kolay, engel olanlar zor, çözücüyle aynı itme sayısı |
+| `tools/level-generator.test.ts` | Üretilen bölüm çözülebilir, aynı seed aynı bölümü verir |
 | `progress.test.ts` | Daha iyi skor, kilitler, kaydet / yükle, bozuk veri |
 | `ui/input.test.ts` | Kaydırma yönü ve eşik, dokunma ile kaydırmanın ayrılması |
 | `ui/thumbnail.test.ts` | Önizleme SVG'si |

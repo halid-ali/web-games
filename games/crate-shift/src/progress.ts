@@ -24,15 +24,23 @@ export function recordSolve(progress: Progress, id: string, score: Score): Progr
   return { best: { ...progress.best, [id]: { moves: score.moves, pushes: score.pushes } } };
 }
 
-/** Unsolved levels a player can choose from, so one hard level does not end the game. */
+/** Unsolved levels a player can choose from in each chapter, so one hard level does not end it. */
 export const OPEN_LEVELS = 3;
 
-/** Open are all solved levels and the first few unsolved ones. */
-export function isUnlocked(progress: Progress, ids: readonly string[], index: number): boolean {
-  const id = ids[index];
-  if (id === undefined) return false;
+/**
+ * Open are all solved levels and the first few unsolved ones of every chapter. A strong player
+ * can start with a hard chapter right away.
+ */
+export function isUnlocked(
+  progress: Progress,
+  chapters: readonly (readonly string[])[],
+  id: string,
+): boolean {
   if (id in progress.best) return true;
-  return ids.slice(0, index).filter((other) => !(other in progress.best)).length < OPEN_LEVELS;
+  const chapter = chapters.find((ids) => ids.includes(id));
+  if (!chapter) return false;
+  const before = chapter.slice(0, chapter.indexOf(id));
+  return before.length - solvedCount(progress, before) < OPEN_LEVELS;
 }
 
 export function solvedCount(progress: Progress, ids: readonly string[]): number {

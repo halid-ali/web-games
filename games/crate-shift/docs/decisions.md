@@ -51,3 +51,6 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | Ses butonlarının anlamı | Efekt ve müzik ayrı ayrı | **Hoparlör her şeyi, nota sadece müziği kapatır.** Hoparlöre basıp müzik duymak şaşırtıcı olurdu. Bedeli: efektsiz müzik dinlenemiyor | #16 |
 | Müziğin hesaplandığı yer | Açılışta, diğer seslerle | **Web Worker.** 27 saniyelik döngü bilgisayarda bile 0,4 saniye sürüyor, ana iş parçacığında menüyü dondururdu | #16 |
 | Arka plan | 3D sahnenin içinde | **Ayrı bir 2D canvas** (`ui/backdrop.ts`). Menülerin arkasında da görünüyor ve kendi hızında (saniyede 20 kare) çalışıyor | #16 |
+| Zorluğun ölçüsü | En az itme sayısı (#13) | **Kasaların birbirine ne kadar engel olduğu** ([puan](/crate-shift/levels#zorluk-puani)). İtme sayısı mesafeyi ölçüyordu: en zor sayılan bölümde kasalar dümdüz hedefe gidiyordu | #18 |
+| Bölüm kilidi | Baştan sona tek sıra (#13); hepsi açık | **Her grubun çözülmemiş ilk üç bölümü açık.** İyi bir oyuncu kolay bölümleri bitirmeden zorlara geçebiliyor | #18 |
+| Yeni bölümlerin sayısı | Tek seferde 100 bölüme çıkmak | **Önce 30 zor bölüm, oynandıktan sonra gerisi.** Zorluk yalnızca oynanarak doğrulanabiliyor, yanlış ayar 70 bölüme birden yayılmasın | #18 |
