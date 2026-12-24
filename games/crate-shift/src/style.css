@@ -386,6 +386,48 @@ svg {
   overflow: hidden;
 }
 
+/* Takes no space, so the board does not jump when the compass comes and goes. */
+.compass-row {
+  position: relative;
+  height: 0;
+  z-index: 1;
+}
+
+.compass {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  color: var(--text-muted);
+  animation: compass-in 0.25s ease-out;
+}
+
+.compass[hidden] {
+  display: none;
+}
+
+.compass svg {
+  width: 34px;
+  height: 34px;
+  stroke-width: 1.4;
+}
+
+.compass .needle {
+  transform-origin: 12px 12px;
+  stroke-width: 0.8;
+}
+
+.compass .front {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+@keyframes compass-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
 .board canvas {
   display: block;
 }

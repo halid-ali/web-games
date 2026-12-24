@@ -8,7 +8,7 @@ Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **i
 
 <StatGrid :items="[
   { label: 'Bölüm', value: 120, icon: 'grid-dots', tone: 'brand' },
-  { label: 'Test', value: 647, icon: 'flask', tone: 'tip' },
+  { label: 'Test', value: 650, icon: 'flask', tone: 'tip' },
   { label: 'Çözülen sorun', value: 12, icon: 'circle-check', tone: 'tip' },
   { label: 'Açık sorun', value: 1, icon: 'alert-circle', tone: 'warning' },
 ]" />
@@ -30,7 +30,7 @@ Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **i
 | --- | --- | --- |
 | Yürü | Boş kareye dokun ya da kaydır (her kaydırma bir adım) | Ok tuşları, WASD veya tıklama |
 | Kutu it | Kaydır ya da yanındaki kutuya dokun | Ok tuşları, WASD veya tıklama |
-| Etrafına bak | İki parmakla kaydır, bırakınca öne döner | Trackpad'de iki parmakla kaydır (imleç oynayınca öne döner) ya da fareyle tahtanın yanındaki boşluğu sürükle |
+| Etrafına bak | İki parmakla kaydır, bırakınca öne döner | Trackpad'de iki parmakla kaydır (pusula öne çevirir) ya da fareyle tahtanın yanındaki boşluğu sürükle |
 | Geri al | "Geri al" butonu | Z, U veya Backspace |
 | Baştan başla | "Baştan" butonu | R |
 | İpucu al | "İpucu" butonu | H |

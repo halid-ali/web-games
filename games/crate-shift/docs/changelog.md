@@ -11,6 +11,7 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 ### 24 Aralık · PR #25 · Etrafına bak
 
 - **Tahta 360 derece dönüyor:** Telefonda ve trackpad'de iki parmakla kaydırarak, fareyle tahtanın yanındaki boşluğu sürükleyerek. Bırakınca öne geliyor.
+- **Pusula:** Trackpad'de tahta dönük kalıyor, köşedeki pusula önün yönünü gösteriyor ve tıklayınca öne çeviriyor. Hamle yapınca da kamera sakince dönüyor, usta onu bekliyor.
 - Dönerken madenci başıyla seni izliyor.
 - Tek parmakla oynama aynı, yönler hiç değişmiyor.
 

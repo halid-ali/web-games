@@ -141,6 +141,8 @@ export class App {
   private readonly pushes = h('span');
   private readonly bestChip = h('span', { class: 'best-chip' });
   private readonly boardEl = h('div', { class: 'board' });
+  /** Shown while the board stays turned; points to the front and leads back there. */
+  private readonly compass = h('button', { class: 'icon-btn compass', html: ICONS.compass });
   private readonly overlay = h('div', { class: 'overlay' });
   private readonly themeDialog = h('dialog', { class: 'theme-dialog' });
   private readonly themeOptions = new Map<ThemeId, PickerOption>();
@@ -204,9 +206,10 @@ export class App {
     const { endLook } = bindPointer(this.boardEl, {
       onSwipe: (dir) => this.dispatch({ type: 'move', dir }),
       onTap: (x, y) => this.tap(x, y),
-      onLook: (angle) => {
+      onLook: (angle, stays) => {
         this.stopWalk();
         this.board?.look(angle);
+        if (stays) this.compass.hidden = false;
       },
       onLookEnd: () => this.board?.lookAhead(),
       isFree: (x, y) => this.board?.turned === true || this.board?.cellAt(x, y) === null,
@@ -620,6 +623,11 @@ export class App {
     this.hintLine.setAttribute('aria-live', 'polite');
     this.clearHint();
     this.boardEl.setAttribute('role', 'img');
+    this.compass.type = 'button';
+    this.compass.hidden = true;
+    this.compass.setAttribute('aria-label', t.toFront);
+    this.compass.title = t.toFront;
+    this.compass.addEventListener('click', () => this.endLook());
 
     this.gameScreen.replaceChildren(
       h(
@@ -630,6 +638,7 @@ export class App {
         h('div', { class: 'side end' }, this.musicButton, this.soundButtons[1]),
       ),
       h('div', { class: 'stats' }, this.moves, this.pushes, this.bestChip),
+      h('div', { class: 'compass-row' }, this.compass),
       this.boardEl,
       this.hintLine,
       h('div', { class: 'actions' }, undo, this.hintButton, restart),
@@ -675,7 +684,10 @@ export class App {
     this.levelsScreen.hidden = true;
     this.gameScreen.hidden = false;
     try {
-      this.board ??= new BoardView(this.boardEl, this.settings.theme, this.settings.style);
+      if (!this.board) {
+        this.board = new BoardView(this.boardEl, this.settings.theme, this.settings.style);
+        this.board.onTurn = (angle) => this.turnCompass(angle);
+      }
     } catch {
       this.boardEl.textContent = this.t.noGraphics;
     }
@@ -692,6 +704,8 @@ export class App {
   private tap(clientX: number, clientY: number): void {
     const cell = this.board?.cellAt(clientX, clientY) ?? null;
     if (!this.game || !this.playing || cell === null) return;
+    // Only now: the cell is the one the player sees, also on a turned board.
+    this.endLook();
     const plan = planTap(this.game.level, this.game.position, cell);
     if (plan?.type === 'push') {
       this.dispatch({ type: 'move', dir: plan.dir });
@@ -714,22 +728,30 @@ export class App {
     const pace = Math.min(WALK_MS, Math.max(SHORTEST_STEP_MS, LONG_WALK_MS / path.length));
     // Every footstep of a quick walk would run together into a rattle.
     const quick = pace < WALK_MS * 0.75;
-    const started = performance.now();
+    const wait = this.board?.wait ?? 0;
+    const started = performance.now() + wait;
     const step = (i: number) => {
       this.walkTimer = 0;
       const dir = path[i];
       if (!dir) return;
       this.apply({ type: 'move', dir, joined: i > 0 }, { pace, quiet: quick && i % 2 === 1 });
       // Timed from the start, so late timers do not add up on a long walk.
-      const wait = started + (i + 1) * pace - performance.now();
-      if (path[i + 1]) this.walkTimer = window.setTimeout(step, Math.max(0, wait), i + 1);
+      const next = started + (i + 1) * pace - performance.now();
+      if (path[i + 1]) this.walkTimer = window.setTimeout(step, Math.max(0, next), i + 1);
     };
-    step(0);
+    if (wait) this.walkTimer = window.setTimeout(step, wait, 0);
+    else step(0);
   }
 
   private stopWalk(): void {
     window.clearTimeout(this.walkTimer);
     this.walkTimer = 0;
+  }
+
+  private turnCompass(angle: number): void {
+    if (!angle) this.compass.hidden = true;
+    const needle = this.compass.querySelector<SVGElement>('.needle');
+    if (needle) needle.style.transform = `rotate(${angle}rad)`;
   }
 
   /** A command from the player. It takes over from a walk that is still under way. */
@@ -795,9 +817,17 @@ export class App {
   /** Sound and vibration for what just happened. */
   private react(events: readonly GameEvent[]): void {
     const { audio, haptics } = this.platform;
-    for (const { id, ...options } of cuesFor(events, this.actionCount++)) audio.play(id, options);
-    if (events.some((e) => e.type === 'dock')) haptics.success();
-    else if (events.some((e) => e.type === 'push')) haptics.tap();
+    // A turned board shows the move only when it is back at the front.
+    const wait = this.board?.wait ?? 0;
+    for (const { id, delay = 0, ...options } of cuesFor(events, this.actionCount++)) {
+      audio.play(id, { ...options, delay: delay + wait / 1000 });
+    }
+    const buzz = () => {
+      if (events.some((e) => e.type === 'dock')) haptics.success();
+      else if (events.some((e) => e.type === 'push')) haptics.tap();
+    };
+    if (wait) window.setTimeout(buzz, wait);
+    else buzz();
   }
 
   private updateStats(): void {
@@ -827,9 +857,10 @@ export class App {
     void saveProgress(this.platform.storage, this.progress);
 
     const calm = reducedMotion();
+    const wait = this.board?.wait ?? 0;
     this.celebration = skippablePause(
-      calm ? CELEBRATION_REDUCED_MS : CELEBRATION_MS,
-      SKIP_AFTER_MS,
+      wait + (calm ? CELEBRATION_REDUCED_MS : CELEBRATION_MS),
+      wait + SKIP_AFTER_MS,
     );
     this.throwConfetti();
     await this.celebration.done;

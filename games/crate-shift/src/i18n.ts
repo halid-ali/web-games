@@ -21,6 +21,7 @@ const en = {
   score: (moves: number, pushes: number) =>
     `${moves} ${moves === 1 ? 'move' : 'moves'} · ${pushes} ${pushes === 1 ? 'push' : 'pushes'}`,
   undo: 'Undo',
+  toFront: 'Back to the front',
   restart: 'Restart',
   hint: 'Hint',
   hintPush: {
@@ -86,6 +87,7 @@ const tr: Strings = {
   pushes: 'İtme',
   score: (moves, pushes) => `${moves} hamle · ${pushes} itme`,
   undo: 'Geri al',
+  toFront: 'Öne dön',
   restart: 'Baştan',
   hint: 'İpucu',
   hintPush: {

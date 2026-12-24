@@ -177,18 +177,18 @@ describe('bindPointer', () => {
       // Slow fingers count as well, also when they drift up and down.
       expect(scroll(1, 2)).toBe(false);
       vi.advanceTimersByTime(60_000);
-      // The pointer trembles a little when fingers touch the trackpad.
-      hover(55);
-      expect(seen).toEqual(['look 40', 'look 90', 'look 90']);
+      // Moving the pointer, for example to the compass, does not end it either.
       hover(70);
-      hover(90);
-      expect(seen.slice(3)).toEqual(['front']);
+      hover(300);
+      expect(seen).toEqual(['look 40', 'look 90', 'look 90']);
+      scroll(25);
+      expect(seen.slice(3)).toEqual(['look 100']);
     });
 
     it('does not turn again while the trackpad rolls on', () => {
-      const { seen, scroll, hover } = trackpad();
+      const { seen, scroll, endLook } = trackpad();
       scroll(100);
-      hover(90);
+      endLook();
       for (const rest of [80, 60, 30, 10]) {
         expect(scroll(rest)).toBe(false);
         vi.advanceTimersByTime(16);
@@ -200,16 +200,21 @@ describe('bindPointer', () => {
       expect(seen.slice(2)).toEqual(['look -40']);
     });
 
-    it('ends when the player goes on playing or leaves the board', () => {
-      const { seen, scroll, send, endLook } = trackpad();
+    it('ends once when somebody asks for it', () => {
+      const { seen, scroll, endLook } = trackpad();
       scroll(100);
       endLook();
       endLook();
       expect(seen).toEqual(['look 40', 'front']);
-      vi.advanceTimersByTime(200);
+    });
+
+    it('lets the player click a cell of the turned board', () => {
+      const { seen, scroll, press } = trackpad();
       scroll(100);
-      send('pointerleave', { ...mouse, buttons: 0, clientX: 50 });
-      expect(seen.slice(2)).toEqual(['look 40', 'front']);
+      press('down', 200);
+      press('up', 200);
+      // The game ends the turn itself, after it has found the cell.
+      expect(seen).toEqual(['look 40', 'tap 200,0']);
     });
 
     it('leaves shaky hands, scrolling up and down and pinching alone', () => {
@@ -235,7 +240,7 @@ describe('bindPointer', () => {
       press('move', 125);
       expect(seen.slice(2)).toEqual(['look 90', 'look 18']);
       press('up', 125);
-      expect(seen.slice(4)).toEqual(['front']);
+      expect(seen).toHaveLength(4);
     });
   });
 });
