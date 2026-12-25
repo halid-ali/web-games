@@ -10,7 +10,7 @@ import {
 } from 'three';
 import type { StyleId } from '../styles.ts';
 import type { Theme } from '../theme.ts';
-import { CHEER_MS } from '../timing.ts';
+import { CHEER_MS, GREET_MS } from '../timing.ts';
 import type { WorkerParts, WorkerRig } from './builder.ts';
 import { Sculpture } from './sculpture.ts';
 import { builderFor } from './world.ts';
@@ -27,9 +27,12 @@ export interface Motion {
   readonly bumpAt: number;
   readonly refuseAt: number;
   readonly cheerAt: number;
+  readonly greetAt?: number;
   readonly calm: boolean;
   /** Where the camera stands around the board: 0 is the front. */
   readonly seenFrom: number;
+  /** For a camera at the height of his eyes, while the one of the board looks from above. */
+  readonly upright?: boolean;
 }
 
 const BUMP_MS = 460;
@@ -152,7 +155,7 @@ export class Worker {
     const turn = this.root.rotation.y - m.seenFrom;
     this.lean.quaternion.setFromAxisAngle(
       AXIS.set(Math.cos(turn), 0, Math.sin(turn)),
-      LEAN * (1 - push * PUSH_UPRIGHT),
+      m.upright ? 0 : LEAN * (1 - push * PUSH_UPRIGHT),
     );
     this.hips.position.set(
       0,
@@ -174,7 +177,7 @@ export class Worker {
         side * mix(this.rig.arms + breath * 0.02, -0.02, push),
       );
       const elbow = -0.28 - 0.5 * walk - Math.max(0, -v) * 0.35 * walk;
-      this.forearms[i]!.rotation.x = mix(elbow, -0.22, push);
+      this.forearms[i]!.rotation.set(mix(elbow, -0.22, push), 0, 0);
     });
 
     this.head.rotation.set(-0.2 * push - 0.03 * walk, swing * 0.1 * walk, -swing * 0.03 * walk);
@@ -191,6 +194,8 @@ export class Worker {
     if (refuse !== null) this.refuse(refuse);
     const cheer = within(now, m.cheerAt, CHEER_MS);
     if (cheer !== null && !calm) this.cheer(cheer, now);
+    const greet = within(now, m.greetAt ?? -Infinity, GREET_MS);
+    if (greet !== null && cheer === null && !calm) this.greet(greet, now);
   }
 
   /** Follows the player with his eyes while the board turns, as far as his neck goes. */
@@ -239,6 +244,18 @@ export class Worker {
       this.arms[i]!.rotation.z = side * (this.rig.arms + open * 0.5);
       this.forearms[i]!.rotation.x = -0.28 - open * 1.1;
     });
+  }
+
+  /** Waves with the arm on the left of the picture. */
+  private greet(part: number, now: number): void {
+    const up = MathUtils.smoothstep(Math.min(part, 1 - part), 0, 0.14);
+    const [arm, forearm] = [this.arms[0]!, this.forearms[0]!];
+    arm.rotation.set(-0.25 * up, 0, MathUtils.lerp(arm.rotation.z, -2.7, up));
+    forearm.rotation.set(
+      MathUtils.lerp(forearm.rotation.x, -0.25, up),
+      0,
+      Math.sin(now / 95) * 0.42 * up,
+    );
   }
 
   /** Throws the helmet up, jumps after it and catches it with his head. */

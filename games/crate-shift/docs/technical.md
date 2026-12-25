@@ -32,6 +32,7 @@ games/crate-shift/
    │  └─ levels.ts                 120 bölüm, altı grup
    ├─ render/
    │  ├─ board-view.ts             tahtanın dışarıya açık yüzü: göster, güncelle, dokunulan kare
+   │  ├─ opening-view.ts           açılış sahnesi: madenci yakından
    │  ├─ world.ts                  zemin, ışık, malzemeler, zafer dalgası
    │  ├─ low-poly.ts, voxel.ts     iki stilin modelleri: zemin, kasa, usta
    │  ├─ carve.ts                  yuvarlak şekilleri küplerle doldurur (Voxel usta)
@@ -51,6 +52,7 @@ games/crate-shift/
    │  │  ├─ camp.ts, camp-things.ts  gece kampının planı ve eşyaları
    │  │  ├─ meadow.ts, meadow-things.ts  çayırın planı ve eşyaları
    │  │  ├─ forest.ts, forest-things.ts  ormanın planı ve eşyaları
+   │  │  ├─ close-up.ts            aynı yerler, içinde duran birinin gözünden
    │  │  ├─ river.ts               kıvrılan çizgi ve ona uzaklık
    │  │  ├─ scatter.ts             ağaç, çalı ve taşları boş yerlere dağıtır
    │  │  ├─ place.ts, parts.ts     bir yerin tarifi, eşyaları iki stilde kurmak
@@ -64,6 +66,7 @@ games/crate-shift/
    └─ ui/
       ├─ app.ts                    ekranlar, durum, navigasyon
       ├─ backdrop.ts               temaya özel arka plan (2D canvas)
+      ├─ logo.ts                   oyunun adı, SVG harflerle
       ├─ confetti.ts               ekranı kaplayan konfeti (2D canvas)
       ├─ hints.ts, hint-worker.ts  ipucunu arka planda arar
       ├─ skippable.ts              atlanabilen bekleme
@@ -213,6 +216,7 @@ flowchart LR
 - **Çevre:** Temanın `place` değeri tahtanın altındaki yeri seçer. `Picture` onu tahtanın kamerasıyla bir kez çizer, bulanıklaştırır, `PASTEL` programıyla yeniden çizer ve sahnenin arka planı yapar. Sonrasında her karede yalnızca tahta çizilir. Resim hep önden çekilir. Tahta dönerken yine her karede yenilenir (`isStale`), ama yalnızca tahtanın gölgesi değiştiği için. Aslında dönen tahta değil kamera olduğundan, gölgeyi düşüren kopya ters yöne döner ve kıpırdayan ışıklar kamerayla birlikte taşınır (`Land.follow`).
 - **Çevrenin ışığı** renklere işlenir (`shineOn`), gerçek lamba yoktur. Gece'de duvarlardaki fenerlerin ışığı da tahtaya aynı yolla işlenir. Bedeli: hareket eden usta ve kasalar bu ışığı almaz. Tahtanın gölgesini görünmeyen bir kopyası düşürür, böylece gölge de çizilir. Güneş, gölge resimde kalacak kadar eğilir.
 - **Pencereyi dolduran resim:** Çevresi olan temada canvas bütün pencereyi kaplar ve butonların arkasına geçer (`.board.open`). `View.widen` kamerayı büyütür ama tahtayı yerinde bırakır, bu yüzden dokunma hesabı değişmez. Girdi yine yalnızca tahtanın alanındadır.
+- **Açılış sahnesi:** `OpeningView` aynı yerleri (`buildLand`), kasaları ve ustayı alçak bir kamerayla, canlı 3D olarak çizer. Gökyüzü arkadaki 2D canvas'tır, zemin ona sislenerek karışır. Kamera `setViewOffset` ile kaydırılır, böylece usta başlık ile butonların arasına oturur ve ufuk düz kalır. Usta beklerken saniyede en fazla 30 kare çizilir. Bir bölüm açılınca sahne grafik belleğiyle birlikte bırakılır, dönünce yeniden kurulur.
 - **Buz:** `pond` bir yerin kıyıya uzaklığını ve rengini verir. Renk yalnızca yere bağlıdır, bu yüzden desen kareden kareye kesilmeden sürer ve bölüm her açılışta aynı görünür. `facetIce` bundan köşeleri ortak bir yüzey, `cubeIce` küçük küpler kurar.
 - **Kayma** tek bir adımdır. `shares` adımın ne kadarında ustanın, ne kadarında yalnız kasanın ilerlediğini hesaplar.
 - **Usta:** Her eklem bir gruptur. Eklemlerin yeri stile göre değişir ve modelin yanında durur (`rig`), hareketler ortaktır. `pose` o anki açıları yürüme ve itme ağırlıklarından hesaplar. Ağırlıklar yumuşak değiştiği için hareketler birbirine karışır, tek tek adımlar akıcı bir yürüyüşe dönüşür.
@@ -258,20 +262,20 @@ flowchart LR
 - **Dokunuşun anlamı** `planTap` ile bulunur (saf ve test edilmiş): boş kare yürüyüş, yandaki kasa tek itme, gerisi "ulaşılamaz".
 - **Yürüyüş** zamanlayıcıyla adım adım ilerler. Toplam süre yaklaşık 1100 ms, adım başına en az 120, en fazla 180 ms. Her yeni komut zamanlayıcıyı iptal eder.
 - **Klavye:** Ok tuşları ve WASD hareket, Z / U / Backspace geri al, R baştan, H ipucu. WASD tuşun yerine (`code`), diğer harfler üzerinde yazana (`key`) göre okunur ([C18](/crate-shift/issues#c18)).
-- **Navigasyon:** Bölüm açılınca `history.pushState` ile bir geçmiş kaydı eklenir. Geri tuşu (`popstate`) bölüm listesini açar.
+- **Navigasyon:** Sıra açılış, bölüm listesi, bölüm. Her adımda `history.pushState` ile bir geçmiş kaydı eklenir, geri tuşu (`popstate`) kaydın `screen` değerindeki ekranı açar. "Devam" listeyi de kaydeder, böylece bölümden çıkınca liste gelir.
 
 ## Kayıt {#kayit}
 
 | Alan | Değer |
 | --- | --- |
 | Anahtar | `crate-shift:progress.v1` |
-| Biçim | `{"best": {"cs-03": {"moves": 23, "pushes": 4}}}` |
+| Biçim | `{"best": {"cs-03": {"moves": 23, "pushes": 4}}, "last": "cs-04"}`. `last` son açılan bölümdür, eski kayıtlarda yoktur |
 | Daha iyi skor | Daha az hamle, eşitlikte daha az itme |
 | Kilit kuralı | Çözülenler ve her grubun çözülmemiş ilk üç bölümü açık |
 | Bozuk veri | Yok sayılır, geçerli kayıtlar korunur |
 
 > [!TIP]
-> **Test için bütün bölümleri açmak:** Bölüm listesindeki "Crate Shift" başlığına 3 saniye içinde 5 kez dokunun. Tekrar 5 dokunuş kilitleri geri getirir. Seçim `settings.v1` içinde `unlockAll` olarak saklanır, skorlara dokunmaz. Mağaza sürümünden önce kaldırılacak.
+> **Test için bütün bölümleri açmak:** Bölüm listesindeki "Bölümler" başlığına 3 saniye içinde 5 kez dokunun. Tekrar 5 dokunuş kilitleri geri getirir. Seçim `settings.v1` içinde `unlockAll` olarak saklanır, skorlara dokunmaz. Mağaza sürümünden önce kaldırılacak.
 
 Kayıt `Platform.storage` üzerinden yapılır. `localStorage` çalışmazsa (örneğin gizli sekme) bellekte tutulur.
 
@@ -328,12 +332,14 @@ flowchart LR
 | `logic/stars.test.ts` | Yıldız sınırları |
 | `tools/difficulty.test.ts` | Zorluk puanı: düz giden kasalar kolay, engel olanlar zor, çözülemeyen ve çok büyük bölümler |
 | `tools/level-generator.test.ts` | Üretilen bölüm çözülebilir, aynı seed aynı bölümü verir, buzlu bölüm buz olmadan daha kolaydır |
-| `progress.test.ts` | Daha iyi skor, kilitler, kaydet / yükle, bozuk veri |
+| `progress.test.ts` | Daha iyi skor, kilitler, "Devam"ın hangi bölümü seçtiği, kaydet / yükle, bozuk veri |
 | `ui/input.test.ts` | Kaydırma yönü ve eşik, dokunma ile kaydırmanın ayrılması, iki parmak, fare ve trackpad ile döndürme, bildirilmeyen bırakışlar |
 | `ui/thumbnail.test.ts` | Önizleme SVG'si |
 | `theme.test.ts` | Her temanın kontrastı, kasanın duvardan ayrılması, renk biçimi, CSS blokları, renklerin tek dosyada kalması |
 | `settings.test.ts` | Tema, stil, ses, müzik ve ses seti kaydı, eski kayıtlar, bilinmeyen değer ve bozuk veri |
 | `render/view.test.ts` | Her bölüm üç ekran oranında kadraja sığıyor, dönerken de taşmıyor, dokunulan nokta görünen kareyi veriyor |
+| `render/place/close-up.test.ts` | Dört yerde de ustanın önünün boş kalması, iki stilde üçgen sınırı |
+| `ui/logo.test.ts` | Harflerin çerçevede kalması, logonun adı söylemesi |
 | `render/place/land.test.ts` | Tahta dönerken kıpırdayan ışıklar resimdeki yerinde kalıyor |
 | `render/carve.test.ts` | Küplerin sayısı, iki yanın eşitliği, kesme ve boyama |
 | `render/swing.test.ts` | Öne dönüşün süresi, taşmaması, hamlelerin ne kadar bekleyeceği |

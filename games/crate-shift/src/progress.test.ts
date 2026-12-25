@@ -5,9 +5,11 @@ import {
   OPEN_LEVELS,
   isUnlocked,
   loadProgress,
+  nextLevel,
   recordSolve,
   saveProgress,
   solvedCount,
+  type Progress,
 } from './progress.ts';
 
 describe('progress', () => {
@@ -36,9 +38,31 @@ describe('progress', () => {
     expect(isUnlocked(p, chapters, 'unknown')).toBe(false);
   });
 
+  it('goes on where the player was', () => {
+    const chapters = [
+      ['a', 'b', 'c', 'd', 'e'],
+      ['u', 'v', 'w'],
+    ];
+    const solve = (p: Progress, id: string) => recordSolve(p, id, { moves: 1, pushes: 1 });
+    const next = (p: Progress) => nextLevel(p, chapters);
+    expect(next(EMPTY_PROGRESS)).toBe('a');
+    // Saved before the last level was remembered.
+    expect(next(solve(EMPTY_PROGRESS, 'a'))).toBe('b');
+    // Somebody who started with a hard chapter stays there.
+    const hard: Progress = { ...EMPTY_PROGRESS, last: 'v' };
+    expect(next(hard)).toBe('v');
+    expect(next(solve(hard, 'v'))).toBe('w');
+    // Behind the last level it begins with what was left out.
+    expect(next({ ...solve(solve(hard, 'v'), 'w'), last: 'w' })).toBe('a');
+    // Locked, for example because all levels were open for a test.
+    expect(next({ ...EMPTY_PROGRESS, last: 'e' })).toBe('u');
+    expect(next({ ...EMPTY_PROGRESS, last: 'unknown' })).toBe('a');
+    expect(next(chapters.flat().reduce(solve, EMPTY_PROGRESS))).toBeNull();
+  });
+
   it('saves and loads', async () => {
     const storage = createMemoryStorage();
-    const p = recordSolve(EMPTY_PROGRESS, 'b', { moves: 5, pushes: 2 });
+    const p = { ...recordSolve(EMPTY_PROGRESS, 'b', { moves: 5, pushes: 2 }), last: 'c' };
     await saveProgress(storage, p);
     expect(await loadProgress(storage)).toEqual(p);
   });
@@ -49,7 +73,7 @@ describe('progress', () => {
     expect(await loadProgress(storage)).toEqual(EMPTY_PROGRESS);
     await storage.set(
       'progress.v1',
-      JSON.stringify({ best: { a: { moves: 'x' }, b: { moves: 3, pushes: 1 } } }),
+      JSON.stringify({ best: { a: { moves: 'x' }, b: { moves: 3, pushes: 1 } }, last: 7 }),
     );
     expect(await loadProgress(storage)).toEqual({ best: { b: { moves: 3, pushes: 1 } } });
   });

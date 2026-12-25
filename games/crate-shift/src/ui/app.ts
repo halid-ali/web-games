@@ -22,6 +22,7 @@ import type { Strings } from '../i18n.ts';
 import {
   isUnlocked,
   loadProgress,
+  nextLevel,
   recordSolve,
   saveProgress,
   solvedCount,
@@ -29,6 +30,7 @@ import {
   type Score,
 } from '../progress.ts';
 import { BoardView } from '../render/board-view.ts';
+import { OpeningView } from '../render/opening-view.ts';
 import { stylePreviews } from '../render/preview.ts';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from '../settings.ts';
 import { STYLE_IDS, type StyleId } from '../styles.ts';
@@ -37,6 +39,7 @@ import {
   CELEBRATION_MS,
   CELEBRATION_REDUCED_MS,
   LONG_WALK_MS,
+  SET_OFF_MS,
   SHORTEST_STEP_MS,
   SKIP_AFTER_MS,
   STAR_GAP_MS,
@@ -49,9 +52,11 @@ import { Confetti } from './confetti.ts';
 import { HintFinder } from './hints.ts';
 import { bindKeyboard, bindPointer, type PointerHandlers } from './input.ts';
 import { ICONS } from './icons.ts';
+import { logo } from './logo.ts';
 import { skippablePause, type Pause } from './skippable.ts';
 import { levelThumbnail } from './thumbnail.ts';
 
+const NAME = 'Crate Shift';
 const IDS = LEVELS.map((l) => l.id);
 /** Taps on the title that open all levels, and the milliseconds they may take. */
 const UNLOCK_TAPS = 5;
@@ -133,6 +138,16 @@ export class App {
   private game: GameState | null = null;
   private board: BoardView | null = null;
 
+  private opening: OpeningView | null = null;
+  /** Runs from the tap on "Continue" until the level opens, 0 otherwise. */
+  private setOffTimer = 0;
+
+  private readonly openingScreen = h('section', { class: 'screen opening' });
+  private readonly openingScene = h('div', { class: 'opening-scene' });
+  private readonly openingTitle = h('h1', { class: 'logo', html: logo(NAME) });
+  private readonly openingStars = h('span', { class: 'opening-stars' });
+  private readonly goOnButton = h('button', { class: 'go-on' });
+  private readonly openingButtons = h('div', { class: 'opening-buttons' });
   private readonly levelsScreen = h('section', { class: 'screen levels' });
   private readonly gameScreen = h('section', { class: 'screen game' });
   private readonly levelLabel = h('div', { class: 'level-label' });
@@ -152,8 +167,13 @@ export class App {
   /** One on each screen. The one of the level list is new whenever the list is redrawn. */
   private themeButton: HTMLButtonElement | null = null;
   private gameThemeButton: HTMLButtonElement | null = null;
+  private openingThemeButton: HTMLButtonElement | null = null;
   /** One on each screen. */
-  private readonly soundButtons = [this.soundButton(), this.soundButton()] as const;
+  private readonly soundButtons = [
+    this.soundButton(),
+    this.soundButton(),
+    this.soundButton(),
+  ] as const;
   private readonly backdrop = new Backdrop();
   private readonly confetti = new Confetti();
   /** Runs between the last push and the result panel. */
@@ -188,12 +208,14 @@ export class App {
     this.musicSwitch.addEventListener('click', () => void this.toggleMusic());
     this.updateSound();
     this.thumbnails = this.makeThumbnails();
+    this.buildOpeningScreen();
     this.buildGameScreen();
     this.buildThemeDialog();
     this.levelsScreen.hidden = true;
     this.backdrop.setColors(THEMES[this.settings.theme].backdrop);
     this.root.append(
       this.backdrop.element,
+      this.openingScreen,
       this.levelsScreen,
       this.gameScreen,
       this.themeDialog,
@@ -217,17 +239,19 @@ export class App {
         !this.gameScreen.hidden && this.overlay.hidden === true && !this.themeDialog.open,
     };
     this.endLook = bindPointer(this.boardEl, handlers, document.body).endLook;
-    // Browser and Android back button: from a level, go back to the level list.
+    // Browser and Android back button: from a level to the level list, and from there to the start.
+    history.replaceState({ screen: 'opening' }, '');
     window.addEventListener('popstate', () => {
       this.themeDialog.close();
-      if (!this.gameScreen.hidden) this.showLevels();
+      if (this.historyScreen === 'opening') this.showOpening();
+      else this.showLevels();
     });
     // Undo, restart and the sound switch have a sound of their own.
     this.root.addEventListener('click', (e) => {
       const button = (e.target as Element).closest<HTMLElement>('button');
       if (button && !button.dataset.ownSound) this.platform.audio.play('tap');
     });
-    this.showLevels();
+    this.showOpening();
     this.loadMusic();
     await this.loadSounds();
   }
@@ -419,9 +443,14 @@ export class App {
       if (e.target === dialog) dialog.close();
     });
     // The level list is redrawn on a change, so focus the new theme button.
-    dialog.addEventListener('close', () =>
-      (this.gameScreen.hidden ? this.themeButton : this.gameThemeButton)?.focus(),
-    );
+    dialog.addEventListener('close', () => {
+      const opener = !this.openingScreen.hidden
+        ? this.openingThemeButton
+        : this.gameScreen.hidden
+          ? this.themeButton
+          : this.gameThemeButton;
+      opener?.focus();
+    });
     this.updatePicker();
   }
 
@@ -466,15 +495,19 @@ export class App {
     this.updateStylePictures();
     this.thumbnails = this.makeThumbnails();
     this.board?.setLook(next.theme, next.style);
+    this.opening?.setLook(next.theme, next.style);
     this.backdrop.setColors(THEMES[next.theme].backdrop);
     if (this.levelsScreen.hidden) this.moveBackdrop();
     else this.showLevels();
     await saveSettings(this.platform.storage, this.settings);
   }
 
-  /** The sky moves while a level is played, unless the place around the board covers it. */
+  /** The sky moves on the opening screen, and in a level unless the place around it covers it. */
   private moveBackdrop(): void {
-    const covered = this.board !== null && THEMES[this.settings.theme].scene.place !== null;
+    const covered =
+      this.openingScreen.hidden &&
+      this.board !== null &&
+      THEMES[this.settings.theme].scene.place !== null;
     if (covered) this.backdrop.stop();
     else this.backdrop.start();
   }
@@ -496,21 +529,132 @@ export class App {
     this.confetti.stop();
   }
 
-  private showLevels(): void {
+  /** Ends whatever goes on in a level or on the opening screen. */
+  private leaveScreens(): void {
+    window.clearTimeout(this.setOffTimer);
+    this.setOffTimer = 0;
     this.gameScreen.hidden = true;
     this.overlay.hidden = true;
     this.endCelebration();
     this.stopWalk();
     this.clearHint();
     this.board?.pause();
-    this.backdrop.stop();
+    this.opening?.pause();
     this.game = null;
+  }
+
+  private get historyScreen(): string | undefined {
+    return (history.state as { screen?: string } | null)?.screen;
+  }
+
+  private buildOpeningScreen(): void {
+    const { t } = this;
+    const tools = h('div', { class: 'opening-tools' });
+    if (!isInstalled()) {
+      const home = h('a', { class: 'home-link', html: ICONS.back });
+      home.href = '../';
+      home.append(h('span', { text: t.games }));
+      tools.append(home);
+    }
+    this.openingThemeButton = this.lookButton();
+    tools.append(this.openingStars, this.soundButtons[2], this.openingThemeButton);
+    this.goOnButton.type = 'button';
+    this.goOnButton.addEventListener('click', () => this.setOff());
+    const levels = h('button', { class: 'btn', text: t.levels });
+    levels.type = 'button';
+    levels.addEventListener('click', () => {
+      history.pushState({ screen: 'levels' }, '');
+      this.showLevels();
+    });
+    this.openingButtons.append(this.goOnButton, levels);
+    this.openingScene.setAttribute('aria-hidden', 'true');
+    this.openingScreen.append(
+      this.openingScene,
+      tools,
+      this.openingTitle,
+      h('div', { class: 'opening-space' }),
+      this.openingButtons,
+    );
+    this.openingScreen.hidden = true;
+    new ResizeObserver(() => this.fitOpening()).observe(this.openingScreen);
+  }
+
+  private showOpening(): void {
+    this.leaveScreens();
+    this.levelsScreen.hidden = true;
+    this.openingScreen.hidden = false;
+    const { t } = this;
+    const stars = LEVELS.reduce((sum, _, i) => sum + this.starsOf(i), 0);
+    const total = LEVELS.length * MAX_STARS;
+    this.openingStars.hidden = stars === 0;
+    this.openingStars.innerHTML = ICONS.star;
+    this.openingStars.append(h('span', { text: `${stars} / ${total}` }));
+    this.openingStars.setAttribute('role', 'img');
+    this.openingStars.setAttribute('aria-label', t.starTotal(stars, total));
+
+    const next = nextLevel(this.progress, CHAPTER_IDS);
+    this.goOnButton.hidden = next === null;
+    if (next) {
+      const index = IDS.indexOf(next);
+      const known = this.progress.last !== undefined || stars > 0;
+      this.goOnButton.replaceChildren(
+        h('b', { text: known ? t.goOn : t.begin }),
+        h('span', { text: `${t.level(index + 1)} · ${LEVELS[index]!.name}` }),
+      );
+    }
+    this.moveBackdrop();
+    // The buttons can be used at once, the scene follows a moment later.
+    window.setTimeout(() => this.openScene());
+  }
+
+  private openScene(): void {
+    if (this.openingScreen.hidden) return;
+    try {
+      const { theme, style } = this.settings;
+      this.opening ??= new OpeningView(this.openingScene, theme, style);
+    } catch {
+      // Without WebGL the sky, the title and the buttons are enough.
+      return;
+    }
+    this.fitOpening();
+    this.opening.start();
+  }
+
+  /** He stands between the title and the buttons, whatever the screen looks like. */
+  private fitOpening(): void {
+    if (this.openingScreen.hidden) return;
+    const { bottom } = this.openingTitle.getBoundingClientRect();
+    const { top } = this.openingButtons.getBoundingClientRect();
+    this.opening?.fit(bottom + 16, window.innerHeight - top + 12);
+  }
+
+  /** The miner cheers, then the level opens. */
+  private setOff(): void {
+    if (this.setOffTimer) return;
+    const next = nextLevel(this.progress, CHAPTER_IDS);
+    if (!next) return;
+    const open = () => {
+      this.setOffTimer = 0;
+      // Going back from the level leads to the list, like from any other level.
+      history.pushState({ screen: 'levels' }, '');
+      this.openLevel(IDS.indexOf(next));
+    };
+    if (!this.opening || reducedMotion()) {
+      open();
+      return;
+    }
+    this.opening.cheer();
+    this.setOffTimer = window.setTimeout(open, SET_OFF_MS);
+  }
+
+  private showLevels(): void {
+    this.leaveScreens();
+    this.openingScreen.hidden = true;
+    this.backdrop.stop();
     const { t } = this;
     const { scrollTop } = this.levelsScreen;
     const solved = solvedCount(this.progress, IDS);
-    const firstOpen = IDS.findIndex(
-      (id) => !(id in this.progress.best) && isUnlocked(this.progress, CHAPTER_IDS, id),
-    );
+    const current = IDS.indexOf(nextLevel(this.progress, CHAPTER_IDS) ?? '');
 
     const cards = LEVELS.map((level, i) => {
       const best = this.progress.best[level.id];
@@ -537,7 +681,7 @@ export class App {
             ),
           );
         }
-        if (i === firstOpen) card.classList.add('current');
+        if (i === current) card.classList.add('current');
         card.setAttribute(
           'aria-label',
           `${t.level(i + 1)}: ${level.name}${best ? `, ${t.stars(stars)}, ${t.best}: ${this.scoreText(best)}` : ''}`,
@@ -568,16 +712,14 @@ export class App {
       );
     });
 
-    const titleBlock = h('div');
-    if (!isInstalled()) {
-      const home = h('a', { class: 'home-link', html: ICONS.back });
-      home.href = '../';
-      home.append(h('span', { text: t.games }));
-      titleBlock.append(home);
-    }
-    const title = h('h1', { text: 'Crate Shift' });
+    const back = button('home-link', ICONS.back, t.opening);
+    back.addEventListener('click', () => {
+      if (this.historyScreen === 'levels') history.back();
+      else this.showOpening();
+    });
+    const title = h('h1', { text: t.levels });
     title.addEventListener('click', () => this.tapTitle());
-    titleBlock.append(title);
+    const titleBlock = h('div', {}, back, title);
 
     const starCount = LEVELS.reduce((sum, _, i) => sum + this.starsOf(i), 0);
     const starTotal = LEVELS.length * MAX_STARS;
@@ -614,7 +756,7 @@ export class App {
     if (this.levelsScreen.hidden) {
       this.levelsScreen.hidden = false;
       // Coming back from a level shows it again; the first visit shows where to go on.
-      const shown = cards[this.lastPlayed ?? firstOpen];
+      const shown = cards[this.lastPlayed ?? current];
       shown?.scrollIntoView({ block: 'center' });
     } else {
       this.levelsScreen.scrollTop = scrollTop;
@@ -696,7 +838,7 @@ export class App {
 
   /** Goes back to the list, through history when we added an entry for the level. */
   private leaveLevel(): void {
-    if ((history.state as { screen?: string } | null)?.screen === 'game') history.back();
+    if (this.historyScreen === 'game') history.back();
     else this.showLevels();
   }
 
@@ -710,12 +852,18 @@ export class App {
     this.clearHint();
     this.levelIndex = index;
     this.lastPlayed = index;
+    this.progress = { ...this.progress, last: info.id };
+    void saveProgress(this.platform.storage, this.progress);
     this.game = newGame(info.level);
     this.levelLabel.textContent = this.t.level(index + 1);
     this.levelName.textContent = info.name;
     this.boardEl.setAttribute('aria-label', `${this.t.level(index + 1)}: ${info.name}`);
     this.overlay.hidden = true;
     this.levelsScreen.hidden = true;
+    this.openingScreen.hidden = true;
+    // Rarely seen again soon, and phones have little memory for two 3D scenes.
+    this.opening?.dispose();
+    this.opening = null;
     this.gameScreen.hidden = false;
     try {
       if (!this.board) {

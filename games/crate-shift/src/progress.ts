@@ -5,9 +5,11 @@ export interface Score {
   readonly pushes: number;
 }
 
-/** Best score per solved level id. */
 export interface Progress {
+  /** Best score per solved level id. */
   readonly best: Readonly<Record<string, Score>>;
+  /** The level that was opened last. Missing in saves from before the opening screen. */
+  readonly last?: string;
 }
 
 export const EMPTY_PROGRESS: Progress = { best: {} };
@@ -21,7 +23,10 @@ function isBetter(a: Score, b: Score): boolean {
 export function recordSolve(progress: Progress, id: string, score: Score): Progress {
   const old = progress.best[id];
   if (old && !isBetter(score, old)) return progress;
-  return { best: { ...progress.best, [id]: { moves: score.moves, pushes: score.pushes } } };
+  return {
+    ...progress,
+    best: { ...progress.best, [id]: { moves: score.moves, pushes: score.pushes } },
+  };
 }
 
 /** Unsolved levels a player can choose from in each chapter, so one hard level does not end it. */
@@ -43,6 +48,20 @@ export function isUnlocked(
   return before.length - solvedCount(progress, before) < OPEN_LEVELS;
 }
 
+/**
+ * The level to go on with: the last one played, or after it was solved the next one that is not.
+ * A strong player who started with a hard chapter stays there. Null when everything is solved.
+ */
+export function nextLevel(
+  progress: Progress,
+  chapters: readonly (readonly string[])[],
+): string | null {
+  const ids = chapters.flat();
+  const waits = (id: string) => !(id in progress.best) && isUnlocked(progress, chapters, id);
+  const from = Math.max(0, ids.indexOf(progress.last ?? ''));
+  return ids.slice(from).find(waits) ?? ids.find(waits) ?? null;
+}
+
 export function solvedCount(progress: Progress, ids: readonly string[]): number {
   return ids.filter((id) => id in progress.best).length;
 }
@@ -62,7 +81,8 @@ export async function loadProgress(storage: KeyValueStorage): Promise<Progress> 
     if (typeof best !== 'object' || best === null) return EMPTY_PROGRESS;
     const clean: Record<string, Score> = {};
     for (const [id, score] of Object.entries(best)) if (isScore(score)) clean[id] = score;
-    return { best: clean };
+    const { last } = parsed as { last?: unknown };
+    return typeof last === 'string' ? { best: clean, last } : { best: clean };
   } catch {
     return EMPTY_PROGRESS;
   }

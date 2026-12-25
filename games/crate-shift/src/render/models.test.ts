@@ -165,4 +165,20 @@ describe('models', () => {
       if (o instanceof Mesh) size(o.geometry as BufferGeometry);
     });
   });
+
+  it.each(looks)('%s in %s waves with one hand while he looks at the player', (style, theme) => {
+    const world = new World(planLevel(LEVELS[0]!.level), THEMES[theme], style);
+    const worker = new Worker(THEMES[theme], style, world.solid);
+    const top = (motion: Partial<Motion>) => {
+      worker.pose({ ...REST, upright: true, ...motion });
+      worker.root.updateMatrixWorld(true);
+      return new Box3().setFromObject(worker.root);
+    };
+    const [still, waving] = [top({ now: 900 }), top({ now: 900, greetAt: 0 })];
+    // His arm reaches further to the side, and everything is back in place afterwards.
+    expect(waving.min.x).toBeLessThan(still.min.x - 0.02);
+    expect(top({ now: 3000, greetAt: 0 }).min.x).toBeCloseTo(top({ now: 3000 }).min.x);
+    worker.dispose();
+    world.dispose();
+  });
 });

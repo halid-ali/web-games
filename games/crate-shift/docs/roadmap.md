@@ -54,8 +54,8 @@ Tahta bir yerin üstünde asılı duruyor, o yer pastel bir resim olarak çizili
 | 1 | **Renk hatalarını düzeltmek:** Hedef rengi yalnızca hedefe ait olsun, kasa her temada duvardan ayrılsın | <Badge type="tip">Tamam</Badge> Kasa ve duvar PR #30, hedef rengi PR #33, #34 ve #35 |
 | 2 | **Temaları gerçek yerlere çevirmek** | <Badge type="tip">Tamam</Badge> Depo (PR #30, #32), Gece (PR #33), Gündüz (PR #34), Orman (PR #35). [Açık noktalar](#cevre) iPhone testini bekliyor |
 | 3 | **Temaları bölüm gruplarına bağlamak:** Oyuncu ilerledikçe yeni bir yere varır, Buzhane kendi buz temasını alır. Elle seçmek yine mümkün | <Badge type="info">Öneri</Badge> |
-| 4 | **Açılış ekranı:** 3D sahnede madenci, logo ve "Devam" butonu | <Badge type="info">Öneri</Badge> |
-| 5 | **Sunumu toparlamak:** 3D tema resimleri, karakterli bir başlık yazısı, sonuç panelinde sevinen madenci | <Badge type="info">Öneri</Badge> |
+| 4 | **Açılış ekranı:** 3D sahnede madenci, logo ve "Devam" butonu | <Badge type="tip">Tamam</Badge> PR #38 |
+| 5 | **Sunumu toparlamak:** 3D tema resimleri, karakterli bir başlık yazısı, sonuç panelinde sevinen madenci | <Badge type="warning">Sürüyor</Badge> Başlık yazısı logoyla geldi (PR #38) |
 
 **Mekân fikirleri**
 

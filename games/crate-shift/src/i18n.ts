@@ -6,6 +6,9 @@ import type { ThemeId } from './theme.ts';
 const en = {
   games: 'Games',
   levels: 'Levels',
+  opening: 'Start screen',
+  begin: 'Start',
+  goOn: 'Continue',
   chapterNames: {
     warmUp: 'Warm-up',
     warehouse: 'Warehouse',
@@ -73,6 +76,9 @@ export type Strings = typeof en;
 const tr: Strings = {
   games: 'Oyunlar',
   levels: 'Bölümler',
+  opening: 'Açılış',
+  begin: 'Başla',
+  goOn: 'Devam',
   chapterNames: {
     warmUp: 'Isınma',
     warehouse: 'Depo',
