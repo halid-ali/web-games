@@ -4,11 +4,13 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 
 <StatGrid :items="[
   { label: 'Açık', value: 1, icon: 'alert-circle', tone: 'warning' },
-  { label: 'Çözüldü', value: 18, icon: 'circle-check', tone: 'tip' },
+  { label: 'Çözüldü', value: 20, icon: 'circle-check', tone: 'tip' },
 ]" />
 
 | No | Sorun | Kaynak | Önem | Durum |
 | --- | --- | --- | --- | --- |
+| [C21](#c21) | Hedef işareti karenin ortasında değil | Kullanıcı | Düşük | <Badge type="tip">Çözüldü</Badge> PR #28 |
+| [C20](#c20) | Low-poly kasanın kenarları tırtıklı | Kullanıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #28 |
 | [C19](#c19) | Uzun yürüyüşte adım sesi adıma uymuyor | Kullanıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #27 |
 | [C18](#c18) | Almanca klavyede geri alma Y'ye düşüyor | Kullanıcı | Düşük | <Badge type="tip">Çözüldü</Badge> PR #26 |
 | [C17](#c17) | Trackpad ile dönüş yarıda kesiliyor | Kullanıcı (Mac) | Orta | <Badge type="tip">Çözüldü</Badge> PR #25 |
@@ -28,6 +30,32 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 | [C3](#c3) | Test haritasında kutu ve hedef sayısı tutmuyordu | Test | Düşük | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C2](#c2) | İki bölüm baştan çözülemezdi | Çözücü | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C1](#c1) | Bir bölümde oyuncu yoktu | Ayrıştırıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #1 |
+
+## C21 · Hedef işareti karenin ortasında değil {#c21}
+
+**Tarih:** 25 Aralık 2026 · **Önem:** Düşük · **Durum:** Çözüldü (PR #28)
+
+**Belirti:** Hedefler, en çok Voxel'de, karelerinden biraz yukarıda ve kaymış görünüyordu.
+
+**Kök neden:** İki ayrı kayma vardı. İşaret ve ışıması bilerek 0,02-0,04 birim geriye alınmıştı. Voxel'de karelerin arasındaki koyu çizgi de tam bir küp sırasıydı ve iki kareden yalnızca birine aitti. Karenin görünen ortası bu yüzden gerçek ortası değildi.
+
+**Çözüm:** İşaret, ışıma ve çizgiler ortalandı. Çizgi artık iki karenin tam arasında duran ince bir şerit. İşaret daha alçak, çünkü yüksek bir şekil önden bakınca geride görünür.
+
+> [!IMPORTANT]
+> **Ders:** Bir şey kaymış görünüyorsa önce neye göre kaymış göründüğüne bakılmalı. Burada asıl kayan, hedefin çevresindeki zemindi.
+
+## C20 · Low-poly kasanın kenarları tırtıklı {#c20}
+
+**Tarih:** 25 Aralık 2026 · **Önem:** Orta · **Durum:** Çözüldü (PR #28)
+
+**Belirti:** Low-poly kasaların köşelerinde tırtıklı, kamera oynadıkça titreşen lekeler vardı.
+
+**Kök neden:** On iki kirişin hepsi kasanın tam boyundaydı ve köşelerde aynı yeri kaplıyordu. Köşeleri rastgele biraz kaydırıldığı için iki yüzeyden hangisinin önde olduğu pikselden piksele değişiyordu.
+
+**Çözüm:** Kasa gerçek bir sandık gibi kuruldu: uzun kirişler, direkler, yan kirişler ve çaprazlar sırayla daha içeride. Her basamak, köşelerin kayabileceği mesafeden büyük. Yeni test kasaya beş yönden ışın gönderip üst üste gelen yüzey arıyor. Eski kasada 200'den fazla bulmuştu.
+
+> [!IMPORTANT]
+> **Ders:** Parçaların yüzeyleri aynı düzlemde buluşmamalı. Ekranda ara sıra görülen bir titreşim, modelde kolayca ölçülebilir.
 
 ## C19 · Uzun yürüyüşte adım sesi adıma uymuyor {#c19}
 

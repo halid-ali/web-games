@@ -1,4 +1,4 @@
-import { Box3, Mesh, MeshBasicMaterial, type BufferGeometry } from 'three';
+import { Box3, Mesh, MeshBasicMaterial, Raycaster, Vector3, type BufferGeometry } from 'three';
 import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../logic/index.ts';
 import { STYLE_IDS } from '../styles.ts';
@@ -9,6 +9,8 @@ import { Worker, type Motion } from './worker.ts';
 import { builderFor, HALO_HEIGHT, surfaces, World } from './world.ts';
 
 const looks = STYLE_IDS.flatMap((style) => THEME_IDS.map((theme) => [style, theme] as const));
+/** Rays per side of a crate, in both directions. */
+const SAMPLES = 24;
 const REST: Motion = {
   now: 0,
   phase: 0,
@@ -38,6 +40,75 @@ describe('models', () => {
       expect(Math.max(max.x, max.z, -min.x, -min.z)).toBeLessThan(0.5);
       expect(max.y).toBeGreaterThan(CRATE_SIZE * 0.95);
       expect(max.y).toBeLessThan(CRATE_SIZE * 1.1);
+    }
+    world.dispose();
+  });
+
+  it.each(looks)('%s in %s builds crates without surfaces that flicker', (style, theme) => {
+    const world = new World(planLevel(LEVELS[0]!.level), THEMES[theme], style);
+    const ray = new Raycaster();
+    const views = [
+      [0, 1, 0],
+      [1, 0, 0],
+      [-1, 0, 0],
+      [0, 0, 1],
+      [0, 0, -1],
+    ] as const;
+    for (const shape of Object.values(world.crateShapes)) {
+      const crate = new Mesh(shape, new MeshBasicMaterial());
+      const middle = new Vector3(0, CRATE_SIZE / 2, 0);
+      let flicker = 0;
+      for (const view of views) {
+        const out = new Vector3(...view);
+        const [u, v] = [new Vector3(out.y, out.z, out.x), new Vector3(out.z, out.x, out.y)];
+        for (let i = 0; i < SAMPLES; i++) {
+          for (let j = 0; j < SAMPLES; j++) {
+            // Off the middle, so that no ray runs along the edge between two triangles.
+            const a = ((i + 0.37) / SAMPLES - 0.5) * CRATE_SIZE;
+            const b = ((j + 0.61) / SAMPLES - 0.5) * CRATE_SIZE;
+            const from = middle.clone().addScaledVector(out, 2);
+            ray.set(from.addScaledVector(u, a).addScaledVector(v, b), out.clone().negate());
+            // Only surfaces that face the viewer; the ends of rough beams are seen edge-on.
+            const [first, second] = ray
+              .intersectObject(crate)
+              .filter((hit) => hit.face!.normal.dot(out) > 0.8);
+            if (first && second && second.distance - first.distance < 0.003) flicker++;
+          }
+        }
+      }
+      expect(flicker).toBe(0);
+    }
+    world.dispose();
+  });
+
+  it.each(STYLE_IDS)('%s marks goals in the middle of their cell, hidden by a crate', (style) => {
+    const { level } = LEVELS[0]!;
+    const plan = planLevel(level);
+    const world = new World(plan, THEMES.night, style);
+    const out = surfaces();
+    builderFor(style).ground(plan, THEMES.night, out);
+    const glow = out.glow.build().getAttribute('position');
+    for (const goal of plan.goals) {
+      const [xs, zs]: [number[], number[]] = [[], []];
+      for (let i = 0; i < glow.count; i++) {
+        const [x, z] = [glow.getX(i) - goal.x, glow.getZ(i) - goal.z];
+        if (Math.max(Math.abs(x), Math.abs(z)) > 0.5) continue;
+        xs.push(x);
+        zs.push(z);
+      }
+      for (const values of [xs, zs]) {
+        const [low, high] = [Math.min(...values), Math.max(...values)];
+        expect(low + high).toBeCloseTo(0, 3);
+        // The frame of a crate is this much deeper than its outermost corners.
+        expect(high).toBeLessThan(CRATE_SIZE / 2 - 0.05);
+      }
+      const shine = world.root.children.filter(
+        (o) =>
+          o.position.y === HALO_HEIGHT &&
+          Math.hypot(o.position.x - goal.x, o.position.z - goal.z) < 0.5,
+      );
+      expect(shine).toHaveLength(1);
+      expect(shine[0]!.position.z).toBeCloseTo(goal.z, 5);
     }
     world.dispose();
   });

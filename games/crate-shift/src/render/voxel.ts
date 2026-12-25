@@ -1,3 +1,4 @@
+import { PlaneGeometry } from 'three';
 import { createRng, type Rng } from '@web-games/core';
 import { WORKER, type Theme } from '../theme.ts';
 import type { Builder } from './builder.ts';
@@ -5,13 +6,16 @@ import { carve, type Solid } from './carve.ts';
 import { blend, darker, vary } from './colors.ts';
 import type { Cell } from './plan.ts';
 import { Voxels, type Sculpture } from './sculpture.ts';
-import { CRATE_SIZE } from './view.ts';
+import { CRATE_SIZE, GOAL_REACH } from './view.ts';
 
 /** Five cubes per cell. */
 const CUBE = 0.2;
 const SPAN = [-2, -1, 0, 1, 2] as const;
 /** The cubes of the worker: small, because his face needs them. */
 const UNIT = 0.034;
+/** Thin lines between the cells: the player counts them. */
+const JOINT = 0.035;
+const JOINT_HEIGHT = 0.004;
 
 function decorate({ scene }: Theme, cell: Cell, rng: Rng, matte: Sculpture, glow: Sculpture): void {
   const [dark, middle, light] = scene.decorColors;
@@ -89,16 +93,15 @@ export const voxel: Builder = {
     for (const cell of plan.floor) {
       for (const x of SPAN) {
         for (const z of SPAN) {
-          const line = x === -2 || z === -2;
           const [cx, cz] = at(cell, x, z);
           if (plan.ice.has(cell.index)) {
             // Slanted streaks of light that run on from cell to cell.
             const shine = !goals.has(cell.index) && Math.round(cx + cz) % 7 === 0;
-            const plain = vary(board.ice, rng, 0.02, line ? -0.05 : 0.01);
+            const plain = vary(board.ice, rng, 0.02);
             frozen.set(cx, -0.5, cz, shine && rng.next() < 0.6 ? board.iceShine : plain);
             continue;
           }
-          cubes.set(cx, -0.5, cz, vary(floor, rng, line ? 0.01 : 0.03, line ? -0.022 : 0.012));
+          cubes.set(cx, -0.5, cz, vary(floor, rng, 0.03, 0.012));
         }
       }
     }
@@ -127,16 +130,34 @@ export const voxel: Builder = {
     cubes.addTo(matte);
     frozen.addTo(ice);
 
+    // Joints lie exactly between two cells. A row of dark cubes would belong to one of them,
+    // and a goal in the middle of a cell would look off center.
+    const inside = new Set(plan.floor.map((cell) => cell.index));
+    for (const cell of plan.floor) {
+      const frozenHere = plan.ice.has(cell.index);
+      const to = frozenHere ? ice : matte;
+      const color = frozenHere ? vary(board.ice, rng, 0, -0.07) : vary(floor, rng, 0, -0.03);
+      to.startCell(cell.x, cell.z);
+      const joint = (width: number, depth: number, dx: number, dz: number) =>
+        to.add(new PlaneGeometry(width, depth), color, {
+          at: [cell.x + dx, JOINT_HEIGHT, cell.z + dz],
+          rotate: [-Math.PI / 2, 0, 0],
+        });
+      if (inside.has(cell.index - 1)) joint(JOINT, 1, -0.5, 0);
+      if (inside.has(cell.index - plan.width)) joint(1, JOINT, 0, -0.5);
+    }
+
     for (const { x, z } of plan.goals) {
       glow.startCell(x, z);
-      const ring = new Voxels(0.12, [x, 0.03, z - 0.02]);
-      for (const i of SPAN) {
-        for (const j of SPAN) {
-          const rim = Math.max(Math.abs(i), Math.abs(j)) === 2 && Math.abs(i) !== Math.abs(j);
-          if (rim) ring.set(i, 0, j, board.goal);
-        }
-      }
-      ring.addTo(glow);
+      // Seven cubes across, sunk into the floor so that only a thin edge shows.
+      const size = (GOAL_REACH * 2) / 7;
+      const mark = new Voxels(size, [x, 0.04 - size / 2, z]);
+      mark.block([7, 1, 7], (i, _y, j) => {
+        const [a, b] = [Math.abs(i - 3), Math.abs(j - 3)];
+        const corner = Math.max(a, b) === 3 && Math.min(a, b) >= 2;
+        return corner || a + b < 2 ? board.goal : null;
+      });
+      mark.addTo(glow);
     }
     for (const cell of plan.quiet) {
       matte.startCell(cell.x, cell.z);

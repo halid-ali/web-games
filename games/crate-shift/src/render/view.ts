@@ -4,6 +4,8 @@ import type { Plan } from './plan.ts';
 /** Height of the walls and crates, shared by the models and by tapping. */
 export const WALL_HEIGHT = 0.36;
 export const CRATE_SIZE = 0.8;
+/** From the middle of a goal to the edge of its mark. A crate on it hides the whole mark. */
+export const GOAL_REACH = 0.3;
 /** The camera looks down at this angle: steep enough to see behind walls. */
 const ANGLE = MathUtils.degToRad(58);
 /** Share of the picture the board may fill. */

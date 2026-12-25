@@ -315,4 +315,4 @@ flowchart LR
 | `render/swing.test.ts` | Öne dönüşün süresi, taşmaması, hamlelerin ne kadar bekleyeceği |
 | `render/trail.test.ts` | Adım süresi, kaymada usta ile kasanın payı, birikince hızlanma, sırayla her kareden geçme |
 | `render/gait.test.ts` | Kare başına bir adım, hızlı giderken eşit ritim, her yürüyüşün aynı başlaması, ayakların sırayla değişmesi |
-| `render/models.test.ts` | İki stil ve dört temada kasa ve usta modelleri, her hareketin geçerli olması, iterken ellerin dört yönde de kasaya değmesi, her bölümde üçgen sayısı sınırı ve parlamanın altında kalan zemin |
+| `render/models.test.ts` | İki stil ve dört temada kasa ve usta modelleri, her hareketin geçerli olması, iterken ellerin dört yönde de kasaya değmesi, her bölümde üçgen sayısı sınırı ve parlamanın altında kalan zemin, kasada üst üste gelen yüzey olmaması, hedefin karenin ortasında durup kasanın altında kalması |
