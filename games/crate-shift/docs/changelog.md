@@ -8,6 +8,13 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 25 Aralık · PR #33 · Gece kampı
+
+- **Gece'nin çevresi var:** Tahta artık bir orman açıklığındaki kampın üstünde asılı duruyor. Aşağıda iki çadır, kamp ateşi, çamlar ve ayın yansıdığı bir gölet var. Göletteki yıldızlar göz kırpıyor.
+- **Fenerler:** Duvarlardaki kristallerin yerini fenerler, küçük çamlar ve bir baykuş aldı. Fenerler çevresindeki taşı ve zemini aydınlatıyor.
+- **Kırmızı gömlek:** Ustanın gömleği hedefle aynı turkuazdı, artık karışmıyor ([C23](issues.md#c23)).
+- Hedefteki kasanın panelleri biraz daha parlak.
+
 ### 25 Aralık · PR #32 · Asılı tahta ve açık depo
 
 - **Depo'nun çevresi var:** Tahta artık geniş, duvarsız bir depo alanının 19 kasa boyu üstünde asılı duruyor. Aşağıda her yöne uzanan raf sıraları, paletler, variller ve park etmiş bir forklift var.

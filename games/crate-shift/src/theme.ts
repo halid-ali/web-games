@@ -29,11 +29,11 @@ export interface BoardColors {
   readonly playerShirt: string;
 }
 
-export type Decor = 'crystals' | 'barrels' | 'bushes' | 'pines';
+export type Decor = 'lanterns' | 'barrels' | 'bushes' | 'pines';
 /** What the walls are made of. Brick walls come with goods from the depot. */
 export type Walls = 'rock' | 'brick';
 /** A place drawn around and far below the board (render/place/). */
-export type PlaceId = 'depot';
+export type PlaceId = 'depot' | 'camp';
 
 export interface SceneColors {
   /** The lamp or sun: color and strength. */
@@ -104,9 +104,9 @@ export const THEMES = {
       crate: '#ff9f43',
       crateEdge: '#8a4a0a',
       crateDone: '#a6f0f7',
-      crateDoneEdge: '#0f6a75',
+      crateDoneEdge: '#1b93a3',
       playerSkin: '#f5f7fa',
-      playerShirt: '#3fd0e0',
+      playerShirt: '#c8453f',
     },
     scene: {
       keyLight: '#ffe2bd',
@@ -116,9 +116,9 @@ export const THEMES = {
       skyPower: 1.8,
       soil: '#39424f',
       walls: 'rock',
-      place: null,
-      decor: 'crystals',
-      decorColors: ['#3f7dff', '#6fb8ff', '#a9d6ff'],
+      place: 'camp',
+      decor: 'lanterns',
+      decorColors: ['#24505a', '#2d606a', '#3a727b'],
       helmet: '#ffcb2e',
       denim: '#3f63b8',
     },
@@ -362,6 +362,32 @@ export const DEPOT = {
   sacks: ['#cda673', '#bd9561'],
   forklift: '#e8b52e',
   cabin: '#3a3f47',
+} as const;
+
+/** A camp in the woods at night, and the lanterns on the walls above it. */
+export const CAMP = {
+  /** Grass in two shades, and trodden earth around the fire. */
+  ground: ['#193335', '#21403e'],
+  worn: '#38403d',
+  haze: '#0e1626',
+  /** The light of fire and lamps on everything around, and the lamp itself. */
+  light: '#ffab52',
+  lamp: '#ffe2a0',
+  /** From the outside to the middle. */
+  flame: ['#ff7a22', '#ffb13b', '#fff0a8'],
+  water: '#1d4470',
+  moon: '#fbf3cf',
+  star: '#dfe9ff',
+  wood: '#94673f',
+  bark: '#6b4a33',
+  cut: '#d9b98a',
+  iron: '#4d5563',
+  stone: '#66718a',
+  boulder: ['#7b8290', '#8b92a0'],
+  fir: ['#24505a', '#2d606a', '#3a727b'],
+  /** Canvas and its red edge. */
+  tent: ['#d8c49a', '#b9553f'],
+  owl: ['#a08a72', '#dccbb0'],
 } as const;
 
 /** The paper and the chalk that the surroundings are drawn with. */

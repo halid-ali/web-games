@@ -1,6 +1,6 @@
-import type { Color, Vector3 } from 'three';
+import { Color, type Vector3 } from 'three';
 import type { Plan } from '../plan.ts';
-import type { Triple } from '../sculpture.ts';
+import type { Sculpture, Triple } from '../sculpture.ts';
 import type { Part } from './parts.ts';
 
 /** The height of the ground, right below the lowest stones of a board that lies on it. */
@@ -12,16 +12,30 @@ export interface Item {
   readonly z: number;
   readonly scale: number;
   readonly turn: number;
+  /** What shines has no shadow around its foot. */
+  readonly bright?: boolean;
+  /** Width of a cube in voxel. Big simple things need fewer of them. */
+  readonly cube?: number;
 }
 
 export interface Lamp {
   readonly x: number;
+  readonly y: number;
   readonly z: number;
-  /** Above the ground. */
-  readonly height: number;
   /** How far its light falls, in cells. */
   readonly reach: number;
   readonly power: number;
+  /** Width of the soft shine around the flame, 0 for a lamp nobody sees. */
+  readonly shine: number;
+}
+
+/** Still water that mirrors the moon: its middle and how far it reaches. */
+export interface Pond {
+  readonly x: number;
+  readonly z: number;
+  readonly reach: number;
+  readonly water: string;
+  readonly moon: string;
 }
 
 /** A painted line on the floor: its middle and its size. */
@@ -53,8 +67,15 @@ export interface Place {
   readonly worn: string;
   /** What the distance fades into. */
   readonly haze: string;
+  /** How far one can see, as a multiple of the usual. */
+  readonly sight: number;
+  /** How uneven the ground is, in cells. */
+  readonly hills: number;
+  /** How dark the ground is below things. */
+  readonly shade: number;
   readonly lampColor: string;
   readonly stripeColor: string;
+  readonly pond: Pond | null;
   readonly items: readonly Item[];
   readonly lamps: readonly Lamp[];
   readonly stripes: readonly Stripe[];
@@ -73,13 +94,13 @@ export function gapTo({ width, height }: Size, x: number, z: number): number {
  * How strongly the lamps light a corner. The light is painted onto the shapes: real lamps would
  * cost time in every picture, and a phone can only take a few of them.
  */
-export function lightAt(lamps: readonly Lamp[], at: Vector3, normal: Vector3): number {
+function lightAt(lamps: readonly Lamp[], at: Vector3, normal: Vector3): number {
   let light = 0;
-  for (const { x, z, height, reach, power } of lamps) {
+  for (const { x, y, z, reach, power } of lamps) {
     const [dx, dz] = [x - at.x, z - at.z];
     // Asked for every corner of the ground, and almost all lamps are far away.
     if (dx > reach || dx < -reach || dz > reach || dz < -reach) continue;
-    const dy = GROUND + height - at.y;
+    const dy = y - at.y;
     const far = Math.sqrt(dx * dx + dy * dy + dz * dz);
     if (far >= reach) continue;
     const toward = (dx * normal.x + dy * normal.y + dz * normal.z) / Math.max(far, 0.2);
@@ -88,8 +109,15 @@ export function lightAt(lamps: readonly Lamp[], at: Vector3, normal: Vector3): n
   return Math.min(light, 1.5);
 }
 
-export function lightUp(color: Color, lamp: Color, light: number): void {
-  const lit = (part: number, tint: number) =>
-    part * (1 + light * 3.4 * tint) + light * 0.075 * tint;
-  color.setRGB(lit(color.r, lamp.r), lit(color.g, lamp.g), lit(color.b, lamp.b));
+/** Paints the light of the lamps onto a shape. */
+export function shineOn(shape: Sculpture, lamps: readonly Lamp[], lampColor: string): void {
+  if (!lamps.length) return;
+  const lamp = new Color(lampColor);
+  shape.recolor((color, at, normal) => {
+    const light = lightAt(lamps, at, normal);
+    if (!light) return;
+    const lit = (part: number, tint: number) =>
+      part * (1 + light * 3.4 * tint) + light * 0.075 * tint;
+    color.setRGB(lit(color.r, lamp.r), lit(color.g, lamp.g), lit(color.b, lamp.b));
+  });
 }

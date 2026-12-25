@@ -33,7 +33,7 @@ Oyuncu iki stil arasından seçer. Stil renk temasından bağımsızdır.
 | Hedef | Dört köşe ve ortada baklava | Dört köşe ve ortada artı, küplerden |
 | Usta | Az yüzeyli figür | Aynı yuvarlak figür, 0,034 birimlik ince küplerden |
 
-Duvarların üstündeki süsler temaya göre değişir: Gece'de kristal, Depo'da varil ve çuval, Gündüz'de çalı, Orman'da çam. Süsler sadece arkasında oynanan kare olmayan duvarlara konur, hiçbir şeyi örtmez.
+Duvarların üstündeki süsler temaya göre değişir: Gece'de fener, küçük çam ve baykuş, Depo'da varil ve çuval, Gündüz'de çalı, Orman'da çam. Süsler sadece arkasında oynanan kare olmayan duvarlara konur, hiçbir şeyi örtmez.
 
 Buz, bütün kareleri üstünde tek bir yüzeydir. Derin yerleri koyu, bulutlu yerleri ve üstüne düşen ışık açıktır, kenarında kırağı vardır. Kareler arasında yalnızca ince bir çizgi durur: oyuncu, kasanın nereye kadar kayacağını sayabilmeli.
 
@@ -63,11 +63,13 @@ Bir yeri olan temada tahta, o yerin 19 kasa boyu üstünde asılı durur. Çevre
 | --- | --- |
 | Resim, tahtanın kamerasıyla çekilir | Manzara karşıdan, tahta yukarıdan görününce ikisi birbirine ait durmuyor |
 | Soluk, bulanık ve %65 koyu | Keskin ve parlak olan tek şey tahta |
-| Yer başına tek, küçük bir hareket | Göz hareketi istemeden izler. Depo'da lambaların altında toz uçuşur |
+| Yer başına tek, küçük bir hareket | Göz hareketi istemeden izler. Depo'da lambaların altında toz uçuşur, Gece'de göletteki yıldızlar göz kırpar |
 | Tahtanın gölgesi resmin parçasıdır | Yüksekliği en iyi o anlatır. Gerçekte ekrandan çıkardı, görünür alanda tutulur |
 | Çevrede kasaya benzeyen eşya yoktur | Oyuncu onu oyunun kasası sanabilir |
 
 Depo'da çevre geniş ve duvarsızdır: her yöne uzanan raf sıraları, aralarında geçitler, tahtanın yakınında paletler, variller, el arabası ve park etmiş bir forklift.
+
+Gece'de çevre bir orman açıklığıdır: iki çadır, kamp ateşi, devrilmiş kütükler ve her yanda çamlar. Yukarıdan bakınca gök görünmez, ay ve yıldızlar gölette yansır. Duvarlardaki fenerler çevresindeki taşı ve zemini ılık bir ışıkla boyar. Bu ışıkta da hedef zeminden en az 3:1 ayrışır.
 
 ### Usta
 
@@ -118,7 +120,7 @@ Efektler temanın kendi renklerini kullanır: kıvılcım ve halka hedef rengind
 
 | Tema | Arka plan |
 | --- | --- |
-| Gece | Parıldayan yıldızlar, dokuz saniyede bir kayan yıldız |
+| Gece | Parıldayan yıldızlar, dokuz saniyede bir kayan yıldız. Yalnızca bölüm listesinde |
 | Depo | Hangarın çatı kirişleri, kemerli pencereler ve düşen ışık, uçuşan toz. Yalnızca bölüm listesinde, bölümde [çevre](#cevre) örter |
 | Gündüz | Sıcak güneş ışığı, süzülen bulut gölgeleri |
 | Orman | Ağaç silüetleri, yanıp sönen ateş böcekleri |

@@ -9,6 +9,7 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 
 | No | Sorun | Kaynak | Önem | Durum |
 | --- | --- | --- | --- | --- |
+| [C23](#c23) | Gece'de usta hedefle aynı renkte | Tasarım incelemesi | Orta | <Badge type="tip">Çözüldü</Badge> PR #33 |
 | [C22](#c22) | Depo'da kasalar duvara karışıyor | Tasarım incelemesi | Orta | <Badge type="tip">Çözüldü</Badge> PR #30 |
 | [C21](#c21) | Hedef işareti karenin ortasında değil | Kullanıcı | Düşük | <Badge type="tip">Çözüldü</Badge> PR #28 |
 | [C20](#c20) | Low-poly kasanın kenarları tırtıklı | Kullanıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #28 |
@@ -31,6 +32,19 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 | [C3](#c3) | Test haritasında kutu ve hedef sayısı tutmuyordu | Test | Düşük | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C2](#c2) | İki bölüm baştan çözülemezdi | Çözücü | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C1](#c1) | Bir bölümde oyuncu yoktu | Ayrıştırıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #1 |
+
+## C23 · Gece'de usta hedefle aynı renkte {#c23}
+
+**Tarih:** 25 Aralık 2026 · **Önem:** Orta · **Durum:** Çözüldü (PR #33)
+
+**Belirti:** Gece temasında ustanın gömleği hedeflerle birebir aynı turkuazdı, duvarlardaki kristaller de ona yakındı. Göz hedef ararken ustaya takılıyordu.
+
+**Kök neden:** Testler hedefi yalnızca zemin ve buzla karşılaştırıyordu. Hedefe benzeyen başka bir şey olup olmadığına kimse bakmıyordu.
+
+**Çözüm:** Gömlek kırmızı oldu, kristallerin yerini fenerler aldı. PR #32 ile gelen test, çevresi olan temalarda hedef ve hedefteki kasa renginin gömlek, baret, kasa ve süslerden en az 35 (ΔE) uzak olmasını istiyor.
+
+> [!IMPORTANT]
+> **Ders:** Bir oyun işaretinin rengi yalnızca okunur değil, tek de olmalı.
 
 ## C22 · Depo'da kasalar duvara karışıyor {#c22}
 

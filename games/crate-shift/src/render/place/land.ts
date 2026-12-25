@@ -2,6 +2,7 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
+  CircleGeometry,
   Color,
   Fog,
   Group,
@@ -11,6 +12,7 @@ import {
   PlaneGeometry,
   Points,
   PointsMaterial,
+  Sprite,
   type Camera,
   type Texture,
 } from 'three';
@@ -21,14 +23,15 @@ import type { PlaceId } from '../../theme.ts';
 import { blend, vary } from '../colors.ts';
 import { chance, mist, smooth } from '../noise.ts';
 import type { Plan } from '../plan.ts';
-import { Sculpture } from '../sculpture.ts';
-import { spot } from '../spot.ts';
+import { Sculpture, type Triple } from '../sculpture.ts';
+import { shineMaterial, spot } from '../spot.ts';
 import { ANGLE } from '../view.ts';
+import { camp } from './camp.ts';
 import { depot } from './depot.ts';
-import { put } from './parts.ts';
-import { gapTo, GROUND, lightAt, lightUp, type Glints, type Place } from './place.ts';
+import { put, type Out } from './parts.ts';
+import { gapTo, GROUND, shineOn, type Glints, type Place, type Pond } from './place.ts';
 
-const PLACES: Readonly<Record<PlaceId, (plan: Plan) => Place>> = { depot };
+const PLACES: Readonly<Record<PlaceId, (plan: Plan) => Place>> = { camp, depot };
 
 /** Width of a tile of the ground around the board, in cells. */
 const TILE = 0.85;
@@ -54,21 +57,35 @@ function netLines(even: number, end: number): number[] {
   );
 }
 
-/** All shapes of a place that stand still, as one mesh. */
-export function buildLand(place: Place, plan: Plan, style: StyleId): BufferGeometry {
-  const rng = createRng(57);
-  const out = new Sculpture();
-  pave(place, plan, style, rng, out);
-  for (const { parts, x, z, scale, turn } of place.items) {
-    put(parts, { at: [x, GROUND - 0.03, z], scale, turn }, style, rng, out);
-  }
-  const lamp = new Color(place.lampColor);
-  out.recolor((color, at, normal) => {
-    const light = lightAt(place.lamps, at, normal);
-    if (light) lightUp(color, lamp, light);
-  });
-  return out.build();
+/** How far a point lies from the shore; negative in the water. */
+function shore({ pond }: Place, x: number, z: number): number {
+  return pond ? Math.hypot(x - pond.x, (z - pond.z) * 1.25) - pond.reach : Infinity;
 }
+
+/** The height of the ground: flat around the board, uneven further out, hollow below water. */
+function groundAt(place: Place, plan: Plan, x: number, z: number): number {
+  if (!place.hills && !place.pond) return GROUND;
+  const rise = smooth(0.8, 5, gapTo(plan, x, z)) * place.hills;
+  const hill = (mist(x * 0.32, z * 0.32, 0) * 1.6 - 0.5) * rise;
+  const dip = 1 - smooth(-0.35, 0.45, shore(place, x, z));
+  return GROUND + hill * (1 - dip) - dip * 0.42;
+}
+
+/** All shapes of a place that stand still, as two meshes: one that is lit and one that shines. */
+export function buildLand(place: Place, plan: Plan, style: StyleId) {
+  const rng = createRng(57);
+  const out: Out = { matte: new Sculpture(), glow: new Sculpture() };
+  pave(place, plan, style, rng, out.matte);
+  for (const { parts, x, z, scale, turn, cube } of place.items) {
+    const at = [x, groundAt(place, plan, x, z) - 0.03, z] as const;
+    put(parts, { at, scale, turn }, style, rng, out, cube);
+  }
+  shineOn(out.matte, place.lamps, place.lampColor);
+  return { matte: out.matte.build(), glow: out.glow.build() };
+}
+
+/** Steps between the tiles of uneven ground in voxel. */
+const STEP = 0.12;
 
 /** The floor: uneven triangles in low-poly, square tiles in voxel. */
 function pave(place: Place, plan: Plan, style: StyleId, rng: Rng, out: Sculpture): void {
@@ -79,24 +96,58 @@ function pave(place: Place, plan: Plan, style: StyleId, rng: Rng, out: Sculpture
     const near = 1 - smooth(0.2, 1.5, gapTo(plan, x, z) + mist(x, z, 0) * 0.7);
     return vary(color.lerp(new Color(place.worn), near * 0.85), rng, 0.03);
   };
-  /** A corner of the net, moved a little unless it lies on the edge. */
-  const shift = (line: readonly number[], n: number, dice: number) => {
-    const [before, here, after] = [line[n - 1], line[n]!, line[n + 1]];
-    if (style === 'voxel' || before === undefined || after === undefined) return here;
-    return here + (dice - 0.5) * Math.min(here - before, after - here) * 0.55;
-  };
-  const corner = (i: number, j: number) =>
-    [shift(xs, i, chance(i, j, 1)), GROUND, shift(zs, j, chance(i, j, 2))] as const;
   const corners: number[] = [];
   const colors: Color[] = [];
+  const middle = (line: readonly number[], n: number) => {
+    const k = Math.min(line.length - 2, Math.max(0, n));
+    return (line[k]! + line[k + 1]!) / 2;
+  };
+
+  /** A corner of the net, moved a little unless it lies on the edge. */
+  const corner = (i: number, j: number): Triple => {
+    const shift = (line: readonly number[], n: number, dice: number) => {
+      const [before, here, after] = [line[n - 1], line[n]!, line[n + 1]];
+      if (before === undefined || after === undefined) return here;
+      return here + (dice - 0.5) * Math.min(here - before, after - here) * 0.55;
+    };
+    const [x, z] = [shift(xs, i, chance(i, j, 1)), shift(zs, j, chance(i, j, 2))];
+    return [x, groundAt(place, plan, x, z), z];
+  };
+  const facet = (i: number, j: number) => {
+    const [a, b, c, d] = [corner(i, j), corner(i, j + 1), corner(i + 1, j), corner(i + 1, j + 1)];
+    const [x, z] = [middle(xs, i), middle(zs, j)];
+    corners.push(...a, ...b, ...c, ...c, ...b, ...d);
+    colors.push(tone(x, z), tone(x, z));
+  };
+
+  const level = (i: number, j: number) => {
+    const [x, z] = [middle(xs, i), middle(zs, j)];
+    if (shore(place, x, z) < 0) return GROUND - 0.2;
+    return GROUND + Math.round((groundAt(place, plan, x, z) - GROUND) / STEP) * STEP;
+  };
+  const tile = (i: number, j: number) => {
+    const [x, z, y] = [middle(xs, i), middle(zs, j), level(i, j)];
+    const [l, r, b, f] = [xs[i]!, xs[i + 1]!, zs[j]!, zs[j + 1]!];
+    const wet = place.pond && shore(place, x, z) < 0;
+    const color = wet ? vary(place.pond!.water, rng, 0.02) : tone(x, z);
+    const quad = (p: Triple, q: Triple, s: Triple, t: Triple) => {
+      corners.push(...p, ...q, ...s, ...p, ...s, ...t);
+      colors.push(color, color);
+    };
+    quad([l, y, b], [l, y, f], [r, y, f], [r, y, b]);
+    // Sides where the next tile lies lower.
+    const [yl, yr, yb, yf] = [level(i - 1, j), level(i + 1, j), level(i, j - 1), level(i, j + 1)];
+    if (yf < y) quad([l, yf, f], [r, yf, f], [r, y, f], [l, y, f]);
+    if (yr < y) quad([r, yr, f], [r, yr, b], [r, y, b], [r, y, f]);
+    if (yl < y) quad([l, yl, b], [l, yl, f], [l, y, f], [l, y, b]);
+    if (yb < y) quad([r, yb, b], [l, yb, b], [l, y, b], [r, y, b]);
+  };
+
   for (let i = 0; i < xs.length - 1; i++) {
     for (let j = 0; j < zs.length - 1; j++) {
-      const [x, z] = [(xs[i]! + xs[i + 1]!) / 2, (zs[j]! + zs[j + 1]!) / 2];
-      if (Math.hypot(x, z) > place.radius) continue;
-      const [a, b, c, d] = [corner(i, j), corner(i, j + 1), corner(i + 1, j), corner(i + 1, j + 1)];
-      corners.push(...a, ...b, ...c, ...c, ...b, ...d);
-      const first = tone(x, z);
-      colors.push(first, style === 'voxel' ? first : tone(x, z));
+      if (Math.hypot(middle(xs, i), middle(zs, j)) > place.radius) continue;
+      if (style === 'voxel') tile(i, j);
+      else facet(i, j);
     }
   }
   out.addTriangles(corners, colors);
@@ -120,8 +171,9 @@ export class Land {
   ) {
     this.place = PLACES[id](plan);
     this.fog = new Fog(this.place.haze);
+    const { matte, glow } = buildLand(this.place, plan, style);
     const ground = new Mesh(
-      this.keep(buildLand(this.place, plan, style)),
+      this.keep(matte),
       this.keep(
         new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95 }),
       ),
@@ -129,8 +181,12 @@ export class Land {
     ground.receiveShadow = true;
     ground.frustumCulled = false;
     this.root.add(ground);
+    const bright = this.keep(new MeshBasicMaterial({ vertexColors: true }));
+    if (this.keep(glow).getAttribute('position').count) this.root.add(new Mesh(glow, bright));
     this.stripes();
     this.shadows();
+    if (this.place.pond) this.water(this.place.pond, style);
+    this.shine();
     this.glints(this.place.glints);
   }
 
@@ -149,8 +205,9 @@ export class Land {
       part.updateMatrixWorld(true);
     }
     const size = Math.max(this.plan.width, this.plan.height) * scale;
-    this.fog.near = away + further + size * 0.55;
-    this.fog.far = away + further + size * 1.75 + 7.5 * scale;
+    const { sight } = this.place;
+    this.fog.near = away + further + size * 0.35 * sight;
+    this.fog.far = away + further + (size * 1.15 + 5 * scale) * sight;
   }
 
   dispose(): void {
@@ -189,15 +246,52 @@ export class Land {
         map: this.soft,
         color: 'black',
         transparent: true,
-        opacity: 0.66,
+        opacity: this.place.shade,
         depthWrite: false,
       }),
     );
-    for (const { x, z, scale } of this.place.items) {
+    for (const { x, z, scale, bright } of this.place.items) {
+      if (bright) continue;
       const mesh = new Mesh(shape, shade);
-      mesh.position.set(x + scale * 0.16, GROUND + 0.05, z - scale * 0.03);
+      const y = groundAt(this.place, this.plan, x, z) + 0.05;
+      mesh.position.set(x + scale * 0.16, y, z - scale * 0.03);
       mesh.scale.set(scale * 1.7, 1, scale * 1.35);
       this.root.add(mesh);
+    }
+  }
+
+  /** The moon in still water. In voxel the water is made of tiles already. */
+  private water({ x, z, reach, water, moon }: Pond, style: StyleId): void {
+    const disk = (radius: number, sides: number, color: string, y: number, opacity = 1) => {
+      const mesh = new Mesh(
+        this.keep(new CircleGeometry(radius, sides).rotateX(-Math.PI / 2)),
+        this.keep(new MeshBasicMaterial({ color, opacity, transparent: opacity < 1 })),
+      );
+      mesh.position.set(x, GROUND + y, z);
+      this.root.add(mesh);
+      return mesh;
+    };
+    const cubes = style === 'voxel';
+    if (!cubes) disk(reach + 0.5, 22, water, -0.17).scale.z = 0.82;
+    for (const mesh of [
+      disk(0.55, cubes ? 4 : 14, moon, -0.14),
+      disk(0.95, 24, moon, -0.15, 0.14),
+    ]) {
+      mesh.position.x += 0.45;
+      mesh.position.z -= 0.45;
+      if (cubes) mesh.rotation.y = Math.PI / 4;
+    }
+  }
+
+  /** A soft shine around every flame and lamp. */
+  private shine(): void {
+    const glow = this.keep(shineMaterial(this.soft, this.place.lampColor));
+    for (const { x, y, z, shine } of this.place.lamps) {
+      if (!shine) continue;
+      const sprite = new Sprite(glow);
+      sprite.position.set(x, y, z);
+      sprite.scale.setScalar(shine);
+      this.root.add(sprite);
     }
   }
 
