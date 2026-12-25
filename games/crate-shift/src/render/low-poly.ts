@@ -11,14 +11,12 @@ import { createRng, type Rng } from '@web-games/core';
 import { WORKER, type Theme } from '../theme.ts';
 import type { Builder } from './builder.ts';
 import { blend, darker, vary } from './colors.ts';
-import { plantFlowers } from './flowers.ts';
+import { dressWalls } from './dress-walls.ts';
 import { brickHall } from './hall-low-poly.ts';
 import { facetIce } from './ice.ts';
-import { hangLanterns } from './lanterns.ts';
-import type { Cell, Plan } from './plan.ts';
-import type { PartOptions, Sculpture, Triple } from './sculpture.ts';
+import type { Plan } from './plan.ts';
+import type { Sculpture, Triple } from './sculpture.ts';
 import { CRATE_SIZE, GOAL_REACH, WALL_HEIGHT } from './view.ts';
-import { overgrow } from './wall-things.ts';
 
 const box = (w: number, h: number, d: number, parts = 1) =>
   new BoxGeometry(w, h, d, parts, parts, parts);
@@ -30,39 +28,7 @@ const QUARTER = Math.PI / 2;
 /** One of the four ways a square block can lie. */
 const turned = (rng: Rng) => rng.int(0, 3) * QUARTER;
 
-/** Something growing or standing on an outer wall. */
-function decorate({ scene }: Theme, cell: Cell, rng: Rng, matte: Sculpture): void {
-  const [dark, middle, light] = scene.decorColors;
-  const size = 0.8 + rng.next() * 0.5;
-  const x = cell.x + (rng.next() - 0.5) * 0.3;
-  const z = cell.z + (rng.next() - 0.5) * 0.2;
-  const turn = rng.next() * 6;
-  const put = (
-    to: Sculpture,
-    shape: BufferGeometry,
-    color: string,
-    y: number,
-    more?: PartOptions,
-  ) => {
-    const [dx, , dz] = more?.at ?? [0, 0, 0];
-    to.add(shape, color, {
-      rotate: [0, turn, 0],
-      ...more,
-      at: [x + dx * size, WALL_HEIGHT - 0.05 + y * size, z + dz * size],
-      scale: size,
-    });
-  };
-  switch (scene.decor) {
-    case 'pines':
-      put(matte, pillar(0.05, 0.07, 0.2, 5), WORKER.boot, 0.08);
-      put(matte, new ConeGeometry(0.34, 0.42, 6), dark, 0.32);
-      put(matte, new ConeGeometry(0.26, 0.36, 6), middle, 0.56);
-      put(matte, new ConeGeometry(0.17, 0.3, 6), light, 0.78);
-      return;
-  }
-}
-
-/** Rough stones around the board, with plants on some of them. */
+/** Rough stones around the board. */
 function rocks(plan: Plan, theme: Theme, rng: Rng, matte: Sculpture): void {
   for (const { x, z } of plan.walls) {
     matte.startCell(x, z);
@@ -74,13 +40,6 @@ function rocks(plan: Plan, theme: Theme, rng: Rng, matte: Sculpture): void {
       shades: 0.26,
       rng,
     });
-  }
-  if (theme.scene.decor === 'flowers') {
-    overgrow(matte, theme.scene.decorColors[2], 0.34, 'lowPoly');
-  }
-  for (const cell of plan.quiet) {
-    matte.startCell(cell.x, cell.z);
-    if (rng.next() < 0.55) decorate(theme, cell, rng, matte);
   }
 }
 
@@ -129,8 +88,7 @@ export const lowPoly: Builder = {
     facetIce(plan, theme, ice);
     if (scene.walls === 'brick') brickHall(plan, theme, { matte, glow, ice });
     else rocks(plan, theme, rng, matte);
-    if (scene.decor === 'lanterns') hangLanterns(plan, theme, 'lowPoly', { matte, glow, ice });
-    if (scene.decor === 'flowers') plantFlowers(plan, theme, 'lowPoly', { matte, glow, ice });
+    dressWalls(plan, theme, 'lowPoly', { matte, glow, ice });
     for (const { x, z } of plan.goals) {
       glow.startCell(x, z);
       markGoal(glow, board.goal, x, z);

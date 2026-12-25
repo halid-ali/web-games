@@ -9,6 +9,7 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 
 | No | Sorun | Kaynak | Önem | Durum |
 | --- | --- | --- | --- | --- |
+| [C25](#c25) | Orman'da kasanın hedefe oturduğu zor seçiliyor | Tasarım incelemesi | Orta | <Badge type="tip">Çözüldü</Badge> PR #35 |
 | [C24](#c24) | Gündüz'de kasa hedefe oturunca sönüyor | Tasarım incelemesi | Orta | <Badge type="tip">Çözüldü</Badge> PR #34 |
 | [C23](#c23) | Gece'de usta hedefle aynı renkte | Tasarım incelemesi | Orta | <Badge type="tip">Çözüldü</Badge> PR #33 |
 | [C22](#c22) | Depo'da kasalar duvara karışıyor | Tasarım incelemesi | Orta | <Badge type="tip">Çözüldü</Badge> PR #30 |
@@ -33,6 +34,19 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 | [C3](#c3) | Test haritasında kutu ve hedef sayısı tutmuyordu | Test | Düşük | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C2](#c2) | İki bölüm baştan çözülemezdi | Çözücü | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C1](#c1) | Bir bölümde oyuncu yoktu | Ayrıştırıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #1 |
+
+## C25 · Orman'da kasanın hedefe oturduğu zor seçiliyor {#c25}
+
+**Tarih:** 25 Aralık 2026 · **Önem:** Orta · **Durum:** Çözüldü (PR #35)
+
+**Belirti:** Orman'da kasa turuncumsu kahverengi, hedefe oturmuş kasa sarıydı. İkisi yan yana dururken hangisinin yerinde olduğu bir bakışta görünmüyordu.
+
+**Kök neden:** Test iki kasa arasında yalnızca açıklık farkı istiyor (en az 1.5:1). Orman 1.68 ile geçiyordu, ama iki renk ton olarak birbirine yakındı (ΔE 31).
+
+**Çözüm:** Hedefteki kasa oyunun sarısı olarak kaldı, normal kasa kırmızı oldu. Şimdi ΔE 62, açıklık farkı 1.83:1. Hedef rengini koruyan test artık dört temada da çalışıyor. Orman'da turuncu bareti sarı hedefe fazla yakın buldu (ΔE 31, en az 35 olmalı), baret biraz daha turuncu oldu.
+
+> [!IMPORTANT]
+> **Ders:** Açıklık farkı renk körlüğü için şart, ama tek başına yetmez. Ton farkına da ayrıca bakılmalı.
 
 ## C24 · Gündüz'de kasa hedefe oturunca sönüyor {#c24}
 

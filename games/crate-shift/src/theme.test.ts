@@ -8,6 +8,7 @@ import {
   MEADOW,
   THEMES,
   THEME_IDS,
+  WOODS,
   WORKER,
   contrast,
   cssVariableName,
@@ -99,6 +100,7 @@ describe('themes', () => {
         ...Object.values(CAMP).flat(),
         ...Object.values(DEPOT).flat(),
         ...Object.values(MEADOW).flat(2),
+        ...Object.values(WOODS).flat(),
         ...Object.values(DRAWING),
       ]) {
         expect(color, id).toMatch(/^#[0-9a-f]{6}$/);
@@ -129,19 +131,21 @@ describe('themes', () => {
     for (const wall of walls) expect(difference(board.crate, wall), wall).toBeGreaterThan(35);
   });
 
-  // A goal is a sign of the game: nothing else may look like one. The other themes join in as
-  // soon as they get a place of their own.
-  it.each(THEME_IDS.filter((id) => THEMES[id].scene.place))(
-    '%s keeps the color of goals to goals',
-    (id) => {
-      const { board, scene } = THEMES[id];
-      const others = [board.playerShirt, board.crate, scene.helmet, ...scene.decorColors];
-      for (const other of others) {
-        expect(difference(board.goal, other), other).toBeGreaterThan(35);
-        expect(difference(board.crateDone, other), other).toBeGreaterThan(35);
-      }
-    },
-  );
+  // Lightness alone passed for brown and yellow, and still nobody saw the difference at once.
+  it.each(THEME_IDS)('%s shows at once which crates are on a goal', (id) => {
+    const { crate, crateDone } = THEMES[id].board;
+    expect(difference(crate, crateDone)).toBeGreaterThan(50);
+  });
+
+  // A goal is a sign of the game: nothing else may look like one.
+  it.each(THEME_IDS)('%s keeps the color of goals to goals', (id) => {
+    const { board, scene } = THEMES[id];
+    const others = [board.playerShirt, board.crate, scene.helmet, ...scene.decorColors];
+    for (const other of others) {
+      expect(difference(board.goal, other), other).toBeGreaterThan(35);
+      expect(difference(board.crateDone, other), other).toBeGreaterThan(35);
+    }
+  });
 
   it('computes WCAG contrast', () => {
     expect(contrast('#000000', '#ffffff')).toBeCloseTo(21);

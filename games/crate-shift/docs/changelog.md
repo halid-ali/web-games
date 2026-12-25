@@ -8,6 +8,14 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 25 Aralık · PR #35 · Yosunlu orman
+
+- **Orman'ın çevresi var:** Tahta artık eski bir ormanın üstünde asılı duruyor. Aşağıda çamlar, devrilmiş kütükler, yosunlu kayalar ve kırmızı mantarlar var. Çevresinde ateş böcekleri yanıp sönüyor. Böylece dört temanın da kendi yeri oldu.
+- **Kırmızı kasa:** Kasa artık turuncumsu kahverengi değil, kırmızı. Hedefe oturunca eskisi gibi sarıya dönüyor ve fark hemen görülüyor ([C25](issues.md#c25)).
+- **Yosunlu duvarlar:** Taşların çoğunu yosun kapladı. Üstlerinde çamların yerine mantarlar, eğrelti otları, kütükler var.
+- Ustanın bareti biraz daha turuncu, sarı hedefe benzemiyor.
+- Voxel'de Gündüz'ün duvarlarındaki gevşek taşlar artık taş renginde. Yalnızca çimenin bürüdüğü yerde yeşiller.
+
 ### 25 Aralık · PR #34 · Nehirli çayır
 
 - **Gündüz'ün çevresi var:** Tahta artık bir çayırın üstünde asılı duruyor. Aşağıda kıvrılan bir nehir, ahşap bir köprü, meşeler ve birkaç papatya var. Rüzgârda tek tük tohum uçuşuyor.

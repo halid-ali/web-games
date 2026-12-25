@@ -3,7 +3,7 @@ import { MEADOW, type Theme } from '../theme.ts';
 import type { Surfaces } from './builder.ts';
 import { bush, flowers, tuft } from './place/meadow-things.ts';
 import type { Plan } from './plan.ts';
-import { choose, stand, type Often } from './wall-things.ts';
+import { choose, overgrow, stand, type Often } from './wall-things.ts';
 
 type Kind = 'bush' | 'daisies' | 'grass' | 'bells';
 const OFTEN: Often<Kind> = [
@@ -13,8 +13,9 @@ const OFTEN: Often<Kind> = [
   ['bells', 1],
 ];
 
-/** Bushes, grass and a few flowers on the outer walls. Few: the board has to stay calm. */
+/** Grass on the stones, and bushes, tufts and a few flowers on the outer walls. Few: the board has to stay calm. */
 export function plantFlowers(plan: Plan, { scene }: Theme, style: StyleId, out: Surfaces): void {
+  overgrow(out.matte, scene.decorColors[2], 0.34, style);
   const things = {
     bush: () => bush(scene.decorColors),
     daisies: (rng) => flowers(MEADOW.daisy, rng),
