@@ -118,22 +118,8 @@ export class Backdrop {
     pen.fillStyle = sky;
     pen.fillRect(0, 0, w, h);
 
-    if (kind === 'dust') {
-      // Light falling in through high windows.
-      const beam = pen.createLinearGradient(0, 0, 0, h * 0.95);
-      beam.addColorStop(0, glow);
-      beam.addColorStop(1, clear(glow));
-      pen.fillStyle = beam;
-      pen.globalAlpha = 0.13;
-      for (const start of [0.08, 0.44, 0.8]) {
-        pen.beginPath();
-        pen.moveTo(w * start, 0);
-        pen.lineTo(w * (start + 0.14), 0);
-        pen.lineTo(w * (start + 0.46), h);
-        pen.lineTo(w * (start + 0.16), h);
-        pen.fill();
-      }
-      pen.globalAlpha = 1;
+    if (kind === 'hall') {
+      this.paintHall(pen, top, glow, shape);
       return;
     }
     const reach = Math.max(w, h) * 0.55;
@@ -146,6 +132,61 @@ export class Backdrop {
     pen.fillRect(0, 0, w, h);
     pen.globalAlpha = 1;
     if (kind === 'fireflies') this.paintTrees(pen, shape);
+  }
+
+  /** High windows, the light that falls in through them and the beams under the roof. */
+  private paintHall(pen: Pen, wall: string, light: string, beams: string): void {
+    const { width: w, height: h } = this;
+    const step = Math.max(130, w / 6);
+    const [wide, sill, tall] = [step * 0.56, h * 0.33, h * 0.2];
+    const ray = pen.createLinearGradient(0, h * 0.2, 0, h);
+    ray.addColorStop(0, light);
+    ray.addColorStop(1, clear(light));
+    for (let x = -step * 0.3; x < w + step; x += step) {
+      pen.fillStyle = light;
+      pen.globalAlpha = 0.16;
+      pen.beginPath();
+      pen.moveTo(x, sill);
+      pen.arc(x + wide / 2, sill - tall + wide / 2, wide / 2, Math.PI, 0);
+      pen.lineTo(x + wide, sill);
+      pen.fill();
+      pen.globalAlpha = 1;
+      pen.strokeStyle = wall;
+      pen.lineWidth = 3;
+      pen.beginPath();
+      for (const part of [0.25, 0.5, 0.75]) {
+        pen.moveTo(x + wide * part, sill - tall);
+        pen.lineTo(x + wide * part, sill);
+      }
+      for (const part of [0.28, 0.55]) {
+        pen.moveTo(x, sill - tall * part);
+        pen.lineTo(x + wide, sill - tall * part);
+      }
+      pen.stroke();
+      pen.fillStyle = ray;
+      pen.globalAlpha = 0.07;
+      pen.beginPath();
+      pen.moveTo(x, sill);
+      pen.lineTo(x + wide, sill);
+      pen.lineTo(x + step * 1.5, h);
+      pen.lineTo(x + step * 0.7, h);
+      pen.fill();
+    }
+    pen.strokeStyle = beams;
+    pen.lineWidth = 5;
+    pen.globalAlpha = 0.55;
+    pen.beginPath();
+    const [high, low] = [h * 0.02, h * 0.1];
+    for (const y of [high, low]) {
+      pen.moveTo(0, y);
+      pen.lineTo(w, y);
+    }
+    for (let x = 0, up = false; x < w; x += 46, up = !up) {
+      pen.moveTo(x, up ? high : low);
+      pen.lineTo(x + 46, up ? low : high);
+    }
+    pen.stroke();
+    pen.globalAlpha = 1;
   }
 
   /** Two rows of fir trees at the bottom, the farther one fainter. */
@@ -194,7 +235,7 @@ export class Backdrop {
         }
         this.shootingStar(pen, t, colors.light);
         break;
-      case 'dust':
+      case 'hall':
         for (const s of this.spots) {
           const x = s.x + Math.sin(t * 0.25 + s.phase) * 0.02;
           const y = wrap(s.y - t * 0.006 * (0.4 + s.pace));

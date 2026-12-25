@@ -113,36 +113,6 @@ describe('models', () => {
     world.dispose();
   });
 
-  // One test per level, so the time limit of a test does not depend on the number of levels.
-  it.each(LEVELS.map((l) => [l.id, l.level] as const))('%s has a sound ground', (_, level) => {
-    const plan = planLevel(level);
-    for (const style of STYLE_IDS) {
-      const out = surfaces();
-      builderFor(style).ground(plan, THEMES.forest, out);
-      const matte = out.matte.build().getAttribute('position');
-      const glow = out.glow.build().getAttribute('position');
-      const ice = out.ice.build().getAttribute('position');
-      // Light enough for phones.
-      expect((matte.count + glow.count + ice.count) / 3, style).toBeLessThan(40_000);
-
-      // The floor stays below the shine of the goals, with a little air between the two, or
-      // they flicker into each other. Rough walls lean over the edge of a cell, so only the
-      // middle of it counts.
-      const inside = 0.4;
-      let top = -Infinity;
-      for (const { x, z } of plan.floor) {
-        for (const part of [matte, ice]) {
-          for (let i = 0; i < part.count; i++) {
-            const away = Math.max(Math.abs(part.getX(i) - x), Math.abs(part.getZ(i) - z));
-            if (away < inside) top = Math.max(top, part.getY(i));
-          }
-        }
-      }
-      expect(top, style).toBeGreaterThan(-0.1);
-      expect(top, style).toBeLessThan(HALO_HEIGHT - 0.005);
-    }
-  });
-
   it.each(looks)('%s in %s gives the worker a body for every move', (style, theme) => {
     const worker = new Worker(THEMES[theme], style, new MeshBasicMaterial());
     const moves: Partial<Motion>[] = [

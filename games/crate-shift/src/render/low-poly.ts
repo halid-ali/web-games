@@ -11,8 +11,9 @@ import { createRng, type Rng } from '@web-games/core';
 import { WORKER, type Theme } from '../theme.ts';
 import type { Builder } from './builder.ts';
 import { blend, darker, vary } from './colors.ts';
+import { brickHall } from './hall-low-poly.ts';
 import { facetIce } from './ice.ts';
-import type { Cell } from './plan.ts';
+import type { Cell, Plan } from './plan.ts';
 import type { PartOptions, Sculpture, Triple } from './sculpture.ts';
 import { CRATE_SIZE, GOAL_REACH, WALL_HEIGHT } from './view.ts';
 
@@ -22,6 +23,9 @@ const pillar = (top: number, bottom: number, height: number, sides: number) =>
   new CylinderGeometry(top, bottom, height, sides);
 const stone = (radius: number, detail = 0) => new IcosahedronGeometry(radius, detail);
 const QUARTER = Math.PI / 2;
+
+/** One of the four ways a square block can lie. */
+const turned = (rng: Rng) => rng.int(0, 3) * QUARTER;
 
 /** Something growing or standing on an outer wall. */
 function decorate({ scene }: Theme, cell: Cell, rng: Rng, matte: Sculpture, glow: Sculpture): void {
@@ -71,10 +75,26 @@ function decorate({ scene }: Theme, cell: Cell, rng: Rng, matte: Sculpture, glow
       put(matte, stone(0.27), middle, 0.18);
       put(matte, stone(0.19), light, 0.13, { at: [0.2, 0, 0.08] });
       return;
-    case 'barrels':
-      put(matte, pillar(0.19, 0.17, 0.46, 8), middle, 0.2);
-      put(matte, pillar(0.205, 0.205, 0.05, 8), dark, 0.07);
-      put(matte, pillar(0.205, 0.205, 0.05, 8), dark, 0.34);
+  }
+}
+
+/** Rough stones around the board, with plants or crystals on some of them. */
+function rocks(plan: Plan, theme: Theme, rng: Rng, matte: Sculpture, glow: Sculpture): void {
+  for (const { x, z } of plan.walls) {
+    matte.startCell(x, z);
+    matte.add(box(1.05, WALL_HEIGHT + 0.04, 1.05, 2), vary(theme.board.wall, rng, 0.05, 0.05), {
+      at: [x, WALL_HEIGHT / 2 - 0.02, z],
+      rotate: [0, turned(rng), 0],
+      scale: [1, 0.9 + rng.next() * 0.25, 1],
+      rough: 0.15,
+      shades: 0.26,
+      rng,
+    });
+  }
+  for (const cell of plan.quiet) {
+    matte.startCell(cell.x, cell.z);
+    glow.startCell(cell.x, cell.z);
+    if (rng.next() < 0.55) decorate(theme, cell, rng, matte, glow);
   }
 }
 
@@ -99,7 +119,6 @@ export const lowPoly: Builder = {
     const { board, scene, colorScheme } = theme;
     const rng = createRng(11);
     const night = colorScheme === 'dark';
-    const turned = () => rng.int(0, 3) * QUARTER;
     for (const { x, z } of [...plan.floor, ...plan.walls]) {
       matte.startCell(x, z);
       const soil = darker(scene.soil, night ? 0.2 : 0.05);
@@ -115,39 +134,27 @@ export const lowPoly: Builder = {
       const color = vary(night ? blend(board.floor, 'white', 0.05) : board.floor, rng, 0.02);
       matte.add(box(1, 0.1, 1, 2), color, {
         at: [x, -0.05, z],
-        rotate: [0, turned(), 0],
+        rotate: [0, turned(rng), 0],
         rough: 0.045,
         shades: 0.13,
         rng,
       });
     }
     facetIce(plan, theme, ice);
-    for (const { x, z } of plan.walls) {
-      matte.startCell(x, z);
-      matte.add(box(1.05, WALL_HEIGHT + 0.04, 1.05, 2), vary(board.wall, rng, 0.05, 0.05), {
-        at: [x, WALL_HEIGHT / 2 - 0.02, z],
-        rotate: [0, turned(), 0],
-        scale: [1, 0.9 + rng.next() * 0.25, 1],
-        rough: 0.15,
-        shades: 0.26,
-        rng,
-      });
-    }
+    if (scene.walls === 'brick') brickHall(plan, theme, { matte, glow, ice });
+    else rocks(plan, theme, rng, matte, glow);
     for (const { x, z } of plan.goals) {
       glow.startCell(x, z);
       markGoal(glow, board.goal, x, z);
     }
-    for (const cell of plan.quiet) {
-      matte.startCell(cell.x, cell.z);
-      glow.startCell(cell.x, cell.z);
-      if (rng.next() < 0.55) decorate(theme, cell, rng, matte, glow);
-    }
   },
 
-  crate({ board }, done, out) {
+  crate({ board, scene }, done, out) {
     const rng = createRng(done ? 61 : 60);
     const wood = done ? board.crateDone : board.crate;
-    const panel = blend(wood, done ? board.crateDoneEdge : board.crateEdge, 0.62);
+    const boarded = scene.walls === 'brick';
+    const shade = boarded ? 0.75 : 0.62;
+    const panel = blend(wood, done ? board.crateDoneEdge : board.crateEdge, shade);
     const middle = CRATE_SIZE / 2;
     const beam = 0.13;
     const edge = middle - beam / 2;
@@ -178,19 +185,24 @@ export const lowPoly: Builder = {
         );
       }
     }
-    // Two crossed braces on every visible side, one a little deeper than the other.
-    for (const [turn, depth] of [
-      [-QUARTER / 2, 0.042],
-      [QUARTER / 2, 0.054],
-    ] as const) {
-      const thick = 0.04;
+    /** A flat piece on the top and the four sides, `depth` below the outermost beams. */
+    const face = (width: number, thick: number, depth: number, along: number, turn: number) => {
       const at = middle - depth - thick / 2;
-      add(box(0.655, thick, 0.1), [0, middle + at, 0], [0, turn, 0]);
+      add(box(0.655, thick, width), [0, middle + at, along], [0, turn, 0]);
       for (const side of [-1, 1]) {
         // Laid flat against each upright side, then turned within it.
-        add(box(0.655, 0.1, thick), [0, middle, side * at], [0, 0, turn]);
-        add(box(thick, 0.1, 0.655), [side * at, middle, 0], [turn, 0, 0]);
+        add(box(0.655, width, thick), [0, middle + along, side * at], [0, 0, turn]);
+        add(box(thick, width, 0.655), [side * at, middle + along, 0], [turn, 0, 0]);
       }
+    };
+    if (boarded) {
+      // Boards with gaps between them, held by one brace.
+      for (const along of [-0.182, 0, 0.182]) face(0.155, 0.03, 0.057, along, 0);
+      face(0.1, 0.03, 0.041, 0, QUARTER / 2);
+    } else {
+      // Two crossed braces, one a little deeper than the other.
+      face(0.1, 0.04, 0.042, 0, -QUARTER / 2);
+      face(0.1, 0.04, 0.054, 0, QUARTER / 2);
     }
   },
 

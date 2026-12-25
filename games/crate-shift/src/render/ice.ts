@@ -88,6 +88,24 @@ function pond(plan: Plan, theme: Theme) {
 }
 type Pond = ReturnType<typeof pond>;
 
+/** Frost that creeps from the ice onto what lies next to it, or null without any ice. */
+export function frostNear(plan: Plan, theme: Theme) {
+  if (!plan.ice.size) return null;
+  const cells = plan.floor.filter((cell) => plan.ice.has(cell.index));
+  const { plain, frost } = iceTones(theme);
+  return {
+    // Pure white would turn pink on bricks.
+    color: blend(frost, plain, 0.35),
+    /** How much of it lies here, from 0 to 1. */
+    at(x: number, z: number): number {
+      const gaps = cells.map((c) =>
+        Math.hypot(Math.max(0, Math.abs(x - c.x) - 0.5), Math.max(0, Math.abs(z - c.z) - 0.5)),
+      );
+      return (1 - smooth(0, 0.45, Math.min(...gaps))) * smooth(0.3, 0.8, mist(x * 4, z * 4, 12));
+    },
+  };
+}
+
 /** A flat shape at one height or at one height per corner. Corners in order, any direction. */
 function flat(corners: readonly Point[], y: number | readonly number[]): BufferGeometry {
   const positions: number[] = [];
