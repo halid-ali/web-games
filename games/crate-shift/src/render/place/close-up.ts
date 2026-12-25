@@ -47,7 +47,7 @@ export function closeUp(id: PlaceId): Place {
   const place = PLACES[id](NO_BOARD);
   const items = place.items.filter(isOutOfTheWay);
   const lamps = place.lamps.filter(isOutOfTheWay);
-  if (id === 'camp') {
+  if (id === 'camp' || id === 'mine') {
     // One lantern close to him, so that his side catches some light.
     const [x, z, scale] = [2.05, 0.1, 1.5];
     const [lampX, lampY] = LANTERN_LIGHT;

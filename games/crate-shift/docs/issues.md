@@ -4,11 +4,12 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 
 <StatGrid :items="[
   { label: 'Açık', value: 1, icon: 'alert-circle', tone: 'warning' },
-  { label: 'Çözüldü', value: 21, icon: 'circle-check', tone: 'tip' },
+  { label: 'Çözüldü', value: 25, icon: 'circle-check', tone: 'tip' },
 ]" />
 
 | No | Sorun | Kaynak | Önem | Durum |
 | --- | --- | --- | --- | --- |
+| [C26](#c26) | Maden'de fenerin yanındaki duvar kasa gibi görünüyor | Tarayıcı testi | Orta | <Badge type="tip">Çözüldü</Badge> PR #40 |
 | [C25](#c25) | Orman'da kasanın hedefe oturduğu zor seçiliyor | Tasarım incelemesi | Orta | <Badge type="tip">Çözüldü</Badge> PR #35 |
 | [C24](#c24) | Gündüz'de kasa hedefe oturunca sönüyor | Tasarım incelemesi | Orta | <Badge type="tip">Çözüldü</Badge> PR #34 |
 | [C23](#c23) | Gece'de usta hedefle aynı renkte | Tasarım incelemesi | Orta | <Badge type="tip">Çözüldü</Badge> PR #33 |
@@ -34,6 +35,19 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 | [C3](#c3) | Test haritasında kutu ve hedef sayısı tutmuyordu | Test | Düşük | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C2](#c2) | İki bölüm baştan çözülemezdi | Çözücü | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C1](#c1) | Bir bölümde oyuncu yoktu | Ayrıştırıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #1 |
+
+## C26 · Maden'de fenerin yanındaki duvar kasa gibi görünüyor {#c26}
+
+**Tarih:** 25 Aralık 2026 · **Önem:** Orta · **Durum:** Çözüldü (PR #40, yayına girmeden)
+
+**Belirti:** Yeni Maden temasında duvarlar kahverengi kayaydı. Fenerlerin yakınındaki duvarlar kasalarla aynı turuncuya dönüyordu.
+
+**Kök neden:** Test kasayı duvarın yalnızca kendi rengiyle karşılaştırıyordu. Fener ışığı duvarın rengine işleniyor ve onu turuncuya çekiyor.
+
+**Çözüm:** Duvarlar gri taş oldu. Yeni test, fenerli iki temada bütün bölümlerin ışık alan duvarlarını kasayla karşılaştırıyor (ΔE en az 25).
+
+> [!IMPORTANT]
+> **Ders:** Renk kuralları temadaki değerle değil, ekranda görünen renkle denetlenmeli.
 
 ## C25 · Orman'da kasanın hedefe oturduğu zor seçiliyor {#c25}
 

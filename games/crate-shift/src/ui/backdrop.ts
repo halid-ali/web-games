@@ -133,6 +133,7 @@ export class Backdrop {
     pen.globalAlpha = 1;
     if (kind === 'fireflies') this.paintTrees(pen, shape);
     if (kind === 'snow') this.paintHills(pen, shape);
+    if (kind === 'cave') this.paintRock(pen, shape);
   }
 
   /** High windows, the light that falls in through them and the beams under the roof. */
@@ -211,6 +212,28 @@ export class Backdrop {
     pen.globalAlpha = 1;
   }
 
+  /** Pointed rock that hangs from the roof and grows from the ground, darker than the dark. */
+  private paintRock(pen: Pen, color: string): void {
+    const { width: w, height: h } = this;
+    pen.fillStyle = color;
+    const count = Math.max(9, Math.round(w / 90));
+    for (const row of [0, 1]) {
+      pen.globalAlpha = row ? 0.9 : 0.5;
+      for (let i = 0; i <= count; i++) {
+        const { x, size, pace } = this.spots[(i + row * 23) % this.spots.length]!;
+        const center = ((i + x * 0.7 - 0.3) * w) / count;
+        const wide = (w / count) * (0.5 + pace * 0.4);
+        const tall = h * (0.05 + size * 0.13) * (row ? 0.8 : 1.3);
+        pen.beginPath();
+        pen.moveTo(center - wide, 0);
+        pen.lineTo(center + wide * 0.1, tall);
+        pen.lineTo(center + wide, 0);
+        pen.fill();
+      }
+    }
+    pen.globalAlpha = 1;
+  }
+
   /** Two soft hills in the distance, the farther one fainter. */
   private paintHills(pen: Pen, color: string): void {
     const { width: w, height: h } = this;
@@ -276,6 +299,13 @@ export class Backdrop {
         }
         break;
       }
+      case 'cave':
+        for (const s of this.spots.slice(0, 40)) {
+          const x = s.x + Math.sin(t * 0.2 + s.phase) * 0.015;
+          const y = wrap(s.y - t * 0.004 * (0.4 + s.pace));
+          dot(x * w, y * h, 0.7 + s.size * 1.2, 0.12 + 0.5 * pulse(t, 0.5 + s.pace, s.phase) ** 3);
+        }
+        break;
       case 'snow':
         for (const s of this.spots) {
           const x = wrap(s.x + Math.sin(t * 0.35 * (0.5 + s.pace) + s.phase) * 0.03);

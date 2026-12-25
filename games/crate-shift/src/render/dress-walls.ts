@@ -11,6 +11,7 @@ type Dress = (plan: Plan, theme: Theme, style: StyleId, out: Surfaces) => void;
 
 const DRESSES: Readonly<Record<Decor, Dress | null>> = {
   lanterns: hangLanterns,
+  diggings: hangLanterns,
   flowers: plantFlowers,
   undergrowth: growForest,
   frost: letItSnow,

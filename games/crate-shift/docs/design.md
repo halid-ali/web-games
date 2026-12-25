@@ -2,20 +2,20 @@
 
 ## Renkler
 
-Oyuncu beş tema arasından seçer. Varsayılan **Gece**. Seçim, açılışın, bölüm listesinin ya da oyun ekranının sağ üstündeki palet butonuyla yapılır ve cihazda saklanır. Kaynak: `src/theme.ts`. Bu tablo oradaki değerlerin bir kısmını gösterir.
+Oyuncu altı tema arasından seçer. Varsayılan **Gece**. Seçim, açılışın, bölüm listesinin ya da oyun ekranının sağ üstündeki palet butonuyla yapılır ve cihazda saklanır. Kaynak: `src/theme.ts`. Bu tablo oradaki değerlerin bir kısmını gösterir.
 
-| Rol | Gece | Depo | Gündüz | Orman | Buz |
-| --- | --- | --- | --- | --- | --- |
-| Arka plan | <span class="swatch" style="--c:#15181d"></span> `#15181d` | <span class="swatch" style="--c:#241f1e"></span> `#241f1e` | <span class="swatch" style="--c:#f4efe6"></span> `#f4efe6` | <span class="swatch" style="--c:#142420"></span> `#142420` | <span class="swatch" style="--c:#e6f0f6"></span> `#e6f0f6` |
-| Panel | <span class="swatch" style="--c:#222730"></span> `#222730` | <span class="swatch" style="--c:#372f2d"></span> `#372f2d` | <span class="swatch" style="--c:#fffaf2"></span> `#fffaf2` | <span class="swatch" style="--c:#1e3530"></span> `#1e3530` | <span class="swatch" style="--c:#f8fcfe"></span> `#f8fcfe` |
-| Vurgu | <span class="swatch" style="--c:#ff9f43"></span> `#ff9f43` | <span class="swatch" style="--c:#f0b64a"></span> `#f0b64a` | <span class="swatch" style="--c:#237558"></span> `#237558` | <span class="swatch" style="--c:#e6c35c"></span> `#e6c35c` | <span class="swatch" style="--c:#1c6a96"></span> `#1c6a96` |
-| Zemin | <span class="swatch" style="--c:#252b34"></span> `#252b34` | <span class="swatch" style="--c:#6d6a66"></span> `#6d6a66` | <span class="swatch" style="--c:#e8dfd0"></span> `#e8dfd0` | <span class="swatch" style="--c:#234038"></span> `#234038` | <span class="swatch" style="--c:#cddde8"></span> `#cddde8` |
-| Buz | <span class="swatch" style="--c:#357199"></span> `#357199` | <span class="swatch" style="--c:#4f86ad"></span> `#4f86ad` | <span class="swatch" style="--c:#9fcbe6"></span> `#9fcbe6` | <span class="swatch" style="--c:#17526c"></span> `#17526c` | <span class="swatch" style="--c:#7fbbe0"></span> `#7fbbe0` |
-| Duvar | <span class="swatch" style="--c:#4d5868"></span> `#4d5868` | <span class="swatch" style="--c:#6c3129"></span> `#6c3129` | <span class="swatch" style="--c:#8f8578"></span> `#8f8578` | <span class="swatch" style="--c:#87927f"></span> `#87927f` | <span class="swatch" style="--c:#7690a5"></span> `#7690a5` |
-| Hedef | <span class="swatch" style="--c:#3fd0e0"></span> `#3fd0e0` | <span class="swatch" style="--c:#4fe0cf"></span> `#4fe0cf` | <span class="swatch" style="--c:#00804a"></span> `#00804a` | <span class="swatch" style="--c:#e6c35c"></span> `#e6c35c` | <span class="swatch" style="--c:#6a2fb5"></span> `#6a2fb5` |
-| Kasa | <span class="swatch" style="--c:#ff9f43"></span> `#ff9f43` | <span class="swatch" style="--c:#f0b64a"></span> `#f0b64a` | <span class="swatch" style="--c:#ef7d5f"></span> `#ef7d5f` | <span class="swatch" style="--c:#e96a6c"></span> `#e96a6c` | <span class="swatch" style="--c:#d86f35"></span> `#d86f35` |
-| Hedefteki kasa | <span class="swatch" style="--c:#a6f0f7"></span> `#a6f0f7` | <span class="swatch" style="--c:#b9f6ed"></span> `#b9f6ed` | <span class="swatch" style="--c:#6dff9c"></span> `#6dff9c` | <span class="swatch" style="--c:#e6c35c"></span> `#e6c35c` | <span class="swatch" style="--c:#d3b0ff"></span> `#d3b0ff` |
-| Oyuncu | <span class="swatch" style="--c:#f5f7fa"></span> `#f5f7fa` | <span class="swatch" style="--c:#f7e4cc"></span> `#f7e4cc` | <span class="swatch" style="--c:#2d4b73"></span> `#2d4b73` | <span class="swatch" style="--c:#f2e8d5"></span> `#f2e8d5` | <span class="swatch" style="--c:#26405c"></span> `#26405c` |
+| Rol | Gece | Depo | Gündüz | Orman | Buz | Maden |
+| --- | --- | --- | --- | --- | --- | --- |
+| Arka plan | <span class="swatch" style="--c:#15181d"></span> `#15181d` | <span class="swatch" style="--c:#241f1e"></span> `#241f1e` | <span class="swatch" style="--c:#f4efe6"></span> `#f4efe6` | <span class="swatch" style="--c:#142420"></span> `#142420` | <span class="swatch" style="--c:#e6f0f6"></span> `#e6f0f6` | <span class="swatch" style="--c:#1a1411"></span> `#1a1411` |
+| Panel | <span class="swatch" style="--c:#222730"></span> `#222730` | <span class="swatch" style="--c:#372f2d"></span> `#372f2d` | <span class="swatch" style="--c:#fffaf2"></span> `#fffaf2` | <span class="swatch" style="--c:#1e3530"></span> `#1e3530` | <span class="swatch" style="--c:#f8fcfe"></span> `#f8fcfe` | <span class="swatch" style="--c:#2b231e"></span> `#2b231e` |
+| Vurgu | <span class="swatch" style="--c:#ff9f43"></span> `#ff9f43` | <span class="swatch" style="--c:#f0b64a"></span> `#f0b64a` | <span class="swatch" style="--c:#237558"></span> `#237558` | <span class="swatch" style="--c:#e6c35c"></span> `#e6c35c` | <span class="swatch" style="--c:#1c6a96"></span> `#1c6a96` | <span class="swatch" style="--c:#f2b13f"></span> `#f2b13f` |
+| Zemin | <span class="swatch" style="--c:#252b34"></span> `#252b34` | <span class="swatch" style="--c:#6d6a66"></span> `#6d6a66` | <span class="swatch" style="--c:#e8dfd0"></span> `#e8dfd0` | <span class="swatch" style="--c:#234038"></span> `#234038` | <span class="swatch" style="--c:#cddde8"></span> `#cddde8` | <span class="swatch" style="--c:#332c28"></span> `#332c28` |
+| Buz | <span class="swatch" style="--c:#357199"></span> `#357199` | <span class="swatch" style="--c:#4f86ad"></span> `#4f86ad` | <span class="swatch" style="--c:#9fcbe6"></span> `#9fcbe6` | <span class="swatch" style="--c:#17526c"></span> `#17526c` | <span class="swatch" style="--c:#7fbbe0"></span> `#7fbbe0` | <span class="swatch" style="--c:#3a769c"></span> `#3a769c` |
+| Duvar | <span class="swatch" style="--c:#4d5868"></span> `#4d5868` | <span class="swatch" style="--c:#6c3129"></span> `#6c3129` | <span class="swatch" style="--c:#8f8578"></span> `#8f8578` | <span class="swatch" style="--c:#87927f"></span> `#87927f` | <span class="swatch" style="--c:#7690a5"></span> `#7690a5` | <span class="swatch" style="--c:#5c5c66"></span> `#5c5c66` |
+| Hedef | <span class="swatch" style="--c:#3fd0e0"></span> `#3fd0e0` | <span class="swatch" style="--c:#4fe0cf"></span> `#4fe0cf` | <span class="swatch" style="--c:#00804a"></span> `#00804a` | <span class="swatch" style="--c:#e6c35c"></span> `#e6c35c` | <span class="swatch" style="--c:#6a2fb5"></span> `#6a2fb5` | <span class="swatch" style="--c:#4fe39a"></span> `#4fe39a` |
+| Kasa | <span class="swatch" style="--c:#ff9f43"></span> `#ff9f43` | <span class="swatch" style="--c:#f0b64a"></span> `#f0b64a` | <span class="swatch" style="--c:#ef7d5f"></span> `#ef7d5f` | <span class="swatch" style="--c:#e96a6c"></span> `#e96a6c` | <span class="swatch" style="--c:#d86f35"></span> `#d86f35` | <span class="swatch" style="--c:#ee9450"></span> `#ee9450` |
+| Hedefteki kasa | <span class="swatch" style="--c:#a6f0f7"></span> `#a6f0f7` | <span class="swatch" style="--c:#b9f6ed"></span> `#b9f6ed` | <span class="swatch" style="--c:#6dff9c"></span> `#6dff9c` | <span class="swatch" style="--c:#e6c35c"></span> `#e6c35c` | <span class="swatch" style="--c:#d3b0ff"></span> `#d3b0ff` | <span class="swatch" style="--c:#b4ffd6"></span> `#b4ffd6` |
+| Oyuncu | <span class="swatch" style="--c:#f5f7fa"></span> `#f5f7fa` | <span class="swatch" style="--c:#f7e4cc"></span> `#f7e4cc` | <span class="swatch" style="--c:#2d4b73"></span> `#2d4b73` | <span class="swatch" style="--c:#f2e8d5"></span> `#f2e8d5` | <span class="swatch" style="--c:#26405c"></span> `#26405c` | <span class="swatch" style="--c:#f7efe6"></span> `#f7efe6` |
 
 Her tema `theme.test.ts` içindeki kontrast kontrollerinden geçmek zorunda: metinler en az 4.5:1 (WCAG AA), duvar, hedef, kasa ve oyuncu zeminden, son üçü buzdan da ayrışmalı. Kasa, duvardan da renkçe uzak olmalı (ΔE en az 35), yoksa göz onu duvarın içinde arar. Kasa ile hedefteki kasa arasında ton farkının yanında açıklık farkı da olmalı (en az 1.5:1), çünkü renk körlüğü olan oyuncular ikisini tonla değil açıklıkla ayırır.
 
@@ -64,7 +64,7 @@ Bir yeri olan temada tahta, o yerin 19 kasa boyu üstünde asılı durur. Çevre
 | Resim, tahtanın önündeki kamerayla çekilir | Manzara karşıdan, tahta yukarıdan görününce ikisi birbirine ait durmuyor |
 | Soluk, bulanık ve %65 koyu | Keskin ve parlak olan tek şey tahta |
 | Tahta dönerken manzara durur, yalnızca tahtanın gölgesi döner | Bütün ekran dönünce göz bulmacadan kopuyordu. Gölge de dursaydı şekli tahtaya uymazdı |
-| Yer başına tek, küçük bir hareket | Göz hareketi istemeden izler. Depo'da lambaların altında toz uçuşur, Gece'de göletteki yıldızlar göz kırpar, Gündüz'de tohumlar uçuşur, Orman'da ateş böcekleri yanıp söner, Buz'da tek tük kar yağar |
+| Yer başına tek, küçük bir hareket | Göz hareketi istemeden izler. Depo'da lambaların altında toz uçuşur, Gece'de göletteki yıldızlar göz kırpar, Gündüz'de tohumlar uçuşur, Orman'da ateş böcekleri yanıp söner, Buz'da tek tük kar yağar, Maden'de altın tozu parlar |
 | Tahtanın gölgesi resmin parçasıdır | Yüksekliği en iyi o anlatır. Gerçekte ekrandan çıkardı, görünür alanda tutulur |
 | Çevrede kasaya benzeyen eşya yoktur | Oyuncu onu oyunun kasası sanabilir |
 
@@ -79,6 +79,8 @@ Açık temanın yazıları koyudur, resim ise her temada koyu. Panel olmadan kon
 Orman'da çevre eski bir çam ormanıdır: devrilmiş kütükler, yosunlu kayalar, eğrelti otları ve kırmızı mantarlar. Ağaçların arasından yer yer güneş sızar. Duvarların çoğunu yosun kaplar. Kasa, yeşilin karşıtı olan kırmızıdır, bu yüzden duvarlardaki mantarlar kahverengidir.
 
 Buz'da çevre karlı bir düzlüktür: donmuş bir nehir, iki iglo, karlı çamlar ve yerden yükselen buz sivrileri. Resimdeki kar gerçekte olduğundan çok daha mavidir, çünkü %65 karartılınca beyaz kar düz griye dönüyordu. Açılışta yakından bakıldığı için orada kar beyazdır. Duvarların yalnızca bir kısmı karla kaplıdır, yoksa beyaz zeminden ayrılmazlardı. Hedef mordur: mavi ve beyazın arasında başka hiçbir şeye benzemez.
+
+Maden'de çevre yerin altıdır: tahtanın arkasından geçen raylar, altın dolu arabalar, tavanı tutan ahşap direkler, fenerler ve sivri kayalar. Duvarlar gri taştır. İlk denemede kahverengiydiler ve fener ışığında kasayla aynı turuncuya dönüyorlardı ([C26](issues.md#c26)). Araba duvarların üstüne konmaz, yukarıdan bakınca kasaya benziyor.
 
 ### Usta
 
@@ -159,6 +161,7 @@ Efektler temanın kendi renklerini kullanır: kıvılcım ve halka hedef rengind
 | Gündüz | Sıcak güneş ışığı, süzülen bulut gölgeleri. Açılışta ve bölüm listesinde |
 | Orman | Ağaç silüetleri, yanıp sönen ateş böcekleri. Açılışta ve bölüm listesinde |
 | Buz | Uzakta yumuşak tepeler, yavaşça yağan kar. Açılışta ve bölüm listesinde |
+| Maden | Tavandan sarkan sivri kayalar, parıldayan altın tozu. Açılışta ve bölüm listesinde |
 
 Hepsi yavaş ve sönüktür, tahtayla yarışmaz. Üstündeki yazılar gökyüzünün hem üst hem alt rengiyle kontrast testinden geçer. "Hareketi azalt" açıksa arka plan durur, bölüm açılışı oynatılmaz.
 

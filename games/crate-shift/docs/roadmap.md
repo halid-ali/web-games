@@ -40,6 +40,7 @@ Tahta bir yerin üstünde asılı duruyor, o yer pastel bir resim olarak çizili
 | 3 | Gündüz | Nehirli çayır | Hedefteki kasa fosforlu yeşil, hedef daha canlı, yazıların arkasına panel | <Badge type="tip">Tamam</Badge> PR #34 |
 | 4 | Orman | Kütükler ve mantarlar arasında çam ormanı | Yosunlu duvarlar, kırmızı kasa | <Badge type="tip">Tamam</Badge> PR #35 |
 | 5 | Buz | Karlı düzlük: donmuş nehir, iglolar, buz sivrileri | Yeni tema, karlı duvarlar, mor hedef | <Badge type="tip">Tamam</Badge> PR #39 |
+| 6 | Maden | Yerin altı: raylar, altın dolu arabalar, ahşap direkler | Yeni tema, fenerli gri taş duvarlar | <Badge type="tip">Tamam</Badge> PR #40 |
 
 **Açık noktalar**
 
@@ -62,7 +63,7 @@ Tahta bir yerin üstünde asılı duruyor, o yer pastel bir resim olarak çizili
 
 Gece, Gündüz ve Orman'ın yeri seçildi ([Çizilmiş çevre](#cevre)). Açıkta kalan fikir:
 
-- **Maden:** Raylar, altın dolu bir araba, fenerler. Gece için taslağı yapıldı, kamp seçildi. Beşinci tema ya da bir bölüm grubunun yeri olabilir.
+- ~~**Maden:** Raylar, altın dolu bir araba, fenerler.~~ Yapıldı (PR #40).
 
 > [!NOTE]
 > Bunlar öneri, karar değil. Görünüşü değiştiren her iş önce oynanabilir bir taslakla başlar.

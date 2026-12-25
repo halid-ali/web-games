@@ -31,6 +31,7 @@ import { camp } from './camp.ts';
 import { depot } from './depot.ts';
 import { forest } from './forest.ts';
 import { meadow } from './meadow.ts';
+import { mine } from './mine.ts';
 import { put, type Out } from './parts.ts';
 import { gapTo, GROUND, shineOn, type Glints, type Place, type Pond, type River } from './place.ts';
 import { farFrom } from './river.ts';
@@ -42,6 +43,7 @@ export const PLACES: Readonly<Record<PlaceId, (plan: Plan) => Place>> = {
   forest,
   meadow,
   snowfield,
+  mine,
 };
 
 /** Width of a tile of the ground around the board, in cells. */

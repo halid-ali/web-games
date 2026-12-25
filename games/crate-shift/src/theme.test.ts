@@ -6,6 +6,7 @@ import {
   DRAWING,
   HALL,
   MEADOW,
+  PIT,
   SNOW,
   SNOW_NEAR,
   THEMES,
@@ -14,6 +15,7 @@ import {
   WORKER,
   contrast,
   cssVariableName,
+  difference,
   isThemeId,
   themeCss,
   type Theme,
@@ -60,24 +62,6 @@ const CHECKS: [string, (t: Theme) => [string, string], number][] = [
   ['crate vs crate on goal', (t) => [t.board.crate, t.board.crateDone], 1.5],
 ];
 
-/** Distance between two colors as people see it (CIE Lab): 2 is barely visible, 100 huge. */
-function difference(a: string, b: string): number {
-  const lab = (hex: string) => {
-    const [r, g, b] = [1, 3, 5].map((i) => {
-      const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
-      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    }) as [number, number, number];
-    const [x, y, z] = [
-      (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047,
-      0.2126 * r + 0.7152 * g + 0.0722 * b,
-      (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883,
-    ].map((v) => (v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116)) as [number, number, number];
-    return [116 * y - 16, 500 * (x - y), 200 * (y - z)] as const;
-  };
-  const [p, q] = [lab(a), lab(b)];
-  return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
-}
-
 describe('themes', () => {
   it('has a default theme and recognizes theme ids', () => {
     expect(THEME_IDS).toContain(DEFAULT_THEME);
@@ -106,6 +90,7 @@ describe('themes', () => {
         ...Object.values(DEPOT).flat(),
         ...Object.values(MEADOW).flat(2),
         ...Object.values(WOODS).flat(),
+        ...Object.values(PIT).flat(),
         ...Object.values(SNOW).flat(),
         ...Object.values(SNOW_NEAR).flat(),
         ...Object.values(DRAWING),
