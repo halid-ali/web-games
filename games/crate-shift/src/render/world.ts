@@ -128,7 +128,9 @@ export class World {
     });
     const light = new PlaneGeometry(1.7, 1.7).rotateX(-Math.PI / 2);
     this.shapes.push(light);
-    for (const { x, z } of plan.goals) {
+    for (const { x, z, index } of plan.goals) {
+      // It would brighten the ice until the mark itself disappears in it.
+      if (plan.ice.has(index)) continue;
       const halo = new Mesh(light, this.halo);
       halo.position.set(x, HALO_HEIGHT, z);
       this.root.add(halo);

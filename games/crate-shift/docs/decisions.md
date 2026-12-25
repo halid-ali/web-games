@@ -65,3 +65,4 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | Dönükken yapılan hamle | Kamerayı 0,3 saniyede çevirmek | **Kamera sakin döner, adım onu bekler.** Hızlı dönüş yön duygusunu bozuyordu. Bedeli: tam arkadan bakarken ilk adım yaklaşık bir saniye geç görünüyor | #25 |
 | Adım sesinin anı | Hamleyle birlikte hemen; yalnızca iki ritmi eşitlemek | **Ayak yere basınca.** Ses her hızda ve her rotada adıma uyuyor. Bedeli: tek adımda ses, tuştan yaklaşık 90 ms sonra geliyor | #27 |
 | Hedefin şekli | Halka; her temaya ayrı bir işaret | **Dört köşeli park yeri, bütün temalarda.** Halka, ustanın altında kayboluyordu. Hedef bir oyun işareti olduğu için temaya göre değişmiyor | #28 |
+| Buzun görünüşü | Parlak karolar, üstünde beyaz çizgiler | **Tek parça donmuş su.** Karolar buzdan çok cama ya da fayansa benziyordu. Kareler arasındaki ince çizgi kaldı, çünkü oyuncu kayma mesafesini sayıyor | #29 |

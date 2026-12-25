@@ -8,6 +8,12 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 25 Aralık · PR #29 · Gerçek buz
+
+- **Yeni buz:** Karolar yerine donmuş bir su birikintisi gibi tek parça. Derin ve bulanık yerleri, dallanan çatlakları ve kırağılı bir kenarı var, dört temada ve iki stilde.
+- Kasalar ve hedefler buzun üstünde daha kolay seçiliyor. Gece, Depo ve Orman'da buz daha koyu ve daha mavi.
+- Voxel kasaların panelleri biraz açıldı.
+
 ### 25 Aralık · PR #28 · Kasa ve hedef
 
 - **Temiz kasa:** Low-poly kasanın köşelerindeki tırtıklı, titreşen kenarlar kalktı ([C20](issues.md#c20)).

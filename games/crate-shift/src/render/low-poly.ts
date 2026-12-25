@@ -11,6 +11,7 @@ import { createRng, type Rng } from '@web-games/core';
 import { WORKER, type Theme } from '../theme.ts';
 import type { Builder } from './builder.ts';
 import { blend, darker, vary } from './colors.ts';
+import { facetIce } from './ice.ts';
 import type { Cell } from './plan.ts';
 import type { PartOptions, Sculpture, Triple } from './sculpture.ts';
 import { CRATE_SIZE, GOAL_REACH, WALL_HEIGHT } from './view.ts';
@@ -77,19 +78,6 @@ function decorate({ scene }: Theme, cell: Cell, rng: Rng, matte: Sculpture, glow
   }
 }
 
-/** Two or three thin slanted lines of light, on most cells of the ice. */
-function streaks(ice: Sculpture, color: string, x: number, z: number, rng: Rng): void {
-  if (rng.next() < 0.3) return;
-  const dx = (rng.next() - 0.5) * 0.3;
-  const dz = (rng.next() - 0.5) * 0.3;
-  [0.42, 0.26, 0.14].slice(0, rng.int(2, 3)).forEach((length, i) => {
-    ice.add(box(length, 0.006, 0.03), color, {
-      at: [x + dx + i * 0.05, 0, z + dz + i * 0.1],
-      rotate: [0, Math.PI / 4, 0],
-    });
-  });
-}
-
 /** A parking bay for one crate: four corners and a diamond in the middle. */
 function markGoal(glow: Sculpture, color: string, x: number, z: number): void {
   const [wide, arm, thick] = [0.06, 0.19, 0.03];
@@ -112,7 +100,6 @@ export const lowPoly: Builder = {
     const rng = createRng(11);
     const night = colorScheme === 'dark';
     const turned = () => rng.int(0, 3) * QUARTER;
-    const goals = new Set(plan.goals.map((goal) => goal.index));
     for (const { x, z } of [...plan.floor, ...plan.walls]) {
       matte.startCell(x, z);
       const soil = darker(scene.soil, night ? 0.2 : 0.05);
@@ -121,9 +108,7 @@ export const lowPoly: Builder = {
     for (const { x, z, index } of plan.floor) {
       if (plan.ice.has(index)) {
         ice.startCell(x, z);
-        // Smooth, but with thin gaps: the player has to count how far a crate will slide.
-        ice.add(box(0.97, 0.1, 0.97), board.ice, { at: [x, -0.055, z], shades: 0.05, rng });
-        if (!goals.has(index)) streaks(ice, board.iceShine, x, z, rng);
+        ice.add(box(1, 0.06, 1), board.ice, { at: [x, -0.045, z] });
         continue;
       }
       matte.startCell(x, z);
@@ -136,6 +121,7 @@ export const lowPoly: Builder = {
         rng,
       });
     }
+    facetIce(plan, theme, ice);
     for (const { x, z } of plan.walls) {
       matte.startCell(x, z);
       matte.add(box(1.05, WALL_HEIGHT + 0.04, 1.05, 2), vary(board.wall, rng, 0.05, 0.05), {

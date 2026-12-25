@@ -4,6 +4,7 @@ import { WORKER, type Theme } from '../theme.ts';
 import type { Builder } from './builder.ts';
 import { carve, type Solid } from './carve.ts';
 import { blend, darker, vary } from './colors.ts';
+import { cubeIce } from './ice.ts';
 import type { Cell } from './plan.ts';
 import { Voxels, type Sculpture } from './sculpture.ts';
 import { CRATE_SIZE, GOAL_REACH } from './view.ts';
@@ -71,8 +72,6 @@ export const voxel: Builder = {
     const night = colorScheme === 'dark';
     // Grid lines run through the middle of a cube, so cells share one set of coordinates.
     const cubes = new Voxels(CUBE);
-    const frozen = new Voxels(CUBE);
-    const goals = new Set(plan.goals.map((goal) => goal.index));
     const at = (cell: Cell, x: number, z: number): [number, number] => [
       cell.x / CUBE + x,
       cell.z / CUBE + z,
@@ -91,16 +90,10 @@ export const voxel: Builder = {
       }
     }
     for (const cell of plan.floor) {
+      if (plan.ice.has(cell.index)) continue;
       for (const x of SPAN) {
         for (const z of SPAN) {
           const [cx, cz] = at(cell, x, z);
-          if (plan.ice.has(cell.index)) {
-            // Slanted streaks of light that run on from cell to cell.
-            const shine = !goals.has(cell.index) && Math.round(cx + cz) % 7 === 0;
-            const plain = vary(board.ice, rng, 0.02);
-            frozen.set(cx, -0.5, cz, shine && rng.next() < 0.6 ? board.iceShine : plain);
-            continue;
-          }
           cubes.set(cx, -0.5, cz, vary(floor, rng, 0.03, 0.012));
         }
       }
@@ -123,28 +116,26 @@ export const voxel: Builder = {
       }
     }
     const shift = [(plan.width - 1) / 2, (plan.height - 1) / 2] as const;
-    cubes.cellOf = frozen.cellOf = (x, z) => [
-      Math.round(x + shift[0]) - shift[0],
-      Math.round(z + shift[1]) - shift[1],
-    ];
+    const cellOf = (x: number, z: number) =>
+      [Math.round(x + shift[0]) - shift[0], Math.round(z + shift[1]) - shift[1]] as const;
+    cubes.cellOf = cellOf;
     cubes.addTo(matte);
-    frozen.addTo(ice);
+    cubeIce(plan, theme, ice, cellOf);
 
     // Joints lie exactly between two cells. A row of dark cubes would belong to one of them,
     // and a goal in the middle of a cell would look off center.
-    const inside = new Set(plan.floor.map((cell) => cell.index));
+    const solid = new Set(plan.floor.map((c) => c.index).filter((i) => !plan.ice.has(i)));
     for (const cell of plan.floor) {
-      const frozenHere = plan.ice.has(cell.index);
-      const to = frozenHere ? ice : matte;
-      const color = frozenHere ? vary(board.ice, rng, 0, -0.07) : vary(floor, rng, 0, -0.03);
-      to.startCell(cell.x, cell.z);
+      if (!solid.has(cell.index)) continue;
+      const color = vary(floor, rng, 0, -0.03);
+      matte.startCell(cell.x, cell.z);
       const joint = (width: number, depth: number, dx: number, dz: number) =>
-        to.add(new PlaneGeometry(width, depth), color, {
+        matte.add(new PlaneGeometry(width, depth), color, {
           at: [cell.x + dx, JOINT_HEIGHT, cell.z + dz],
           rotate: [-Math.PI / 2, 0, 0],
         });
-      if (inside.has(cell.index - 1)) joint(JOINT, 1, -0.5, 0);
-      if (inside.has(cell.index - plan.width)) joint(1, JOINT, 0, -0.5);
+      if (solid.has(cell.index - 1)) joint(JOINT, 1, -0.5, 0);
+      if (solid.has(cell.index - plan.width)) joint(1, JOINT, 0, -0.5);
     }
 
     for (const { x, z } of plan.goals) {
@@ -169,7 +160,7 @@ export const voxel: Builder = {
   crate({ board }, done, out) {
     const rng = createRng(done ? 61 : 60);
     const wood = done ? board.crateDone : board.crate;
-    const panel = blend(wood, done ? board.crateDoneEdge : board.crateEdge, 0.6);
+    const panel = blend(wood, done ? board.crateDoneEdge : board.crateEdge, 0.42);
     const count = 9;
     const size = CRATE_SIZE / count;
     const last = count - 1;

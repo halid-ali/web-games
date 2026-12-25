@@ -89,8 +89,8 @@ export const THEMES = {
     colorScheme: 'dark',
     board: {
       floor: '#252b34',
-      ice: '#5d7f9f',
-      iceShine: '#c4dcee',
+      ice: '#357199',
+      iceShine: '#c4e4fb',
       wall: '#4d5868',
       mortar: '#39424f',
       goal: '#3fd0e0',
@@ -140,8 +140,8 @@ export const THEMES = {
     colorScheme: 'dark',
     board: {
       floor: '#3a2c23',
-      ice: '#56798f',
-      iceShine: '#bdd6e2',
+      ice: '#22648f',
+      iceShine: '#bfe2ff',
       wall: '#b8684c',
       mortar: '#8c4a33',
       goal: '#5cc8b8',
@@ -242,8 +242,8 @@ export const THEMES = {
     colorScheme: 'dark',
     board: {
       floor: '#234038',
-      ice: '#4c7d8f',
-      iceShine: '#bfe0e6',
+      ice: '#17526c',
+      iceShine: '#bfe6fa',
       wall: '#8c9a8f',
       mortar: '#6b7a70',
       goal: '#e6c35c',
