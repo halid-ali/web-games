@@ -72,3 +72,4 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | Çevrenin çizimi | Yalnızca bulanık; boya kalemi; suluboya; çocuk çizimi | **Pastel.** Yumuşak ve elle yapılmış duruyor. Bedeli: küçük eşyalar zor tanınıyor | #32 |
 | Resmin koyuluğu | Temaya göre ayrı (%10–65) | **Her temada %65.** Tahta en net böyle ayrılıyor. Koyu temaların resmi telefonda zor seçilebilir, iPhone'da denendikten sonra yeniden bakılacak ([açık nokta](/crate-shift/roadmap#cevre)) | #32 |
 | Depo'nun duvarları | Kameraya bakan duvarı gizlenen büyük bir salon | **Duvarsız, geniş bir depo.** Diğer temalar gibi açık, dönerken hiçbir şey gizlenmiyor | #32 |
+| Tahta dönerken manzara | Tahtayla birlikte dönmek (#32); gölge dahil her şeyin durması | **Manzara durur, yalnızca tahtanın gölgesi döner.** Dönen manzara gözü bulmacadan çekiyordu. Tahtanın havada durduğunu gölge anlatıyor, dursaydı şekli tahtaya uymazdı. Bedeli: resim dönerken yine her karede çiziliyor | #36 |

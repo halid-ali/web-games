@@ -6,6 +6,7 @@ import {
   Color,
   Fog,
   Group,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
@@ -212,6 +213,8 @@ export class Land {
   private readonly used: { dispose(): void }[] = [];
   private readonly soft: Texture = this.keep(spot());
   private readonly place: Place;
+  /** From the world to what the camera of the picture sees. */
+  private readonly front = new Matrix4();
 
   constructor(
     id: PlaceId,
@@ -219,6 +222,7 @@ export class Land {
     style: StyleId,
   ) {
     this.place = PLACES[id](plan);
+    this.air.matrixAutoUpdate = false;
     this.fog = new Fog(this.place.haze);
     const { matte, glow } = buildLand(this.place, plan, style);
     const ground = new Mesh(
@@ -241,22 +245,32 @@ export class Land {
 
   /**
    * Puts the place below a board that floats this high. The ground moves away along the line of
-   * sight, so what lies behind the board stays in the middle of the picture.
+   * sight, so what lies behind the board stays in the middle of the picture. The camera has to
+   * look from the front.
    */
-  sink(camera: Camera, spin: number, lift: number): void {
+  sink(camera: Camera, lift: number): void {
     const away = camera.position.length();
     const further = lift / Math.sin(ANGLE);
     const back = lift / Math.tan(ANGLE);
     const scale = 1 + (further / away) * REGROW;
-    for (const part of [this.root, this.air]) {
-      part.position.set(-Math.sin(spin) * back, -lift, -Math.cos(spin) * back);
-      part.scale.setScalar(scale);
-      part.updateMatrixWorld(true);
-    }
+    this.root.position.set(0, -lift, -back);
+    this.root.scale.setScalar(scale);
+    this.root.updateMatrixWorld(true);
+    this.front.copy(camera.matrixWorld).invert();
+    this.follow(camera);
     const size = Math.max(this.plan.width, this.plan.height) * scale;
     const { sight } = this.place;
     this.fog.near = away + further + size * 0.35 * sight;
     this.fog.far = away + further + (size * 1.15 + 5 * scale) * sight;
+  }
+
+  /**
+   * Moves the small lights along with the camera, so they stay on their spot of the picture. The
+   * player turns the board by moving the camera around it.
+   */
+  follow(camera: Camera): void {
+    this.air.matrix.multiplyMatrices(camera.matrixWorld, this.front).multiply(this.root.matrix);
+    this.air.updateMatrixWorld(true);
   }
 
   dispose(): void {

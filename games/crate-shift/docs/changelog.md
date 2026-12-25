@@ -8,6 +8,11 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 25 Aralık · PR #36 · Duran manzara
+
+- **Manzara artık dönmüyor:** Tahta döndürülünce arkadaki resim yerinde kalıyor, yalnızca tahtanın gölgesi tahtayla birlikte dönüyor. Göz bulmacada kalıyor.
+- Toz, tohumlar, ateş böcekleri ve göletteki yıldızlar da resimdeki yerlerinde duruyor.
+
 ### 25 Aralık · PR #35 · Yosunlu orman
 
 - **Orman'ın çevresi var:** Tahta artık eski bir ormanın üstünde asılı duruyor. Aşağıda çamlar, devrilmiş kütükler, yosunlu kayalar ve kırmızı mantarlar var. Çevresinde ateş böcekleri yanıp sönüyor. Böylece dört temanın da kendi yeri oldu.
