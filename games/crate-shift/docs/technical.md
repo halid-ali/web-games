@@ -39,6 +39,7 @@ games/crate-shift/
    │  ├─ effects.ts                toz, kıvılcım, halka, ipucu oku
    │  ├─ swing.ts                  döndürülen tahtanın öne dönüşü
    │  ├─ trail.ts                  gösterilmeyi bekleyen adımlar
+   │  ├─ gait.ts                   ustanın ayakları ve yere bastıkları an
    │  ├─ view.ts                   kamera ve dokunulan kareyi bulma
    │  ├─ plan.ts, sculpture.ts     hücrelerin yeri, şekilleri tek modelde birleştirme
    │  └─ preview.ts                stil seçicideki resimler
@@ -189,9 +190,10 @@ flowchart LR
 - **Ölçü:** Bir kare bir birimdir, tahta sahnenin ortasındadır.
 - **Modeller kodla kurulur**, dosya yoktur. `Sculpture` yüzlerce küçük renkli şekli tek modelde birleştirir. Böylece bir bölüm, gölgeler dahil, yaklaşık 40 çizim çağrısıyla çizilir. `Voxels` iki küp arasında kalan, hiç görünmeyecek yüzleri atlar.
 - **Voxel usta** elle dizilmez. `carve` top, tüp ve kutuları tek bir ızgarada küplere çevirir: yuvarlak yerler yuvarlak kalır, bütün kenarlar hizalanır. Usta yaklaşık 8.300 üçgendir ve bilgisayarda 20 ms'de kurulur.
-- **Durum önde, görüntü arkada:** Sayaçlar ve sesler hamleyi hemen gösterir. Görüntü, `Trail` içinde bekleyen adımları sırayla oynatır; adım birikirse hızlanır. Girdi bu yüzden hiç beklemez, usta da her kareden geçer.
+- **Durum önde, görüntü arkada:** Sayaçlar ve seslerin çoğu hamleyi hemen gösterir. Adım sesi görüntüyü izler. Görüntü, `Trail` içinde bekleyen adımları sırayla oynatır; adım birikirse hızlanır. Girdi bu yüzden hiç beklemez, usta da her kareden geçer.
 - **Kayma** tek bir adımdır. `shares` adımın ne kadarında ustanın, ne kadarında yalnız kasanın ilerlediğini hesaplar.
 - **Usta:** Her eklem bir gruptur. Eklemlerin yeri stile göre değişir ve modelin yanında durur (`rig`), hareketler ortaktır. `pose` o anki açıları yürüme ve itme ağırlıklarından hesaplar. Ağırlıklar yumuşak değiştiği için hareketler birbirine karışır, tek tek adımlar akıcı bir yürüyüşe dönüşür.
+- **Ayaklar:** `Gait` bacakların durumunu gidilen yoldan hesaplar: kare başına bir adım, ama en hızlı 100 ms'de bir. Ayak karenin ortasında yere basar, `onFootstep` bunu bildirir ve adım sesi o anda çalar ([C19](/crate-shift/issues#c19)). İtme ve geri almada adım sesi yoktur, onların kendi sesi var.
 - **Zafer dalgası** ekran kartında hesaplanır: zemin tek büyük model olduğu için parçaları JavaScript'ten oynatılamaz.
 - **Bölüm açılışı** da ekran kartında hesaplanır. Zemindeki her köşe hangi kareye ait olduğunu bilir (`cell`), kareler ustadan uzaklıklarına göre sırayla büyür. Gölgeler aynı hareketi `customDepthMaterial` ile yapar. İlk hamle `endIntro` ile her şeyi yerine koyar.
 - **Kamera:** `View` her ekran oranında ve her yönde bütün tahtayı sığdıran uzaklığı arar. Ön görünüş hemen, diğer yönler (15 derecede bir) ilk gerektiğinde hesaplanır, aradakiler karıştırılır. Çizim alanı pencere kadar geniştir ki tahtanın yanındaki bütün boşluk dönüşe yarasın, tahta ise en fazla 696 piksel genişler.
@@ -231,7 +233,7 @@ flowchart LR
 - **Trackpad**'de iki parmakla kaydırma `wheel` olayı olarak gelir ve bittiği bildirilmez. Bütün oyun ekranında dinlenir, yani imleç bir butonun üstündeyken de çalışır. Bu yüzden tahta, oyuncu pusulaya basana, hamle yapana ya da bir kareye tıklayana kadar dönük kalır (`endLook`). Tıklanan kare, dönük tahtada görünen karedir. Parmaklar kalktıktan sonra akmaya devam eden kaydırma yeni bir dönüş başlatmaz. Dönüş sürerken ya da tahta dönükken basmak adım attırmaz ve dönüşü bitirmez, çünkü trackpad duran bir parmağı tık sanabilir ([C17](/crate-shift/issues#c17)). İki parmakla tıklamak sağ tıktır: tahtada menü açılmaz, yoksa sürüklemenin bittiği duyulmaz.
 - **Dokunma:** En fazla 12 piksel oynayan ve 500 ms'den kısa süren basış dokunmadır. 12 ile 24 piksel arası yarım kalmış kaydırma sayılır ve yok sayılır.
 - **Dokunuşun anlamı** `planTap` ile bulunur (saf ve test edilmiş): boş kare yürüyüş, yandaki kasa tek itme, gerisi "ulaşılamaz".
-- **Yürüyüş** zamanlayıcıyla adım adım ilerler. Toplam süre yaklaşık 800 ms, adım başına en az 75, en fazla 150 ms. Her yeni komut zamanlayıcıyı iptal eder.
+- **Yürüyüş** zamanlayıcıyla adım adım ilerler. Toplam süre yaklaşık 1100 ms, adım başına en az 120, en fazla 180 ms. Her yeni komut zamanlayıcıyı iptal eder.
 - **Klavye:** Ok tuşları ve WASD hareket, Z / U / Backspace geri al, R baştan, H ipucu. WASD tuşun yerine (`code`), diğer harfler üzerinde yazana (`key`) göre okunur ([C18](/crate-shift/issues#c18)).
 - **Navigasyon:** Bölüm açılınca `history.pushState` ile bir geçmiş kaydı eklenir. Geri tuşu (`popstate`) bölüm listesini açar.
 
@@ -312,4 +314,5 @@ flowchart LR
 | `render/carve.test.ts` | Küplerin sayısı, iki yanın eşitliği, kesme ve boyama |
 | `render/swing.test.ts` | Öne dönüşün süresi, taşmaması, hamlelerin ne kadar bekleyeceği |
 | `render/trail.test.ts` | Adım süresi, kaymada usta ile kasanın payı, birikince hızlanma, sırayla her kareden geçme |
+| `render/gait.test.ts` | Kare başına bir adım, hızlı giderken eşit ritim, her yürüyüşün aynı başlaması, ayakların sırayla değişmesi |
 | `render/models.test.ts` | İki stil ve dört temada kasa ve usta modelleri, her hareketin geçerli olması, iterken ellerin dört yönde de kasaya değmesi, her bölümde üçgen sayısı sınırı ve parlamanın altında kalan zemin |

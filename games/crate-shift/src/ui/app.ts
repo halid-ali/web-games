@@ -1,5 +1,5 @@
 import type { Platform } from '@web-games/core';
-import { cuesFor } from '../audio/game-sounds.ts';
+import { cuesFor, footstepCue } from '../audio/game-sounds.ts';
 import { SOUND_SET_IDS, soundMakers, type SoundSetId } from '../audio/sound-sets.ts';
 import { SAMPLE_RATE, type Samples } from '../audio/synth.ts';
 import {
@@ -161,6 +161,7 @@ export class App {
   private musicWorker: Worker | null = null;
   private readonly musicReady = new Set<SoundSetId>();
   private actionCount = 0;
+  private footsteps = 0;
   private lastBump = 0;
   /** Timer of the walk the player is on, 0 when standing. */
   private walkTimer = 0;
@@ -688,6 +689,10 @@ export class App {
       if (!this.board) {
         this.board = new BoardView(this.boardEl, this.settings.theme, this.settings.style);
         this.board.onTurn = (angle) => this.turnCompass(angle);
+        this.board.onFootstep = () => {
+          const { id, ...options } = footstepCue(this.footsteps++);
+          this.platform.audio.play(id, options);
+        };
       }
     } catch {
       this.boardEl.textContent = this.t.noGraphics;
@@ -727,15 +732,13 @@ export class App {
   private walk(path: readonly Direction[]): void {
     this.stopWalk();
     const pace = Math.min(WALK_MS, Math.max(SHORTEST_STEP_MS, LONG_WALK_MS / path.length));
-    // Every footstep of a quick walk would run together into a rattle.
-    const quick = pace < WALK_MS * 0.75;
     const wait = this.board?.wait ?? 0;
     const started = performance.now() + wait;
     const step = (i: number) => {
       this.walkTimer = 0;
       const dir = path[i];
       if (!dir) return;
-      this.apply({ type: 'move', dir, joined: i > 0 }, { pace, quiet: quick && i % 2 === 1 });
+      this.apply({ type: 'move', dir, joined: i > 0 }, pace);
       // Timed from the start, so late timers do not add up on a long walk.
       const next = started + (i + 1) * pace - performance.now();
       if (path[i + 1]) this.walkTimer = window.setTimeout(step, Math.max(0, next), i + 1);
@@ -790,8 +793,8 @@ export class App {
     this.hintLine.classList.remove('active');
   }
 
-  /** `quiet` leaves out the sound, for every other step of a quick walk. */
-  private apply(action: Action, walk?: { pace: number; quiet: boolean }): void {
+  /** `pace` is the time per step inside a longer walk. */
+  private apply(action: Action, pace?: number): void {
     const before = this.game;
     if (!before || !this.playing) return;
     const after = reduce(before, action);
@@ -809,8 +812,8 @@ export class App {
       this.clearHint();
     }
     this.game = after;
-    this.board?.sync(after, events, walk?.pace);
-    if (!walk?.quiet) this.react(events);
+    this.board?.sync(after, events, pace);
+    this.react(events);
     this.updateStats();
     if (events.some((e) => e.type === 'solved')) void this.onSolved(after);
   }

@@ -4,11 +4,12 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 
 <StatGrid :items="[
   { label: 'Açık', value: 1, icon: 'alert-circle', tone: 'warning' },
-  { label: 'Çözüldü', value: 17, icon: 'circle-check', tone: 'tip' },
+  { label: 'Çözüldü', value: 18, icon: 'circle-check', tone: 'tip' },
 ]" />
 
 | No | Sorun | Kaynak | Önem | Durum |
 | --- | --- | --- | --- | --- |
+| [C19](#c19) | Uzun yürüyüşte adım sesi adıma uymuyor | Kullanıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #27 |
 | [C18](#c18) | Almanca klavyede geri alma Y'ye düşüyor | Kullanıcı | Düşük | <Badge type="tip">Çözüldü</Badge> PR #26 |
 | [C17](#c17) | Trackpad ile dönüş yarıda kesiliyor | Kullanıcı (Mac) | Orta | <Badge type="tip">Çözüldü</Badge> PR #25 |
 | [C16](#c16) | CI, 100 bölümle süre sınırına takılıyor | CI | Orta | <Badge type="tip">Çözüldü</Badge> PR #20 |
@@ -27,6 +28,19 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 | [C3](#c3) | Test haritasında kutu ve hedef sayısı tutmuyordu | Test | Düşük | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C2](#c2) | İki bölüm baştan çözülemezdi | Çözücü | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C1](#c1) | Bir bölümde oyuncu yoktu | Ayrıştırıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #1 |
+
+## C19 · Uzun yürüyüşte adım sesi adıma uymuyor {#c19}
+
+**Tarih:** 25 Aralık 2026 · **Önem:** Orta · **Durum:** Çözüldü (PR #27)
+
+**Belirti:** Usta düz inerken sesler adımlara uyuyor, farklı satır ve sütunlardan geçen bir rotada uymuyordu.
+
+**Kök neden:** Dönemeç değil, uzunluk. 8 kare ve üzeri yürüyüşte usta hızlanıyordu. Takırtı olmasın diye ses her ikinci karede bir çalıyor, bacaklar ise en hızlı 120 ms'de bir adım atıyordu. 8 karelik yolda 4 ses ve 7 adım vardı. Bölümlerin başlangıç dizilişlerinde 8 karelik düz yol yok, bu yüzden sorun yalnızca dönemeçli yollarda duyuluyordu.
+
+**Çözüm:** Bacakların durumu `Gait` sınıfına taşındı. Ayak yere basınca tahta bunu bildirir (`onFootstep`), ses o anda çalar. Usta dururken başlayan her yürüyüş aynı pozisyondan başlar.
+
+> [!IMPORTANT]
+> **Ders:** Birlikte duyulup görülecek iki şey aynı kaynaktan beslenmeli. Ayrı ayrı hesaplanan iki ritim, biri değişince sessizce ayrılır.
 
 ## C18 · Almanca klavyede geri alma Y'ye düşüyor {#c18}
 

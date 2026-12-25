@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GameEvent } from '../logic/index.ts';
-import { cuesFor } from './game-sounds.ts';
+import { cuesFor, footstepCue } from './game-sounds.ts';
 import { renderMusic } from './music.ts';
 import {
   SOUND_IDS,
@@ -79,9 +79,12 @@ describe('cuesFor', () => {
     expect(landing([push, slide(3), dock(1, 4)])).toBeGreaterThan(landing([push, dock(1, 4)]));
   });
 
-  it('varies repeated steps', () => {
-    const step: GameEvent[] = [{ type: 'step', dir: 'up' }];
-    const cues = [1, 2, 3, 4, 5].map((n) => cuesFor(step, n)[0]!);
+  it('leaves the sound of a step to the feet', () => {
+    expect(ids([{ type: 'step', dir: 'up' }])).toEqual([]);
+  });
+
+  it('varies footsteps', () => {
+    const cues = [1, 2, 3, 4, 5].map(footstepCue);
     expect(new Set(cues.map((c) => c.id)).size).toBe(2);
     expect(new Set(cues.map((c) => c.rate)).size).toBe(5);
   });

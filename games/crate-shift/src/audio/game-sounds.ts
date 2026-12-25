@@ -8,21 +8,28 @@ export interface Cue extends PlayOptions {
 }
 
 /**
- * Sounds for the events of one action. `count` is any number that grows with each action;
- * it varies the small sounds, because the same click over and over gets tiring.
+ * Five slightly different speeds, about 3% apart. `count` is any number that grows with each
+ * sound: the same click over and over gets tiring.
  */
+const varied = (count: number) => 0.94 + ((count * 2) % 5) * 0.03;
+
+/** The sound of one foot. It follows the picture and not the moves, so it is no event. */
+export function footstepCue(count: number): Cue {
+  return { id: count % 2 ? 'step1' : 'step2', rate: varied(count) };
+}
+
+/** Sounds for the events of one action. `count` grows with each action. */
 export function cuesFor(events: readonly GameEvent[], count: number): Cue[] {
   const solved = events.some((e) => e.type === 'solved');
   const docks = events.some((e) => e.type === 'dock');
   const slide = events.find((e) => e.type === 'slide')?.cells ?? 0;
   // The sound of a landing starts just before the crate stops.
   const landing = (PUSH_MS * 0.9 + slide * SLIDE_MS) / 1000;
-  // Five slightly different speeds, about 3% apart.
-  const rate = 0.94 + ((count * 2) % 5) * 0.03;
+  const rate = varied(count);
   return events.flatMap((event): Cue[] => {
     switch (event.type) {
       case 'step':
-        return [{ id: count % 2 ? 'step1' : 'step2', rate }];
+        return [];
       case 'push':
         return [{ id: 'push', rate }];
       case 'slide':
