@@ -27,7 +27,7 @@ Mor tema ilk taslaklardan seçilmişti (B stili). Oynandıktan sonra beğenilmed
 1. ~~Renkler tek bir yerde toplanacak~~ Yapıldı (PR #7): bütün renkler `src/theme.ts` içinde ([C11](/crate-shift/issues#c11)).
 2. ~~3–4 renk teması taslağı~~ Yapıldı: dört taslak hazırlandı, dördü de beğenildi. Oyuncu seçiyor, varsayılan Gece (PR #8).
 3. ~~Kasa ve duvar stilinin piksel adamla uyumu~~ Yapıldı (PR #9): iki çizim stili, Vektör (varsayılan) ve Yarı piksel. PR #15'te yerlerini Low-poly ve Voxel aldı.
-4. **Temalar gerçek mekânlara dönüşüyor.** Depo tuğla duvarlarını (PR #30) ve çevresini (PR #32), Gece kampını (PR #33), Gündüz çayırını (PR #34) aldı. Sırada Orman var. Ayrıntılar: [Çizilmiş çevre](#cevre).
+4. ~~Temalar gerçek mekânlara dönüşecek~~ Yapıldı: Depo tuğla duvarlarını (PR #30) ve çevresini (PR #32), Gece kampını (PR #33), Gündüz çayırını (PR #34), Orman kendi ormanını (PR #35) aldı. Ayrıntılar: [Çizilmiş çevre](#cevre).
 
 ## Çizilmiş çevre {#cevre}
 
@@ -38,7 +38,7 @@ Tahta bir yerin üstünde asılı duruyor, o yer pastel bir resim olarak çizili
 | 1 | Depo | Duvarsız, raflı geniş depo | Ortak altyapı | <Badge type="tip">Tamam</Badge> PR #32 |
 | 2 | Gece | Orman açıklığında kamp: çadırlar, ateş, göle yansıyan ay | Kristaller yerine çevresini aydınlatan fenerler, kırmızı gömlek | <Badge type="tip">Tamam</Badge> PR #33 |
 | 3 | Gündüz | Nehirli çayır | Hedefteki kasa fosforlu yeşil, hedef daha canlı, yazıların arkasına panel | <Badge type="tip">Tamam</Badge> PR #34 |
-| 4 | Orman | Kütükler ve mantarlar arasında çam ormanı | Yosunlu duvarlar, kırmızı kasa | <Badge type="info">Sırada</Badge> |
+| 4 | Orman | Kütükler ve mantarlar arasında çam ormanı | Yosunlu duvarlar, kırmızı kasa | <Badge type="tip">Tamam</Badge> PR #35 |
 
 **Açık noktalar**
 
@@ -51,15 +51,11 @@ Tahta bir yerin üstünde asılı duruyor, o yer pastel bir resim olarak çizili
 
 | Sıra | Öneri | Durum |
 | --- | --- | --- |
-| 1 | **Renk hatalarını düzeltmek:** Hedef rengi yalnızca hedefe ait olsun, kasa her temada duvardan ayrılsın | <Badge type="warning">Sürüyor</Badge> Kasa ve duvar tamam (PR #30). Hedef rengi her temada çevresiyle birlikte ([sıra](#cevre)) |
-| 2 | **Temaları gerçek yerlere çevirmek** | <Badge type="warning">Sürüyor</Badge> Depo (PR #30, #32), Gece (PR #33) ve Gündüz (PR #34) tamam, Orman [sırada](#cevre) |
+| 1 | **Renk hatalarını düzeltmek:** Hedef rengi yalnızca hedefe ait olsun, kasa her temada duvardan ayrılsın | <Badge type="tip">Tamam</Badge> Kasa ve duvar PR #30, hedef rengi PR #33, #34 ve #35 |
+| 2 | **Temaları gerçek yerlere çevirmek** | <Badge type="tip">Tamam</Badge> Depo (PR #30, #32), Gece (PR #33), Gündüz (PR #34), Orman (PR #35). [Açık noktalar](#cevre) iPhone testini bekliyor |
 | 3 | **Temaları bölüm gruplarına bağlamak:** Oyuncu ilerledikçe yeni bir yere varır, Buzhane kendi buz temasını alır. Elle seçmek yine mümkün | <Badge type="info">Öneri</Badge> |
 | 4 | **Açılış ekranı:** 3D sahnede madenci, logo ve "Devam" butonu | <Badge type="info">Öneri</Badge> |
 | 5 | **Sunumu toparlamak:** 3D tema resimleri, karakterli bir başlık yazısı, sonuç panelinde sevinen madenci | <Badge type="info">Öneri</Badge> |
-
-**Renklerden kalanlar**
-
-- **Orman:** Kasanın hedefe oturması en az burada belli oluyor.
 
 **Mekân fikirleri**
 

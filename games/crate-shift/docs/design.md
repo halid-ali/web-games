@@ -11,9 +11,9 @@ Oyuncu dört tema arasından seçer. Varsayılan **Gece**. Seçim, bölüm liste
 | Vurgu | <span class="swatch" style="--c:#ff9f43"></span> `#ff9f43` | <span class="swatch" style="--c:#f0b64a"></span> `#f0b64a` | <span class="swatch" style="--c:#237558"></span> `#237558` | <span class="swatch" style="--c:#e6c35c"></span> `#e6c35c` |
 | Zemin | <span class="swatch" style="--c:#252b34"></span> `#252b34` | <span class="swatch" style="--c:#6d6a66"></span> `#6d6a66` | <span class="swatch" style="--c:#e8dfd0"></span> `#e8dfd0` | <span class="swatch" style="--c:#234038"></span> `#234038` |
 | Buz | <span class="swatch" style="--c:#357199"></span> `#357199` | <span class="swatch" style="--c:#4f86ad"></span> `#4f86ad` | <span class="swatch" style="--c:#9fcbe6"></span> `#9fcbe6` | <span class="swatch" style="--c:#17526c"></span> `#17526c` |
-| Duvar | <span class="swatch" style="--c:#4d5868"></span> `#4d5868` | <span class="swatch" style="--c:#6c3129"></span> `#6c3129` | <span class="swatch" style="--c:#8f8578"></span> `#8f8578` | <span class="swatch" style="--c:#8c9a8f"></span> `#8c9a8f` |
+| Duvar | <span class="swatch" style="--c:#4d5868"></span> `#4d5868` | <span class="swatch" style="--c:#6c3129"></span> `#6c3129` | <span class="swatch" style="--c:#8f8578"></span> `#8f8578` | <span class="swatch" style="--c:#87927f"></span> `#87927f` |
 | Hedef | <span class="swatch" style="--c:#3fd0e0"></span> `#3fd0e0` | <span class="swatch" style="--c:#4fe0cf"></span> `#4fe0cf` | <span class="swatch" style="--c:#00804a"></span> `#00804a` | <span class="swatch" style="--c:#e6c35c"></span> `#e6c35c` |
-| Kasa | <span class="swatch" style="--c:#ff9f43"></span> `#ff9f43` | <span class="swatch" style="--c:#f0b64a"></span> `#f0b64a` | <span class="swatch" style="--c:#ef7d5f"></span> `#ef7d5f` | <span class="swatch" style="--c:#c98b5a"></span> `#c98b5a` |
+| Kasa | <span class="swatch" style="--c:#ff9f43"></span> `#ff9f43` | <span class="swatch" style="--c:#f0b64a"></span> `#f0b64a` | <span class="swatch" style="--c:#ef7d5f"></span> `#ef7d5f` | <span class="swatch" style="--c:#e96a6c"></span> `#e96a6c` |
 | Hedefteki kasa | <span class="swatch" style="--c:#a6f0f7"></span> `#a6f0f7` | <span class="swatch" style="--c:#b9f6ed"></span> `#b9f6ed` | <span class="swatch" style="--c:#6dff9c"></span> `#6dff9c` | <span class="swatch" style="--c:#e6c35c"></span> `#e6c35c` |
 | Oyuncu | <span class="swatch" style="--c:#f5f7fa"></span> `#f5f7fa` | <span class="swatch" style="--c:#f7e4cc"></span> `#f7e4cc` | <span class="swatch" style="--c:#2d4b73"></span> `#2d4b73` | <span class="swatch" style="--c:#f2e8d5"></span> `#f2e8d5` |
 
@@ -33,7 +33,7 @@ Oyuncu iki stil arasından seçer. Stil renk temasından bağımsızdır.
 | Hedef | Dört köşe ve ortada baklava | Dört köşe ve ortada artı, küplerden |
 | Usta | Az yüzeyli figür | Aynı yuvarlak figür, 0,034 birimlik ince küplerden |
 
-Duvarların üstündeki süsler temaya göre değişir: Gece'de fener, küçük çam ve baykuş, Depo'da varil ve çuval, Gündüz'de çalı, ot ve birkaç çiçek, Orman'da çam. Süsler sadece arkasında oynanan kare olmayan duvarlara konur, hiçbir şeyi örtmez.
+Duvarların üstündeki süsler temaya göre değişir: Gece'de fener, küçük çam ve baykuş, Depo'da varil ve çuval, Gündüz'de çalı, ot ve birkaç çiçek, Orman'da mantar, eğrelti otu ve kütük. Süsler sadece arkasında oynanan kare olmayan duvarlara konur, hiçbir şeyi örtmez.
 
 Buz, bütün kareleri üstünde tek bir yüzeydir. Derin yerleri koyu, bulutlu yerleri ve üstüne düşen ışık açıktır, kenarında kırağı vardır. Kareler arasında yalnızca ince bir çizgi durur: oyuncu, kasanın nereye kadar kayacağını sayabilmeli.
 
@@ -63,7 +63,7 @@ Bir yeri olan temada tahta, o yerin 19 kasa boyu üstünde asılı durur. Çevre
 | --- | --- |
 | Resim, tahtanın kamerasıyla çekilir | Manzara karşıdan, tahta yukarıdan görününce ikisi birbirine ait durmuyor |
 | Soluk, bulanık ve %65 koyu | Keskin ve parlak olan tek şey tahta |
-| Yer başına tek, küçük bir hareket | Göz hareketi istemeden izler. Depo'da lambaların altında toz uçuşur, Gece'de göletteki yıldızlar göz kırpar, Gündüz'de tohumlar uçuşur |
+| Yer başına tek, küçük bir hareket | Göz hareketi istemeden izler. Depo'da lambaların altında toz uçuşur, Gece'de göletteki yıldızlar göz kırpar, Gündüz'de tohumlar uçuşur, Orman'da ateş böcekleri yanıp söner |
 | Tahtanın gölgesi resmin parçasıdır | Yüksekliği en iyi o anlatır. Gerçekte ekrandan çıkardı, görünür alanda tutulur |
 | Çevrede kasaya benzeyen eşya yoktur | Oyuncu onu oyunun kasası sanabilir |
 
@@ -74,6 +74,8 @@ Gece'de çevre bir orman açıklığıdır: iki çadır, kamp ateşi, devrilmiş
 Gündüz'de çevre bir çayırdır: tahtanın arkasından ve solundan kıvrılan bir nehir, üstünde ahşap bir köprü, meşeler, çalılar ve birkaç papatya. Duvarların üstünü yer yer çimen bürür. Bütün yeşiller sarıya çalar, çünkü hedef de yeşildir ve ona benzeyen bir şey olmamalı.
 
 Açık temanın yazıları koyudur, resim ise her temada koyu. Bu yüzden açık temada başlık, hamle sayısı ve ipucu bir panelin üstünde durur. Panel olmadan kontrast 1.5–1.8'e düşüyordu, gereken 4.5.
+
+Orman'da çevre eski bir çam ormanıdır: devrilmiş kütükler, yosunlu kayalar, eğrelti otları ve kırmızı mantarlar. Ağaçların arasından yer yer güneş sızar. Duvarların çoğunu yosun kaplar. Kasa, yeşilin karşıtı olan kırmızıdır, bu yüzden duvarlardaki mantarlar kahverengidir.
 
 ### Usta
 
@@ -127,7 +129,7 @@ Efektler temanın kendi renklerini kullanır: kıvılcım ve halka hedef rengind
 | Gece | Parıldayan yıldızlar, dokuz saniyede bir kayan yıldız. Yalnızca bölüm listesinde |
 | Depo | Hangarın çatı kirişleri, kemerli pencereler ve düşen ışık, uçuşan toz. Yalnızca bölüm listesinde, bölümde [çevre](#cevre) örter |
 | Gündüz | Sıcak güneş ışığı, süzülen bulut gölgeleri. Yalnızca bölüm listesinde |
-| Orman | Ağaç silüetleri, yanıp sönen ateş böcekleri |
+| Orman | Ağaç silüetleri, yanıp sönen ateş böcekleri. Yalnızca bölüm listesinde |
 
 Hepsi yavaş ve sönüktür, tahtayla yarışmaz. Üstündeki yazılar gökyüzünün hem üst hem alt rengiyle kontrast testinden geçer. "Hareketi azalt" açıksa arka plan durur, bölüm açılışı oynatılmaz.
 

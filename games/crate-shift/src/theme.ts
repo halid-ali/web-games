@@ -29,11 +29,11 @@ export interface BoardColors {
   readonly playerShirt: string;
 }
 
-export type Decor = 'lanterns' | 'barrels' | 'flowers' | 'pines';
+export type Decor = 'lanterns' | 'barrels' | 'flowers' | 'undergrowth';
 /** What the walls are made of. Brick walls come with goods from the depot. */
 export type Walls = 'rock' | 'brick';
 /** A place drawn around and far below the board (render/place/). */
-export type PlaceId = 'depot' | 'camp' | 'meadow';
+export type PlaceId = 'depot' | 'camp' | 'meadow' | 'forest';
 
 export interface SceneColors {
   /** The lamp or sun: color and strength. */
@@ -257,11 +257,11 @@ export const THEMES = {
       floor: '#234038',
       ice: '#17526c',
       iceShine: '#bfe6fa',
-      wall: '#8c9a8f',
+      wall: '#87927f',
       mortar: '#6b7a70',
       goal: '#e6c35c',
-      crate: '#c98b5a',
-      crateEdge: '#5e3a1c',
+      crate: '#e96a6c',
+      crateEdge: '#4a0f1c',
       crateDone: '#e6c35c',
       crateDoneEdge: '#6b5410',
       playerSkin: '#f2e8d5',
@@ -275,10 +275,10 @@ export const THEMES = {
       skyPower: 1.45,
       soil: '#5a4630',
       walls: 'rock',
-      place: null,
-      decor: 'pines',
-      decorColors: ['#2f6b4d', '#3a7d58', '#4a9266'],
-      helmet: '#ff9b3d',
+      place: 'forest',
+      decor: 'undergrowth',
+      decorColors: ['#5d9448', '#6f9a48', '#6a9142'],
+      helmet: '#ff8f36',
       denim: '#3d6390',
     },
     backdrop: {
@@ -413,6 +413,30 @@ export const MEADOW = {
   bark: '#6b4a33',
   /** Drifts on the wind. */
   seed: '#ffffff',
+} as const;
+
+/** An old forest, and what grows on the walls above it. */
+export const WOODS = {
+  /** Two shades of the ground, and what it looks like close to the board. */
+  ground: ['#2d4f33', '#3b613a'],
+  worn: '#4d5a3a',
+  haze: '#10201c',
+  /** What comes through between the trees. */
+  sun: '#e8f07a',
+  firefly: '#e9f58a',
+  fir: ['#2f6b4d', '#3a7d58', '#4a9266'],
+  fern: '#5d9448',
+  moss: '#6f9a48',
+  rock: ['#7e887a', '#8c9687'],
+  bark: '#6b4a33',
+  /** Freshly cut wood and the middle of it. */
+  cut: '#d9b98a',
+  core: '#b98f5f',
+  /** Mushrooms: red ones far below, brown ones next to the red crates. */
+  redCaps: ['#c5433a', '#d4574a'],
+  brownCaps: ['#a8693c', '#c08349'],
+  stalk: '#efe3cc',
+  dots: '#fff6e4',
 } as const;
 
 /** The paper and the chalk that the surroundings are drawn with. */
