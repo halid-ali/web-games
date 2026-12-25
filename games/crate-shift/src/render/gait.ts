@@ -1,5 +1,8 @@
-/** Faster feet would only blur, so he takes longer strides instead. */
-export const FASTEST_FOOT_MS = 120;
+/**
+ * Faster feet would only blur, so he takes longer strides instead. A bit below the shortest
+ * step of a walk, which leaves room to catch up after a late picture.
+ */
+export const FASTEST_FOOT_MS = 100;
 
 /** The feet of the worker while he walks, and the moments when one of them lands. */
 export class Gait {

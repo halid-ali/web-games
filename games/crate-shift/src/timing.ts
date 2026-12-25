@@ -1,8 +1,8 @@
 /** Animation times in milliseconds, shared so that sounds land together with the picture. */
-export const WALK_MS = 150;
+export const WALK_MS = 180;
 /** A tapped walk takes about this long in all, but no step is faster than the shortest one. */
-export const LONG_WALK_MS = 800;
-export const SHORTEST_STEP_MS = 75;
+export const LONG_WALK_MS = 1100;
+export const SHORTEST_STEP_MS = 120;
 export const PUSH_MS = 200;
 /** Each further cell a crate slides over ice: faster than he can push. */
 export const SLIDE_MS = 85;
