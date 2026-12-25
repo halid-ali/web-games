@@ -4,11 +4,12 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 
 <StatGrid :items="[
   { label: 'Açık', value: 1, icon: 'alert-circle', tone: 'warning' },
-  { label: 'Çözüldü', value: 16, icon: 'circle-check', tone: 'tip' },
+  { label: 'Çözüldü', value: 17, icon: 'circle-check', tone: 'tip' },
 ]" />
 
 | No | Sorun | Kaynak | Önem | Durum |
 | --- | --- | --- | --- | --- |
+| [C18](#c18) | Almanca klavyede geri alma Y'ye düşüyor | Kullanıcı | Düşük | <Badge type="tip">Çözüldü</Badge> PR #26 |
 | [C17](#c17) | Trackpad ile dönüş yarıda kesiliyor | Kullanıcı (Mac) | Orta | <Badge type="tip">Çözüldü</Badge> PR #25 |
 | [C16](#c16) | CI, 100 bölümle süre sınırına takılıyor | CI | Orta | <Badge type="tip">Çözüldü</Badge> PR #20 |
 | [C15](#c15) | Zor bölümler kolay çözülüyor | Kullanıcı | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #18 |
@@ -26,6 +27,19 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 | [C3](#c3) | Test haritasında kutu ve hedef sayısı tutmuyordu | Test | Düşük | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C2](#c2) | İki bölüm baştan çözülemezdi | Çözücü | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C1](#c1) | Bir bölümde oyuncu yoktu | Ayrıştırıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #1 |
+
+## C18 · Almanca klavyede geri alma Y'ye düşüyor {#c18}
+
+**Tarih:** 25 Aralık 2026 · **Önem:** Düşük · **Durum:** Çözüldü (PR #26)
+
+**Belirti:** Ekrandaki ipucu "Z geri al" diyor, ama Almanca klavyede Z bir şey yapmıyor, Y geri alıyordu.
+
+**Kök neden:** Bütün tuşlar `event.code` ile okunuyordu. Bu değer tuşun üzerindeki harfi değil, US klavyedeki yerini söyler. Almanca klavyede Z ile Y yer değiştirir.
+
+**Çözüm:** WASD yere göre (`code`), Z, U, R ve H harfe göre (`key`) okunuyor. Kiril gibi Latin harfi yazmayan klavyelerde harfler de yere göre okunur. İkisi çakışırsa hareket kazanır: Fransızca klavyede Z, W'nin yerindedir ve yukarı yürütür, geri alma orada U veya Backspace iledir.
+
+> [!IMPORTANT]
+> **Ders:** Parmakların dizilişi önemliyse `code`, ekranda adı yazan bir harfse `key` kullanılmalı.
 
 ## C17 · Trackpad ile dönüş yarıda kesiliyor {#c17}
 

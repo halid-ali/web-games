@@ -1,5 +1,46 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { bindPointer, swipeDirection, type PointerHandlers } from './input.ts';
+import { bindPointer, keyCommand, swipeDirection, type PointerHandlers } from './input.ts';
+
+describe('keyCommand', () => {
+  /** Names what a key does, given its place on a US keyboard and what it types. */
+  const press = (code: string, key: string) => {
+    const command = keyCommand({ code, key });
+    if (!command || command === 'hint') return command;
+    return command.type === 'move' ? command.dir : command.type;
+  };
+
+  it('reads a US keyboard', () => {
+    expect(press('KeyZ', 'z')).toBe('undo');
+    expect(press('KeyU', 'u')).toBe('undo');
+    expect(press('Backspace', 'Backspace')).toBe('undo');
+    expect(press('KeyR', 'r')).toBe('restart');
+    expect(press('KeyH', 'h')).toBe('hint');
+    expect(press('KeyW', 'w')).toBe('up');
+    expect(press('ArrowLeft', 'ArrowLeft')).toBe('left');
+    expect(press('KeyY', 'y')).toBeNull();
+  });
+
+  it('undoes with the printed Z on a German keyboard, not with Y', () => {
+    expect(press('KeyY', 'z')).toBe('undo');
+    expect(press('KeyZ', 'y')).toBeNull();
+  });
+
+  it('keeps moving by place on a French keyboard, where Z is at W', () => {
+    expect(press('KeyW', 'z')).toBe('up');
+    expect(press('KeyA', 'q')).toBe('left');
+    expect(press('KeyZ', 'w')).toBeNull();
+  });
+
+  it('goes by place where the keyboard types no Latin letters', () => {
+    expect(press('KeyZ', 'я')).toBe('undo');
+    expect(press('KeyR', 'к')).toBe('restart');
+    expect(press('KeyH', 'р')).toBe('hint');
+  });
+
+  it('does not mind caps lock', () => {
+    expect(press('KeyY', 'Z')).toBe('undo');
+  });
+});
 
 describe('swipeDirection', () => {
   it('ignores short movements', () => {

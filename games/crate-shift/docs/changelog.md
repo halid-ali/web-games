@@ -8,6 +8,10 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 25 Aralık · PR #26 · Klavye dizilimleri
+
+- **Kısayollar tuşun üzerindeki harfe bakıyor:** Almanca klavyede geri almak için artık Z'ye basılıyor, Y'ye değil ([C18](issues.md#c18)). WASD her klavyede aynı yerde kalıyor.
+
 ### 24 Aralık · PR #25 · Etrafına bak
 
 - **Tahta 360 derece dönüyor:** Telefonda ve trackpad'de iki parmakla kaydırarak, fareyle tahtanın yanındaki boşluğu sürükleyerek. Bırakınca öne geliyor.
