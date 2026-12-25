@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CAMP,
   DEFAULT_THEME,
   DEPOT,
   DRAWING,
@@ -94,6 +95,7 @@ describe('themes', () => {
         ...Object.values(HALL).flatMap((c) =>
           typeof c === 'string' ? c : c.map(([clay]) => clay),
         ),
+        ...Object.values(CAMP).flat(),
         ...Object.values(DEPOT).flat(),
         ...Object.values(DRAWING),
       ]) {

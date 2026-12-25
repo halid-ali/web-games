@@ -1,4 +1,11 @@
-import { DataTexture, LinearFilter, RGBAFormat } from 'three';
+import {
+  AdditiveBlending,
+  DataTexture,
+  LinearFilter,
+  RGBAFormat,
+  SpriteMaterial,
+  type Texture,
+} from 'three';
 
 /** A soft round spot, computed so that no image has to be loaded. */
 export function spot(): DataTexture {
@@ -14,4 +21,19 @@ export function spot(): DataTexture {
   texture.minFilter = LinearFilter;
   texture.needsUpdate = true;
   return texture;
+}
+
+/** Strength of the shine around a lamp. */
+export const LAMP_SHINE = 0.5;
+
+export function shineMaterial(soft: Texture, color: string): SpriteMaterial {
+  return new SpriteMaterial({
+    map: soft,
+    color,
+    opacity: LAMP_SHINE,
+    transparent: true,
+    blending: AdditiveBlending,
+    depthWrite: false,
+    fog: false,
+  });
 }

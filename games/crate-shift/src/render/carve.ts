@@ -12,6 +12,8 @@ export interface Solid {
   readonly kind?: 'ball' | 'box' | 'tube';
   /** Only colors cubes that are there already. */
   readonly paint?: boolean;
+  /** Lit from inside. */
+  readonly glow?: boolean;
   /** Cuts off everything below this height. */
   readonly floor?: number;
   /** Cuts off everything further than this to the left and right. */
@@ -34,8 +36,17 @@ export function carve(
   solids: readonly Solid[],
   { at: origin, scale }: Stand = { at: [0, 0, 0], scale: 1 },
 ): Voxels {
-  const cubes = new Map<string, { at: Triple; color: string }>();
-  for (const { color, at, size, kind = 'ball', paint, floor = -Infinity, width } of solids) {
+  const cubes = new Map<string, { at: Triple; color: string; glow: boolean }>();
+  for (const {
+    color,
+    at,
+    size,
+    kind = 'ball',
+    paint,
+    glow = false,
+    floor = -Infinity,
+    width,
+  } of solids) {
     // A little bigger, or thin parts would slip between the middles of two cubes.
     const [rx, ry, rz] = size.map((s) => s + cube * 0.12) as [number, number, number];
     // Cubes lie to both sides of the middle, never on it, so left and right are the same.
@@ -51,12 +62,14 @@ export function carve(
           if (kind === 'ball' && dx * dx + dy * dy + dz * dz > 1) continue;
           if (kind === 'tube' && dx * dx + dz * dz > 1) continue;
           const key = `${x},${y},${z}`;
-          if (!paint || cubes.has(key)) cubes.set(key, { at: [x, y, z], color });
+          if (!paint || cubes.has(key)) cubes.set(key, { at: [x, y, z], color, glow });
         }
       }
     }
   }
   const voxels = new Voxels(cube * scale, origin);
-  for (const { at, color } of cubes.values()) voxels.set(...at, vary(color, rng, 0.008));
+  for (const { at, color, glow } of cubes.values()) {
+    voxels.set(...at, vary(color, rng, 0.008), glow);
+  }
   return voxels;
 }

@@ -6,6 +6,7 @@ import { carve, type Solid } from './carve.ts';
 import { blend, darker, vary } from './colors.ts';
 import { cubeHall } from './hall-voxel.ts';
 import { cubeIce } from './ice.ts';
+import { hangLanterns } from './lanterns.ts';
 import type { Cell } from './plan.ts';
 import { Voxels, type Sculpture } from './sculpture.ts';
 import { CRATE_SIZE, GOAL_REACH } from './view.ts';
@@ -19,8 +20,8 @@ const UNIT = 0.034;
 const JOINT = 0.035;
 const JOINT_HEIGHT = 0.004;
 
-function decorate({ scene }: Theme, cell: Cell, rng: Rng, matte: Sculpture, glow: Sculpture): void {
-  const [dark, middle, light] = scene.decorColors;
+function decorate({ scene }: Theme, cell: Cell, rng: Rng, matte: Sculpture): void {
+  const [dark, middle] = scene.decorColors;
   const put = (out: Sculpture, size: number, fill: (v: Voxels) => void) => {
     const v = new Voxels(size, [cell.x, 0.4 + size / 2, cell.z]);
     fill(v);
@@ -40,19 +41,6 @@ function decorate({ scene }: Theme, cell: Cell, rng: Rng, matte: Sculpture, glow
             }
           }
         });
-      });
-      return;
-    case 'crystals':
-      put(glow, 0.1, (v) => {
-        for (const [x, z, height] of [
-          [0, 0, 5],
-          [1, 0, 3],
-          [0, 1, 2],
-          [-1, 0, 2],
-          [2, 1, 1],
-        ] as const) {
-          for (let y = 0; y < height; y++) v.set(x, y, z, y === height - 1 ? light : middle);
-        }
       });
       return;
   }
@@ -148,9 +136,9 @@ export const voxel: Builder = {
     }
     for (const cell of rock ? plan.quiet : []) {
       matte.startCell(cell.x, cell.z);
-      glow.startCell(cell.x, cell.z);
-      if (rng.next() < 0.3) decorate(theme, cell, rng, matte, glow);
+      if (rng.next() < 0.3) decorate(theme, cell, rng, matte);
     }
+    if (scene.decor === 'lanterns') hangLanterns(plan, theme, 'voxel', { matte, glow, ice });
   },
 
   crate({ board, scene }, done, out) {

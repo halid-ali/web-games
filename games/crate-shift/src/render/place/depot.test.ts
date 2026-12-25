@@ -38,7 +38,7 @@ describe('depot', () => {
       Math.max(b.width, b.height) > Math.max(a.width, a.height) ? b : a,
     );
     for (const plan of [plans[0]!, biggest]) {
-      const shape = buildLand(depot(plan), plan, style);
+      const shape = buildLand(depot(plan), plan, style).matte;
       const at = shape.getAttribute('position');
       // Drawn once for each picture, and in every picture while the board turns.
       expect(at.count / 3).toBeLessThan(80_000);
@@ -53,7 +53,9 @@ describe('depot', () => {
 
   it('looks the same every time a level is opened', () => {
     const plan = planLevel(LEVELS[0]!.level);
-    const build = () => [...buildLand(depot(plan), plan, 'lowPoly').getAttribute('position').array];
+    const build = () => [
+      ...buildLand(depot(plan), plan, 'lowPoly').matte.getAttribute('position').array,
+    ];
     expect(build()).toEqual(build());
   });
 });

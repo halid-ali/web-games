@@ -5,7 +5,7 @@ import type { Sculpture, Triple } from './sculpture.ts';
 /** Sculptures with different surfaces; each one becomes a single mesh. */
 export interface Surfaces {
   readonly matte: Sculpture;
-  /** Lit from inside: goals and crystals. */
+  /** Lit from inside: goals and lamps. */
   readonly glow: Sculpture;
   /** Smooth and shiny. */
   readonly ice: Sculpture;

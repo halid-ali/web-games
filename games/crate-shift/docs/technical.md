@@ -41,8 +41,10 @@ games/crate-shift/
    │  ├─ trail.ts                  gösterilmeyi bekleyen adımlar
    │  ├─ hall.ts                   tuğla deponun planı ve zemin çizgisi, iki stil için ortak
    │  ├─ hall-low-poly.ts, hall-voxel.ts  deponun duvarları ve üstündeki eşyalar
+   │  ├─ lanterns.ts               Gece'de duvarların üstü: fener, çam, baykuş
    │  ├─ place/                    tahtanın altındaki yer
    │  │  ├─ depot.ts               deponun planı: raflar, eşyalar, lambalar, çizgiler
+   │  │  ├─ camp.ts, camp-things.ts  gece kampının planı ve eşyaları
    │  │  ├─ place.ts, parts.ts     bir yerin tarifi, eşyaları iki stilde kurmak
    │  │  ├─ land.ts                zemin, eşyalar ve kıpırdayan ışıklar
    │  │  └─ picture.ts, pastel.ts  yerin resmini çekmek ve tebeşirle çizmek
@@ -201,7 +203,7 @@ flowchart LR
 - **Durum önde, görüntü arkada:** Sayaçlar ve seslerin çoğu hamleyi hemen gösterir. Adım sesi görüntüyü izler. Görüntü, `Trail` içinde bekleyen adımları sırayla oynatır; adım birikirse hızlanır. Girdi bu yüzden hiç beklemez, usta da her kareden geçer.
 - **Mekân:** Temanın `walls` değeri duvarları kimin kuracağını seçer: `rock` stilin kendi kayalarını, `brick` tuğla duvarları. `hallPlan` eşyaların yerini iki stil için ortak belirler. Yüksek parçalar yalnızca `quiet` duvarlara konur, test bunu her bölümde denetler.
 - **Çevre:** Temanın `place` değeri tahtanın altındaki yeri seçer. `Picture` onu tahtanın kamerasıyla bir kez çizer, bulanıklaştırır, `PASTEL` programıyla yeniden çizer ve sahnenin arka planı yapar. Sonrasında her karede yalnızca tahta çizilir. Tahta dönerken resim her karede yenilenir (`isStale`).
-- **Çevrenin ışığı** renklere işlenir (`lightAt`), gerçek lamba yoktur. Tahtanın gölgesini görünmeyen bir kopyası düşürür, böylece gölge de çizilir. Güneş, gölge resimde kalacak kadar eğilir.
+- **Çevrenin ışığı** renklere işlenir (`shineOn`), gerçek lamba yoktur. Gece'de duvarlardaki fenerlerin ışığı da tahtaya aynı yolla işlenir. Bedeli: hareket eden usta ve kasalar bu ışığı almaz. Tahtanın gölgesini görünmeyen bir kopyası düşürür, böylece gölge de çizilir. Güneş, gölge resimde kalacak kadar eğilir.
 - **Pencereyi dolduran resim:** Çevresi olan temada canvas bütün pencereyi kaplar ve butonların arkasına geçer (`.board.open`). `View.widen` kamerayı büyütür ama tahtayı yerinde bırakır, bu yüzden dokunma hesabı değişmez. Girdi yine yalnızca tahtanın alanındadır.
 - **Buz:** `pond` bir yerin kıyıya uzaklığını ve rengini verir. Renk yalnızca yere bağlıdır, bu yüzden desen kareden kareye kesilmeden sürer ve bölüm her açılışta aynı görünür. `facetIce` bundan köşeleri ortak bir yüzey, `cubeIce` küçük küpler kurar.
 - **Kayma** tek bir adımdır. `shares` adımın ne kadarında ustanın, ne kadarında yalnız kasanın ilerlediğini hesaplar.

@@ -3,7 +3,7 @@ import { DEPOT, HALL } from '../../theme.ts';
 import type { Plan } from '../plan.ts';
 import type { Triple } from '../sculpture.ts';
 import { ball, box, rod, tube, type Part } from './parts.ts';
-import type { Item, Lamp, Place, Stripe } from './place.ts';
+import { GROUND, type Item, type Lamp, type Place, type Stripe } from './place.ts';
 
 const barrel = (x: number, z: number): Part[] => {
   const [band, steel, lid] = DEPOT.barrel;
@@ -171,7 +171,7 @@ export function depot(plan: Plan): Place {
   for (let i = -3; i <= 3; i++) {
     for (let j = -3; j <= 3; j++) {
       const [x, z] = [i * (w + 3), j * (h + 3.4)];
-      lamps.push({ x, z, height: 3, reach: 5.4, power: 0.7 });
+      lamps.push({ x, y: GROUND + 3, z, reach: 5.4, power: 0.7, shine: 0 });
     }
   }
 
@@ -185,11 +185,15 @@ export function depot(plan: Plan): Place {
     ground: DEPOT.floor,
     worn: DEPOT.worn,
     haze: DEPOT.haze,
+    sight: 1.5,
+    hills: 0,
+    shade: 0.66,
     lampColor: DEPOT.lamp,
     stripeColor: HALL.floorLine,
     items,
     lamps,
     stripes,
+    pond: null,
     glints: { places: dust, color: DEPOT.dust, size: 0.34, drift: 0.5, pace: 0.45 },
   };
 }

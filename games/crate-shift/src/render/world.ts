@@ -10,18 +10,21 @@ import {
   MeshStandardMaterial,
   NormalBlending,
   PlaneGeometry,
+  Sprite,
   Vector2,
   type BufferGeometry,
+  type SpriteMaterial,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
 import { INTRO_MS } from '../timing.ts';
 import type { StyleId } from '../styles.ts';
-import type { Theme } from '../theme.ts';
+import { CAMP, type Theme } from '../theme.ts';
 import type { Builder, Surfaces } from './builder.ts';
+import { wallLamps } from './lanterns.ts';
 import { lowPoly } from './low-poly.ts';
 import type { Plan } from './plan.ts';
 import { Sculpture } from './sculpture.ts';
-import { spot } from './spot.ts';
+import { LAMP_SHINE, shineMaterial, spot } from './spot.ts';
 import { voxel } from './voxel.ts';
 
 const BUILDERS: Readonly<Record<StyleId, Builder>> = { lowPoly, voxel };
@@ -85,6 +88,8 @@ export class World {
   private readonly shade = new MeshDepthMaterial();
   private readonly haloStrength: number;
   private readonly halo: MeshBasicMaterial;
+  /** The shine around lamps on the walls. */
+  private readonly lampShine: SpriteMaterial;
   private readonly shapes: BufferGeometry[] = [];
 
   constructor(
@@ -136,6 +141,14 @@ export class World {
       this.root.add(halo);
     }
 
+    this.lampShine = shineMaterial(this.halo.map!, CAMP.light);
+    for (const { x, y, z, shine: size } of wallLamps(plan, theme, style)) {
+      const shine = new Sprite(this.lampShine);
+      shine.position.set(x, y, z);
+      shine.scale.setScalar(size);
+      this.root.add(shine);
+    }
+
     const crate = (done: boolean) => {
       const shape = new Sculpture();
       builder.crate(theme, done, shape);
@@ -149,7 +162,7 @@ export class World {
   startIntro(x: number, z: number): void {
     this.intro.center.value.set(x, z);
     this.intro.time.value = 0;
-    this.halo.opacity = 0;
+    this.shineBy(0);
   }
 
   /** When the cell at this distance has arrived, in milliseconds. */
@@ -162,14 +175,20 @@ export class World {
     const { time } = this.intro;
     if (time.value >= ARRIVED) return false;
     time.value += ms / 1000;
-    this.halo.opacity = this.haloStrength * Math.min(1, Math.max(0, time.value * 2 - 0.8));
+    this.shineBy(Math.min(1, Math.max(0, time.value * 2 - 0.8)));
     if (time.value * 1000 > INTRO_MS) this.endIntro();
     return true;
   }
 
   endIntro(): void {
     this.intro.time.value = ARRIVED;
-    this.halo.opacity = this.haloStrength;
+    this.shineBy(1);
+  }
+
+  /** Goals and lamps light up when their stones have arrived. */
+  private shineBy(part: number): void {
+    this.halo.opacity = this.haloStrength * part;
+    this.lampShine.opacity = LAMP_SHINE * part;
   }
 
   startWave(x: number, z: number): void {
@@ -193,6 +212,7 @@ export class World {
     this.frozen.dispose();
     this.halo.map?.dispose();
     this.halo.dispose();
+    this.lampShine.dispose();
     this.solid.dispose();
     this.shade.dispose();
     this.root.traverse((o) => {

@@ -146,7 +146,7 @@ export class Sculpture {
 
 /** Cubes on a grid. Faces between two cubes are never seen, so they are left out. */
 export class Voxels {
-  private readonly cubes = new Map<string, { at: Triple; color: Color }>();
+  private readonly cubes = new Map<string, { at: Triple; color: Color; glow: boolean }>();
   /** Tells which cell a cube belongs to; without it all stay in the sculpture's cell. */
   cellOf: ((x: number, z: number) => readonly [number, number]) | null = null;
 
@@ -156,8 +156,8 @@ export class Voxels {
   ) {}
 
   /** `x`, `y`, `z` count cubes from the origin and may be fractions, like halves. */
-  set(x: number, y: number, z: number, color: Color | string): this {
-    this.cubes.set(this.key(x, y, z), { at: [x, y, z], color: new Color(color) });
+  set(x: number, y: number, z: number, color: Color | string, glow = false): this {
+    this.cubes.set(this.key(x, y, z), { at: [x, y, z], color: new Color(color), glow });
     return this;
   }
 
@@ -177,8 +177,10 @@ export class Voxels {
     return this;
   }
 
-  addTo(sculpture: Sculpture): void {
-    for (const { at, color } of this.cubes.values()) {
+  /** Cubes that glow go into a sculpture of their own. */
+  addTo(matte: Sculpture, lit: Sculpture = matte): void {
+    for (const { at, color, glow } of this.cubes.values()) {
+      const sculpture = glow ? lit : matte;
       const center = at.map((v, i) => this.origin[i]! + v * this.size) as [number, number, number];
       if (this.cellOf) sculpture.startCell(...this.cellOf(center[0], center[2]));
       for (const axis of [0, 1, 2] as const) {
