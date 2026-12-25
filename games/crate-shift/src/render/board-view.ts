@@ -16,6 +16,7 @@ import { BUMP_LEAD_MS, CHEER_MS, PUSH_MS, SLIDE_MS, WALK_MS } from '../timing.ts
 import { Effects } from './effects.ts';
 import { cellAt, planLevel, toVector, type Plan } from './plan.ts';
 import { Swing } from './swing.ts';
+import { Gait } from './gait.ts';
 import { shares, Trail } from './trail.ts';
 import { pickCell, View } from './view.ts';
 import { Worker } from './worker.ts';
@@ -45,15 +46,13 @@ const FRONT = 0;
 const UNDO_MS = 120;
 /** The board never gets wider than this, however wide the window is. In CSS pixels. */
 const MAX_WIDTH = 696;
-/** Below this step time the legs would blur, so he takes longer strides instead. */
-const FASTEST_FOOT_MS = 120;
 /** While nothing happens the worker only breathes; fewer pictures save battery. */
 const IDLE_FRAME_MS = 33;
 const NEVER = -Infinity;
 
 /**
  * The 3D board. It only draws: all input and UI live in the DOM. The game state is shown
- * at once by the counters and sounds, and the picture follows through a `Trail` of steps.
+ * at once by the counters and most sounds, and the picture follows through a `Trail` of steps.
  */
 export class BoardView {
   private readonly renderer: WebGLRenderer;
@@ -78,11 +77,13 @@ export class BoardView {
   private shownSpin = 0;
   /** Told the angle while the board turns, and 0 once it is back at the front. */
   onTurn: (angle: number) => void = () => undefined;
+  /** A foot of the worker lands while he walks. Pushing and undo have their own sounds. */
+  onFootstep: () => void = () => undefined;
   private spinStart = 0;
 
   private introducing = false;
   private heading = FRONT;
-  private phase = 0;
+  private readonly gait = new Gait();
   private walk = 0;
   private push = 0;
   private bumpAt = NEVER;
@@ -561,7 +562,8 @@ export class BoardView {
 
     // His feet stand still while a crate slides away from him.
     const strides = step?.slide ? (current === step ? share!.worker : 1) - begun : walked;
-    if (step) this.phase += strides * Math.PI * Math.min(1, step.ms / FASTEST_FOOT_MS);
+    if (!step && this.walk + this.push < 0.01) this.gait.rest();
+    if (this.gait.advance(strides, ms) && step && !step.crate && !step.back) this.onFootstep();
     // The weights follow a little late, so single steps join into one walk.
     const pushing = step?.crate !== undefined && !step.back && begun < 1;
     const follow = 1 - Math.exp(-ms / (step ? 45 : 90));
@@ -573,7 +575,7 @@ export class BoardView {
     worker.root.rotation.y += shortest * (calm ? 1 : 1 - Math.exp(-ms / 45));
     worker.pose({
       now,
-      phase: this.phase,
+      phase: this.gait.phase,
       walk: this.walk,
       push: this.push,
       bumpAt: calm ? NEVER : this.bumpAt,
