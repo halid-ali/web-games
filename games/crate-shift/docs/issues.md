@@ -4,11 +4,13 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 
 <StatGrid :items="[
   { label: 'Açık', value: 1, icon: 'alert-circle', tone: 'warning' },
-  { label: 'Çözüldü', value: 25, icon: 'circle-check', tone: 'tip' },
+  { label: 'Çözüldü', value: 27, icon: 'circle-check', tone: 'tip' },
 ]" />
 
 | No | Sorun | Kaynak | Önem | Durum |
 | --- | --- | --- | --- | --- |
+| [C28](#c28) | Bütün bölümler açıkken "Devam" bölüm atlıyor | Tarayıcı testi | Düşük | <Badge type="tip">Çözüldü</Badge> PR #41 |
+| [C27](#c27) | Forklift ve raflar titriyor | Kullanıcı | Düşük | <Badge type="tip">Çözüldü</Badge> PR #41 |
 | [C26](#c26) | Maden'de fenerin yanındaki duvar kasa gibi görünüyor | Tarayıcı testi | Orta | <Badge type="tip">Çözüldü</Badge> PR #40 |
 | [C25](#c25) | Orman'da kasanın hedefe oturduğu zor seçiliyor | Tasarım incelemesi | Orta | <Badge type="tip">Çözüldü</Badge> PR #35 |
 | [C24](#c24) | Gündüz'de kasa hedefe oturunca sönüyor | Tasarım incelemesi | Orta | <Badge type="tip">Çözüldü</Badge> PR #34 |
@@ -35,6 +37,32 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 | [C3](#c3) | Test haritasında kutu ve hedef sayısı tutmuyordu | Test | Düşük | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C2](#c2) | İki bölüm baştan çözülemezdi | Çözücü | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C1](#c1) | Bir bölümde oyuncu yoktu | Ayrıştırıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #1 |
+
+## C28 · Bütün bölümler açıkken "Devam" bölüm atlıyor {#c28}
+
+**Tarih:** 25 Aralık 2026 · **Önem:** Düşük · **Durum:** Çözüldü (PR #41)
+
+**Belirti:** Test için bütün bölümler açılmıştı. 6. bölümü oynadıktan sonra "Devam" 16. bölümü gösteriyordu.
+
+**Kök neden:** `nextLevel` kilitleri kendisi hesaplıyordu ve bu ayarı bilmiyordu. Kilitli saydığı bölümü atlayıp sonraki grubun ilk açık bölümünü seçiyordu.
+
+**Çözüm:** Hangi bölümün açık olduğunu artık çağıran söylüyor.
+
+> [!IMPORTANT]
+> **Ders:** Aynı soruya ("bu bölüm açık mı?") iki yerde cevap verilirse biri eksik kalır.
+
+## C27 · Forklift ve raflar titriyor {#c27}
+
+**Tarih:** 25 Aralık 2026 · **Önem:** Düşük · **Durum:** Çözüldü (PR #41)
+
+**Belirti:** Ada taslağında forkliftin üstünde kıpırdayan çizgiler vardı. Aynı parçalar oyundaki depoda ve açılış ekranında da kullanılıyor.
+
+**Kök neden:** Farklı renkte iki kutunun yüzleri tam aynı düzlemdeydi. Ekran kartı hangisinin önde olduğunu seçemiyor ve kareden kareye karar değiştiriyor.
+
+**Çözüm:** `apart` böyle iki kutudan birini kıl payı büyütüyor. Test, haritadaki ve bütün yerlerdeki eşyalarda ortak yüz arıyor.
+
+> [!IMPORTANT]
+> **Ders:** Üst üste gelen kutular aynı ölçüyü paylaşmamalı. Göz bunu geç fark eder, test hemen.
 
 ## C26 · Maden'de fenerin yanındaki duvar kasa gibi görünüyor {#c26}
 

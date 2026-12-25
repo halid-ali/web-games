@@ -8,6 +8,16 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 25 Aralık · PR #41 · Ada haritası ve yolculuk
+
+- **Ada haritası:** Bölüm listesinin yerini altı ada aldı: Çayır, Depo, Orman, Kamp, Maden ve yan yolda Buzhane. Bir adaya dokununca madenci köprülerden oraya yürüyor.
+- **Zorluk kalkanı:** Gümüş kalkandaki sayı adanın zorluğunu gösteriyor (1–5). Buzhane'de kar tanesi var, çünkü kendi kuralı var. Adın altındaki ince çubuk, adanın ne kadarının bittiği.
+- **Alttaki panel:** "Devam" o adada kaldığın bölümü açıyor, "Bölümler" adanın bütün bölümlerini haritalarıyla gösteriyor.
+- **Yolculuk:** Her ada kendi yerinde oynanıyor, ekranın renkleri de oraya uyuyor. Yeni varsayılan bu. "Görünüm ve ses" penceresinden yine tek bir tema seçilebilir, seçmiş olanın teması değişmiyor.
+- Grupların adı artık adaların adı: Isınma Çayır, Usta Orman, Büyük Usta Kamp, Efsane Maden oldu. Bölümler, numaraları ve skorlar aynı.
+- Tema penceresinde temalar üç sütunda, "Kapat" butonu kısa ekranda da hep görünüyor.
+- Forkliftteki titreyen çizgiler ([C27](issues.md#c27)) ve bütün bölümler açıkken "Devam"ın bölüm atlaması ([C28](issues.md#c28)) düzeldi.
+
 ### 25 Aralık · PR #40 · Maden teması
 
 - **Yeni tema, Maden:** Tahta yerin altında, rayların ve altın dolu arabaların üstünde asılı duruyor. Çevresinde ahşap direkler, fenerler ve sivri kayalar var.

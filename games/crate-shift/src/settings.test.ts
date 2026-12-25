@@ -27,6 +27,18 @@ describe('settings', () => {
     expect(await loadSettings(storage)).toEqual({ ...DEFAULT_SETTINGS, theme: 'day' });
   });
 
+  it('sends players on the journey who never chose a theme', async () => {
+    const storage = createMemoryStorage();
+    // The old default was saved together with any other setting.
+    await storage.set('settings.v1', '{"theme":"night","sound":false}');
+    expect(await loadSettings(storage)).toEqual({ ...DEFAULT_SETTINGS, sound: false });
+    // Whoever chooses it now keeps it.
+    await saveSettings(storage, { ...DEFAULT_SETTINGS, theme: 'night' });
+    expect((await loadSettings(storage)).theme).toBe('night');
+    await saveSettings(storage, DEFAULT_SETTINGS);
+    expect((await loadSettings(storage)).theme).toBe('journey');
+  });
+
   it('reads style names from before the board was 3D', async () => {
     const storage = createMemoryStorage();
     await storage.set('settings.v1', '{"style":"halfPixel"}');

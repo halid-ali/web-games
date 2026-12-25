@@ -2,7 +2,7 @@ import { createRng, type Rng } from '@web-games/core';
 import { DEPOT, HALL } from '../../theme.ts';
 import type { Plan } from '../plan.ts';
 import type { Triple } from '../sculpture.ts';
-import { ball, box, rod, tube, type Part } from './parts.ts';
+import { apart, ball, box, rod, tube, type Part } from './parts.ts';
 import { GROUND, type Item, type Lamp, type Place, type Stripe } from './place.ts';
 
 const barrel = (x: number, z: number): Part[] => {
@@ -19,7 +19,7 @@ const pallet = (y: number): Part[] => [
 ];
 
 /** Everything stands on 0, about one cell wide, with its front towards the player. */
-const barrels = () => [barrel(-0.24, -0.08), barrel(0.25, -0.14), barrel(0.04, 0.27)].flat();
+export const barrels = () => [barrel(-0.24, -0.08), barrel(0.25, -0.14), barrel(0.04, 0.27)].flat();
 const pallets = () => [0, 1, 2, 3].flatMap((i) => pallet(i * 0.13));
 const sacks = () => [
   ...pallet(0),
@@ -50,9 +50,9 @@ function handcart(): Part[] {
 }
 
 /** Seen from the side, with its forks to the right. */
-function forklift(): Part[] {
+export function forklift(): Part[] {
   const { black, cabin, forklift: paint, iron, steel } = DEPOT;
-  return [
+  return apart([
     ...[-0.38, 0.3].flatMap((x) => [
       rod(black, [x, 0.15, -0.34], [x, 0.15, -0.24], 0.15),
       rod(black, [x, 0.15, 0.24], [x, 0.15, 0.34], 0.15),
@@ -69,18 +69,18 @@ function forklift(): Part[] {
       box(iron, [0.42, 0.62, z], [0.03, 0.6, 0.035]),
       box(steel, [0.72, 0.1, z], [0.28, 0.02, 0.05]),
     ]),
-  ];
+  ]);
 }
 
 const RACK_WIDTH = 1.96;
 /** Two bays wide, with three shelves. The upper beams show from above how it runs. */
-function rack(rng: Rng): Part[] {
+export function rack(rng: Rng): Part[] {
   const { beam, goods, post, shelf } = DEPOT;
   return [
     ...[-0.95, 0, 0.95].flatMap((x) =>
       [-0.36, 0.36].map((z) => box(post, [x, 0.95, z], [0.045, 0.95, 0.045])),
     ),
-    ...[-0.36, 0.36].map((z) => box(beam, [0, 1.36, z], [0.98, 0.05, 0.035])),
+    ...[-0.36, 0.36].map((z) => box(beam, [0, 1.36, z], [0.986, 0.05, 0.035])),
     ...[0.12, 0.72, 1.32].flatMap((y) => [
       box(shelf, [0, y, 0], [0.98, 0.03, 0.36]),
       ...[-0.71, -0.24, 0.24, 0.71].flatMap((x) => {

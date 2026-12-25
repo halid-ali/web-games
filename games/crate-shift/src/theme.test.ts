@@ -5,8 +5,10 @@ import {
   DEPOT,
   DRAWING,
   HALL,
+  ISLES,
   MEADOW,
   PIT,
+  SHIELD,
   SNOW,
   SNOW_NEAR,
   THEMES,
@@ -94,6 +96,8 @@ describe('themes', () => {
         ...Object.values(SNOW).flat(),
         ...Object.values(SNOW_NEAR).flat(),
         ...Object.values(DRAWING),
+        ...Object.values(ISLES).flat(),
+        ...Object.values(SHIELD),
       ]) {
         expect(color, id).toMatch(/^#[0-9a-f]{6}$/);
       }
@@ -144,6 +148,12 @@ describe('themes', () => {
     for (const other of others) {
       expect(difference(board.goal, other), other).toBeGreaterThan(35);
       expect(difference(board.crateDone, other), other).toBeGreaterThan(35);
+    }
+  });
+
+  it('shows the sign on the shield clearly', () => {
+    for (const face of [SHIELD.light, SHIELD.shade]) {
+      expect(contrast(SHIELD.ink, face)).toBeGreaterThanOrEqual(7);
     }
   });
 

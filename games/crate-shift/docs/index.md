@@ -35,7 +35,8 @@ Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **i
 | Baştan başla | "Baştan" butonu | R |
 | İpucu al | "İpucu" butonu | H |
 | Kaldığın yerden oyna | Açılışta "Devam" | Aynı |
-| Bölümlere dön | "‹ Bölümler" veya cihazın geri tuşu | Tarayıcının geri tuşu |
+| Başka bir adaya git | Haritada adaya ya da adına dokun | Adına tıkla |
+| Haritaya dön | Geri butonu veya cihazın geri tuşu | Tarayıcının geri tuşu |
 
 ## Özellikler
 
@@ -43,15 +44,15 @@ Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **i
 - Açılışta temanın mekânında el sallayan madenci. "Devam" kaldığın bölüme götürür.
 - Tahta 360 derece döndürülüp her yandan görülebilir.
 - Her temanın kendi yaşayan arka planı. Bölümler açılırken kare kare kuruluyor.
-- Altı grupta 120 özgün bölüm. Her grubun çözülmemiş ilk üç bölümü hep açık.
+- Altı adada 120 özgün bölüm, her ada kendi yerinde oynanır. Her adanın çözülmemiş ilk üç bölümü hep açık.
 - Buz: itilen kasa, bir engele çarpana ya da buz bitene kadar kayar.
-- Her bölüm için en iyi skor: önce daha az hamle, eşitlikte daha az itme. Hem bölüm kartında hem oyun ekranında görünür.
+- Her bölüm için en iyi skor: önce daha az hamle, eşitlikte daha az itme. Oyun ekranında görünür.
 - İpucu: sıradaki doğru itmeyi gösterir ya da kaç kez geri almak gerektiğini söyler.
 - Bölüm başına 3 yıldız: hamle sayısı en iyi çözüme ne kadar yakınsa o kadar çok.
 - Bölüm sonunda ışık dalgası, konfeti ve yıldızlar.
 - Yürüme, itme ve çarpma animasyonları. Hedefe oturan kutu renk değiştirir, halka ve kıvılcım saçar.
 - Sesler: her kutu melodinin bir notasını çalar. Üç ses seti ve sakin bir müzik var, ikisi de kapatılabilir.
-- Telefonda 2, masaüstünde 5 sütunlu, haritalı bölüm kartları.
+- Köprülerle bağlı adalardan bir harita. Kalkanlar zorluğu gösterir, madenci seçilen adaya yürür.
 - Türkçe ve İngilizce arayüz (cihazın diline göre).
 - PWA: ana ekrana eklenebilir, offline çalışacak şekilde hazırlandı (gerçek cihazda doğrulama bekliyor, [C10](/crate-shift/issues#c10)).
 

@@ -33,6 +33,8 @@ export interface Motion {
   readonly seenFrom: number;
   /** For a camera at the height of his eyes, while the one of the board looks from above. */
   readonly upright?: boolean;
+  /** How far he holds his arms from his body, as a share of the usual, for narrow places. */
+  readonly arms?: number;
 }
 
 const BUMP_MS = 460;
@@ -196,6 +198,9 @@ export class Worker {
     if (cheer !== null && !calm) this.cheer(cheer, now);
     const greet = within(now, m.greetAt ?? -Infinity, GREET_MS);
     if (greet !== null && cheer === null && !calm) this.greet(greet, now);
+    if (m.arms !== undefined && cheer === null) {
+      for (const arm of this.arms) arm.rotation.z *= m.arms;
+    }
   }
 
   /** Follows the player with his eyes while the board turns, as far as his neck goes. */

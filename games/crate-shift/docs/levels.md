@@ -9,16 +9,18 @@
 
 ## Gruplar
 
+Her grup haritada bir ada ([Ada haritası](/crate-shift/design#harita)). PR #41'den önce adları Isınma, Depo, Usta, Büyük Usta, Efsane ve Buzhane'ydi.
+
 | Grup | Bölümler | Puan | Kaynak |
 | --- | --- | --- | --- |
-| Isınma | 1–15 | 1–11 | Elle çizilenler ve ilk üreticinin kolay kalanları |
+| Çayır | 1–15 | 1–11 | Elle çizilenler ve ilk üreticinin kolay kalanları |
 | Depo | 16–30 | 12–27 | İlk üretici, elle seçildi (`cs-10` elle çizildi) |
-| Usta | 31–55 | 27–42 | Yeni üretici, elle seçildi |
-| Büyük Usta | 56–80 | 43–57 | Yeni üretici, elle seçildi |
-| Efsane | 81–100 | 58–94 | Yeni üretici, elle seçildi |
+| Orman | 31–55 | 27–42 | Yeni üretici, elle seçildi |
+| Kamp | 56–80 | 43–57 | Yeni üretici, elle seçildi |
+| Maden | 81–100 | 58–94 | Yeni üretici, elle seçildi |
 | Buzhane | 101–120 | 2–70 | İlk üçü kuralı öğretir ve elle çizildi, gerisi üreticiden, elle seçildi |
 
-Her grubun çözülmemiş ilk üç bölümü açıktır. Takılan oyuncu bir bölümü atlayabilir, iyi bir oyuncu doğrudan Usta, Büyük Usta ya da Efsane'den başlayabilir. Geliştirirken bütün bölümleri açmak için: [Kayıt](/crate-shift/technical#kayit).
+Her grubun çözülmemiş ilk üç bölümü açıktır. Takılan oyuncu bir bölümü atlayabilir, iyi bir oyuncu doğrudan Orman, Kamp ya da Maden'den başlayabilir. Geliştirirken bütün bölümleri açmak için: [Kayıt](/crate-shift/technical#kayit).
 
 ## Buz {#buz}
 
