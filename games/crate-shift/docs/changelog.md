@@ -8,6 +8,13 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 25 Aralık · PR #37 · Ortak paneller
+
+- **Her temada aynı yerleşim:** Yazılar ve butonlar dört temada da iki panelin üstünde: biri tahtanın üstünde, biri altında. Önceden panel yalnızca Gündüz'de vardı.
+- **Yeni üst panel:** Bölüm adı solda, geri butonunun yanında. Hamle, itme ve kupalı en iyi skor üç eş kutuda.
+- **Oyun sırasında tema:** "Görünüm ve ses" artık bölümün içinden de açılıyor. Hamleler, geri alma ve açık ipucu korunuyor.
+- Üst paneldeki müzik butonu kalktı. Müzik "Görünüm ve ses" penceresinden açılıp kapanıyor.
+
 ### 25 Aralık · PR #36 · Duran manzara
 
 - **Manzara artık dönmüyor:** Tahta döndürülünce arkadaki resim yerinde kalıyor, yalnızca tahtanın gölgesi tahtayla birlikte dönüyor. Göz bulmacada kalıyor.

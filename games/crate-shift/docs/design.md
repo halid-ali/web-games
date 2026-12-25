@@ -2,7 +2,7 @@
 
 ## Renkler
 
-Oyuncu dört tema arasından seçer. Varsayılan **Gece**. Seçim, bölüm listesinin sağ üstündeki palet butonuyla yapılır ve cihazda saklanır. Kaynak: `src/theme.ts`. Bu tablo oradaki değerlerin bir kısmını gösterir.
+Oyuncu dört tema arasından seçer. Varsayılan **Gece**. Seçim, bölüm listesinin ya da oyun ekranının sağ üstündeki palet butonuyla yapılır ve cihazda saklanır. Kaynak: `src/theme.ts`. Bu tablo oradaki değerlerin bir kısmını gösterir.
 
 | Rol | Gece | Depo | Gündüz | Orman |
 | --- | --- | --- | --- | --- |
@@ -74,7 +74,7 @@ Gece'de çevre bir orman açıklığıdır: iki çadır, kamp ateşi, devrilmiş
 
 Gündüz'de çevre bir çayırdır: tahtanın arkasından ve solundan kıvrılan bir nehir, üstünde ahşap bir köprü, meşeler, çalılar ve birkaç papatya. Duvarların üstünü yer yer çimen bürür. Bütün yeşiller sarıya çalar, çünkü hedef de yeşildir ve ona benzeyen bir şey olmamalı.
 
-Açık temanın yazıları koyudur, resim ise her temada koyu. Bu yüzden açık temada başlık, hamle sayısı ve ipucu bir panelin üstünde durur. Panel olmadan kontrast 1.5–1.8'e düşüyordu, gereken 4.5.
+Açık temanın yazıları koyudur, resim ise her temada koyu. Panel olmadan kontrast 1.5–1.8'e düşüyordu, gereken 4.5. Bu yüzden oyun ekranının bütün yazıları ve butonları [iki panelin](#oyun-ekrani) üstünde durur.
 
 Orman'da çevre eski bir çam ormanıdır: devrilmiş kütükler, yosunlu kayalar, eğrelti otları ve kırmızı mantarlar. Ağaçların arasından yer yer güneş sızar. Duvarların çoğunu yosun kaplar. Kasa, yeşilin karşıtı olan kırmızıdır, bu yüzden duvarlardaki mantarlar kahverengidir.
 
@@ -102,6 +102,17 @@ Dört köşesi ve ortası işaretli bir kare. Köşeler, usta ya da başka bir �
 ### Kasa: çapraz takviyeli
 
 Çerçeve ve köşeden köşeye "X" (Depo'da tahtalar ve tek çapraz). Küçük ekranda bile kasa olarak okunuyor. Hedefe oturunca rengi değişiyor. Bu iki renk arasında hem ton hem açıklık farkı var.
+
+### Oyun ekranı {#oyun-ekrani}
+
+Yerleşim dört temada aynıdır, yalnızca renkler değişir.
+
+| Yer | İçindekiler |
+| --- | --- |
+| Üst panel | Geri butonu, bölümün numarası ve adı, ses ve tema butonu. Altında üç kutu: hamle, itme, kupayla en iyi skor |
+| Alt panel | Nasıl oynandığı ya da ipucu, altında Geri al, İpucu ve Baştan |
+
+En iyi skor yanındaki kutularla aynı sıradadır: önce hamle, sonra itme. Bölüm daha önce çözülmediyse kutusu görünmez.
 
 ## Hareket ve efektler
 
@@ -153,7 +164,7 @@ Do majör, 72 vuruş, 27 saniyelik sakin bir döngü. İlk yarıda yumuşak akor
 | Ekran | Telefon | Masaüstü |
 | --- | --- | --- |
 | Bölüm seçimi | 2 sütun haritalı kart, dikey kaydırma | 5 sütun, kaydırmasız |
-| Oyun | Tahta ortada, butonlar altta | Tahta sütuna sığan en büyük boyutta, butonlar en fazla 480 piksel |
+| Oyun | Tahta ortada, [paneller](#oyun-ekrani) üstte ve altta | Tahta sütuna sığan en büyük boyutta, paneller en fazla 720 piksel |
 | Bölüm sonu | Ortada panel | Aynı |
 
 ## Seçim geçmişi

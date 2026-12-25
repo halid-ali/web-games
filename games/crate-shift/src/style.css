@@ -47,7 +47,7 @@ body {
 
 .screen[hidden],
 .overlay[hidden],
-.best-chip[hidden] {
+.stat[hidden] {
   display: none;
 }
 
@@ -279,7 +279,7 @@ svg {
 }
 
 .card-best svg,
-.best-chip svg {
+.stat svg {
   width: 15px;
   height: 15px;
 }
@@ -304,40 +304,35 @@ svg {
   max-width: 720px;
 }
 
-.game-head {
-  display: flex;
-  align-items: center;
-  padding: 10px 12px 4px;
-}
-
-.side {
-  flex: 1;
-  min-width: 0;
-}
-
-.side.end {
-  display: flex;
-  gap: 6px;
-  justify-content: flex-end;
-}
-
-.back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  height: 40px;
-  padding: 0 10px 0 4px;
-  border-radius: 12px;
-  background: transparent;
-  font-size: 15px;
-}
-
-.back-btn:hover {
+/* Every place lies in the dark, so all text stands on a panel: one above the board, one below. */
+.game-head,
+.game-foot {
+  margin: 8px;
+  padding: 8px;
+  border-radius: 20px;
   background: var(--panel);
 }
 
+.game-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0;
+}
+
+.game-foot {
+  margin-top: 0;
+}
+
+.game-head .icon-btn,
+.game-foot .btn {
+  background: var(--panel-strong);
+}
+
 .title {
-  text-align: center;
+  flex: 1;
+  min-width: 0;
 }
 
 .level-label {
@@ -349,29 +344,39 @@ svg {
   font-size: 17px;
   font-weight: 600;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .stats {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.stat {
+  flex: 1;
+  display: flex;
   align-items: center;
-  gap: 6px 16px;
+  justify-content: center;
+  gap: 5px;
+  padding: 3px 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--panel-strong) 45%, transparent);
   font-size: 14px;
   color: var(--text-soft);
-  padding: 4px 12px 8px;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-.best-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 10px;
-  border: 1px solid var(--accent);
-  border-radius: 999px;
+.stat b {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.stat.best {
+  flex: 1.6;
   color: var(--accent-soft);
-  font-size: 13px;
 }
 
 .board {
@@ -449,42 +454,20 @@ svg {
 }
 
 .hint {
-  margin: 8px 0 0;
+  margin: 0 0 8px;
   text-align: center;
+  text-wrap: balance;
   font-size: 13px;
   color: var(--text-muted);
 }
 
-/* Dark text on a dark picture needs a panel behind it. Head and stats share one. */
-.game.paneled .game-head {
-  margin: 8px 8px 0;
-  padding: 6px 8px 0;
-  background: var(--panel);
-  border-radius: 16px 16px 0 0;
-}
-
-.game.paneled .stats {
-  /* Overlaps by a pixel, or the picture shines through between the two. */
-  margin: -1px 8px 0;
-  background: var(--panel);
-  border-radius: 0 0 16px 16px;
-}
-
-.game.paneled .icon-btn {
-  background: var(--panel-strong);
-}
-
-.game.paneled .hint {
-  align-self: center;
-  margin: 8px 8px 0;
-  padding: 4px 12px;
-  text-wrap: balance;
-  background: var(--panel);
-  border-radius: 12px;
-}
-
-.game.paneled .hint:empty {
-  visibility: hidden;
+/* The keys take two lines. A shorter hint keeps that space, or the board would jump. */
+@media (pointer: fine) {
+  .hint {
+    display: grid;
+    place-content: center;
+    min-height: 2lh;
+  }
 }
 
 .hint.active {
@@ -508,10 +491,9 @@ svg {
   padding: 12px 16px 16px;
 }
 
-.game > .actions {
-  width: 100%;
-  max-width: 480px;
-  margin: 0 auto;
+.game-foot .actions {
+  gap: 8px;
+  padding: 0;
 }
 
 .btn {

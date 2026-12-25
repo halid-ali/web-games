@@ -38,8 +38,10 @@ const CHECKS: [string, (t: Theme) => [string, string], number][] = [
   ['text on the sky', (t) => [t.ui.text, t.backdrop.top], 4.5],
   ['muted text on the upper sky', (t) => [t.ui.textMuted, t.backdrop.top], 4.5],
   ['muted text on the lower sky', (t) => [t.ui.textMuted, t.backdrop.bottom], 4.5],
-  ['hint on the lower sky', (t) => [t.ui.accentSoft, t.backdrop.bottom], 4.5],
   ['soft accent on panel', (t) => [t.ui.accentSoft, t.ui.panel], 4.5],
+  // The boxes of the counters lie between the two panel colors.
+  ['counter on its box', (t) => [t.ui.textSoft, t.ui.panelStrong], 4.5],
+  ['best score on its box', (t) => [t.ui.accentSoft, t.ui.panelStrong], 4.5],
   ['button text on accent', (t) => [t.ui.accentText, t.ui.accent], 4.5],
   ['locked card text', (t) => [t.ui.lockedText, t.ui.locked], 4.5],
   ['wall on floor', (t) => [t.board.wall, t.board.floor], 1.8],
