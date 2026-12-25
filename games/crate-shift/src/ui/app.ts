@@ -460,7 +460,10 @@ export class App {
 
   /** The sky moves while a level is played, unless the place around the board covers it. */
   private moveBackdrop(): void {
-    const covered = this.board !== null && THEMES[this.settings.theme].scene.place !== null;
+    const { scene, colorScheme } = THEMES[this.settings.theme];
+    const covered = this.board !== null && scene.place !== null;
+    // That picture is dark in every theme, too dark for the dark text of a light one.
+    this.gameScreen.classList.toggle('paneled', covered && colorScheme === 'light');
     if (covered) this.backdrop.stop();
     else this.backdrop.start();
   }

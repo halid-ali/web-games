@@ -8,6 +8,13 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 25 Aralık · PR #34 · Nehirli çayır
+
+- **Gündüz'ün çevresi var:** Tahta artık bir çayırın üstünde asılı duruyor. Aşağıda kıvrılan bir nehir, ahşap bir köprü, meşeler ve birkaç papatya var. Rüzgârda tek tük tohum uçuşuyor.
+- **Parlayan kasa:** Hedefe oturan kasa artık koyulaşmıyor, fosforlu yeşile dönüyor. Hedef de daha canlı bir yeşil ([C24](issues.md#c24)).
+- **Duvarlar:** Taşların üstünü yer yer çimen bürüdü. Çalılar sarıya çalan bir yeşil, aralarında az sayıda papatya ve çan çiçeği var.
+- **Yazı paneli:** Başlık, hamle sayısı ve ipucu açık renkli bir panelin üstünde. Koyu resmin üstünde okunmuyorlardı.
+
 ### 25 Aralık · PR #33 · Gece kampı
 
 - **Gece'nin çevresi var:** Tahta artık bir orman açıklığındaki kampın üstünde asılı duruyor. Aşağıda iki çadır, kamp ateşi, çamlar ve ayın yansıdığı bir gölet var. Göletteki yıldızlar göz kırpıyor.

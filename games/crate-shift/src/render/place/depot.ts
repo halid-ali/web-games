@@ -194,6 +194,7 @@ export function depot(plan: Plan): Place {
     lamps,
     stripes,
     pond: null,
+    river: null,
     glints: { places: dust, color: DEPOT.dust, size: 0.34, drift: 0.5, pace: 0.45 },
   };
 }

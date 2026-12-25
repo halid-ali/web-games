@@ -4,10 +4,8 @@ import type { Plan } from '../plan.ts';
 import type { Triple } from '../sculpture.ts';
 import { boulder, campfire, fir, LANTERN_LIGHT, lantern, log, tent } from './camp-things.ts';
 import type { Part } from './parts.ts';
-import { gapTo, GROUND, type Item, type Lamp, type Place } from './place.ts';
-
-/** Big simple shapes, many of them: large cubes are enough. */
-const COARSE = 1 / 8;
+import { GROUND, type Item, type Lamp, type Place } from './place.ts';
+import { scatter, type Scattered } from './scatter.ts';
 
 /** A clearing at night: two tents at a fire, firs all around and the moon in a pond. */
 export function camp(plan: Plan): Place {
@@ -55,32 +53,22 @@ export function camp(plan: Plan): Place {
     lamps.push({ ...light, reach: 2.8, power: 0.8, shine: 1.9 });
   }
 
-  /** Spreads things around the board, where nothing else stands yet. */
-  const scatter = (
-    parts: () => Part[],
-    count: number,
-    [small, big]: readonly [number, number],
-    gap: number,
-    room: number,
-  ) => {
-    for (let placed = 0, tries = 0; placed < count && tries < count * 25; tries++) {
-      // Most of it where the player looks, some far away.
-      const wide = placed % 4 === 3 ? 10 : 6;
-      const x = (rng.next() * 2 - 1) * (w + wide);
-      const z = (rng.next() * 2 - 1) * (h + wide);
-      const scale = small + rng.next() * (big - small);
-      if (Math.hypot(x, z) > radius * 0.93 || gapTo(size, x, z) < gap) continue;
-      if (Math.hypot(pond.x - x, pond.z - z) < pond.reach + scale * 0.4) continue;
-      const near = items.some(
-        (o) => Math.hypot(o.x - x, o.z - z) < room * 0.5 * scale + o.scale * 0.45,
-      );
-      if (near) continue;
-      items.push({ ...item(parts(), x, z, scale, rng.next() * Math.PI * 2), cube: COARSE });
-      placed++;
-    }
+  const land = {
+    size,
+    radius,
+    items,
+    shore: (x: number, z: number) => Math.hypot(pond.x - x, pond.z - z) - pond.reach,
   };
-  scatter(() => fir(CAMP.fir), 25, [1.6, 2.6], 1.7, 1.5);
-  scatter(boulder, 7, [0.8, 1.3], 1, 1.2);
+  const firs: Scattered = {
+    parts: () => fir(CAMP.fir),
+    count: 25,
+    scale: [1.6, 2.6],
+    gap: 1.7,
+    room: 1.5,
+  };
+  scatter(land, rng, firs);
+  const stones = () => boulder(CAMP.boulder);
+  scatter(land, rng, { parts: stones, count: 7, scale: [0.8, 1.3], gap: 1, room: 1.2 });
 
   const stars = Array.from({ length: 11 }, (): Triple => {
     const angle = rng.next() * Math.PI * 2;
@@ -101,6 +89,7 @@ export function camp(plan: Plan): Place {
     lamps,
     stripes: [],
     pond,
+    river: null,
     glints: { places: stars, color: CAMP.star, size: 0.42, drift: 0, pace: 0.8 },
   };
 }

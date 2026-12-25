@@ -97,16 +97,25 @@ export class Sculpture {
     });
   }
 
-  /** Changes the color of every corner, depending on where it is and which way it faces. */
-  recolor(change: (color: Color, at: Vector3, normal: Vector3) => void): void {
-    const [color, at, normal] = [new Color(), new Vector3(), new Vector3()];
-    for (let i = 0; i < this.positions.length; i += 3) {
-      change(
-        color.fromArray(this.colors, i),
-        at.fromArray(this.positions, i),
-        normal.fromArray(this.normals, i),
-      );
-      color.toArray(this.colors, i);
+  /**
+   * Changes the color of every corner, depending on where it is and which way it faces. With
+   * three corners at a time (a facet) or six (the face of a cube) all of them count as one place,
+   * their middle, so that the face keeps an even color.
+   */
+  recolor(
+    change: (color: Color, at: Vector3, normal: Vector3) => void,
+    corners: 1 | 3 | 6 = 1,
+  ): void {
+    const [color, at, corner, normal] = [new Color(), new Vector3(), new Vector3(), new Vector3()];
+    for (let first = 0; first < this.positions.length; first += corners * 3) {
+      const end = first + corners * 3;
+      at.set(0, 0, 0);
+      for (let i = first; i < end; i += 3) at.add(corner.fromArray(this.positions, i));
+      at.divideScalar(corners);
+      for (let i = first; i < end; i += 3) {
+        change(color.fromArray(this.colors, i), at, normal.fromArray(this.normals, i));
+        color.toArray(this.colors, i);
+      }
     }
   }
 
