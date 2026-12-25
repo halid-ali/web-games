@@ -12,6 +12,10 @@ export const INTRO_MS = 850;
 export const BUMP_LEAD_MS = 60;
 /** Throwing the helmet up and catching it again. */
 export const CHEER_MS = 1900;
+/** The miner waves at the player on the opening screen. */
+export const GREET_MS = 1900;
+/** He cheers this long before the level opens. */
+export const SET_OFF_MS = 600;
 /** How long the board celebrates before the result panel covers it. */
 export const CELEBRATION_MS = 2200;
 /** The same without animation. */

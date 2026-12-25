@@ -34,11 +34,13 @@ Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **i
 | Geri al | "Geri al" butonu | Z, U veya Backspace |
 | Baştan başla | "Baştan" butonu | R |
 | İpucu al | "İpucu" butonu | H |
+| Kaldığın yerden oyna | Açılışta "Devam" | Aynı |
 | Bölümlere dön | "‹ Bölümler" veya cihazın geri tuşu | Tarayıcının geri tuşu |
 
 ## Özellikler
 
 - 3D tahta, iki stil: Low-poly ve Voxel. Oyuncu, ak sakallı ve baretli bir madenci.
+- Açılışta temanın mekânında el sallayan madenci. "Devam" kaldığın bölüme götürür.
 - Tahta 360 derece döndürülüp her yandan görülebilir.
 - Her temanın kendi yaşayan arka planı. Bölümler açılırken kare kare kuruluyor.
 - Altı grupta 120 özgün bölüm. Her grubun çözülmemiş ilk üç bölümü hep açık.

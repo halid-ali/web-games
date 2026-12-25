@@ -464,7 +464,10 @@ export function cssVariableName(key: string): string {
 
 function declarations(theme: Theme): string {
   const vars = Object.entries(theme.ui).map(([k, v]) => `  ${cssVariableName(k)}: ${v};`);
-  return [`  color-scheme: ${theme.colorScheme};`, ...vars].join('\n');
+  // The title is made of the same wood as the crates.
+  const { crate, crateEdge } = theme.board;
+  const title = [`  --logo: ${crate};`, `  --logo-edge: ${crateEdge};`];
+  return [`  color-scheme: ${theme.colorScheme};`, ...vars, ...title].join('\n');
 }
 
 /**

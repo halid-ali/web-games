@@ -69,6 +69,162 @@ svg {
   flex: none;
 }
 
+/* Opening */
+.opening {
+  align-items: center;
+}
+
+/* Behind everything, up to the edges of the window. */
+.opening-scene {
+  position: fixed;
+  inset: 0;
+}
+
+.opening-scene canvas {
+  display: block;
+  animation: scene-in 0.4s ease-out;
+}
+
+@keyframes scene-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.opening-tools,
+.logo,
+.opening-buttons {
+  position: relative;
+}
+
+.opening-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px 0;
+}
+
+.opening-tools .home-link {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 14px 0 8px;
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--text-soft);
+}
+
+.opening-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--panel);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.opening-stars[hidden] {
+  display: none;
+}
+
+.opening-stars svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent-soft);
+}
+
+.opening-tools .icon-btn:nth-last-child(2) {
+  margin-left: auto;
+}
+
+.logo {
+  width: min(62vw, 34vh, 330px);
+  margin: 14px 0 0;
+  line-height: 0;
+}
+
+.logo svg {
+  width: 100%;
+  height: auto;
+}
+
+.logo-front {
+  fill: var(--logo);
+}
+
+.logo-edge {
+  fill: var(--logo-edge);
+  /* Runs around the letters too, for a light sky. */
+  stroke: var(--logo-edge);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
+.opening-space {
+  flex: 1;
+}
+
+.opening-buttons {
+  display: grid;
+  gap: 10px;
+  width: min(340px, calc(100% - 40px));
+  padding-bottom: 22px;
+}
+
+.opening-buttons .btn {
+  width: 100%;
+}
+
+.go-on {
+  display: grid;
+  align-content: center;
+  min-height: 66px;
+  border-radius: 18px;
+  background: var(--accent);
+  color: var(--accent-text);
+  line-height: 1.25;
+}
+
+.go-on[hidden] {
+  display: none;
+}
+
+.go-on b {
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.go-on span {
+  font-size: 14px;
+  color: var(--accent-text-soft);
+}
+
+/* A phone on its side: everything moves closer, so that he still has room. */
+@media (max-height: 520px) {
+  .logo {
+    margin-top: -42px;
+  }
+
+  .opening-buttons {
+    grid-template-columns: 1fr auto;
+    padding-bottom: 12px;
+  }
+
+  .opening-buttons .btn {
+    height: auto;
+    padding: 0 18px;
+  }
+
+  .go-on {
+    min-height: 54px;
+  }
+}
+
 /* Level select */
 .levels {
   max-width: 1100px;
@@ -90,6 +246,7 @@ svg {
   margin: 0 0 2px -4px;
   padding: 4px;
   border-radius: 8px;
+  background: transparent;
   color: var(--text-muted);
   font-size: 14px;
   text-decoration: none;
@@ -704,7 +861,8 @@ svg {
 
 @media (prefers-reduced-motion: reduce) {
   .overlay,
-  .overlay * {
+  .overlay *,
+  .opening-scene canvas {
     animation: none !important;
   }
 }

@@ -43,6 +43,7 @@ const CHECKS: [string, (t: Theme) => [string, string], number][] = [
   ['counter on its box', (t) => [t.ui.textSoft, t.ui.panelStrong], 4.5],
   ['best score on its box', (t) => [t.ui.accentSoft, t.ui.panelStrong], 4.5],
   ['button text on accent', (t) => [t.ui.accentText, t.ui.accent], 4.5],
+  ['level on the continue button', (t) => [t.ui.accentTextSoft, t.ui.accent], 4.5],
   ['locked card text', (t) => [t.ui.lockedText, t.ui.locked], 4.5],
   ['wall on floor', (t) => [t.board.wall, t.board.floor], 1.8],
   ['goal on floor', (t) => [t.board.goal, t.board.floor], 3],
@@ -123,6 +124,14 @@ describe('themes', () => {
     }
   });
 
+  // The letters have a dark edge all around, so one of the two has to stand out. Big shapes need
+  // less than text.
+  it.each(THEME_IDS)('%s shows the title on the sky', (id) => {
+    const { board, backdrop } = THEMES[id];
+    const best = [board.crate, board.crateEdge].map((color) => contrast(color, backdrop.top));
+    expect(Math.max(...best)).toBeGreaterThanOrEqual(3);
+  });
+
   // Orange crates between orange rocks passed every contrast check and were still hard to find.
   it.each(THEME_IDS)('%s sets crates apart from the walls', (id) => {
     const { board, scene } = THEMES[id];
@@ -176,7 +185,7 @@ describe('theme CSS', () => {
   it('declares every CSS variable that style.css uses', () => {
     const css = sources['./style.css'] ?? '';
     const used = new Set(css.match(/var\(--[a-z-]+/g)?.map((v) => v.slice(4)));
-    const declared = new Set(Object.keys(THEMES[DEFAULT_THEME].ui).map(cssVariableName));
+    const declared = new Set(themeCss().match(/--[a-z-]+(?=:)/g));
     expect(used.size).toBeGreaterThan(0);
     for (const name of used) expect(declared, name).toContain(name);
   });

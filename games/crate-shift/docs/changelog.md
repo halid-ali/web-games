@@ -8,6 +8,13 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 25 Aralık · PR #38 · Açılış ekranı
+
+- **Madenci karşılıyor:** Oyun artık düz haritalardan oluşan listeyle değil, yakından görünen ustayla açılıyor. Kasaların yanında durup el sallıyor, arkasında temanın mekânı ve gökyüzü var.
+- **Yeni logo:** Oyunun adı, kasa damgası gibi kesik harflerle yazılı. Rengi temanın kasasından geliyor.
+- **Devam:** Tek dokunuşla son oynadığın bölüme, o çözüldüyse sıradaki çözülmemiş bölüme gidiyor. Oyun son açılan bölümü artık hatırlıyor.
+- Bölüm listesinde işaretli kart da aynı bölümü gösteriyor. Listenin başlığı "Bölümler" oldu, geri butonu açılışa dönüyor.
+
 ### 25 Aralık · PR #37 · Ortak paneller
 
 - **Her temada aynı yerleşim:** Yazılar ve butonlar dört temada da iki panelin üstünde: biri tahtanın üstünde, biri altında. Önceden panel yalnızca Gündüz'de vardı.

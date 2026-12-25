@@ -2,7 +2,7 @@
 
 ## Renkler
 
-Oyuncu dört tema arasından seçer. Varsayılan **Gece**. Seçim, bölüm listesinin ya da oyun ekranının sağ üstündeki palet butonuyla yapılır ve cihazda saklanır. Kaynak: `src/theme.ts`. Bu tablo oradaki değerlerin bir kısmını gösterir.
+Oyuncu dört tema arasından seçer. Varsayılan **Gece**. Seçim, açılışın, bölüm listesinin ya da oyun ekranının sağ üstündeki palet butonuyla yapılır ve cihazda saklanır. Kaynak: `src/theme.ts`. Bu tablo oradaki değerlerin bir kısmını gösterir.
 
 | Rol | Gece | Depo | Gündüz | Orman |
 | --- | --- | --- | --- | --- |
@@ -103,6 +103,19 @@ Dört köşesi ve ortası işaretli bir kare. Köşeler, usta ya da başka bir �
 
 Çerçeve ve köşeden köşeye "X" (Depo'da tahtalar ve tek çapraz). Küçük ekranda bile kasa olarak okunuyor. Hedefe oturunca rengi değişiyor. Bu iki renk arasında hem ton hem açıklık farkı var.
 
+### Açılış {#acilis}
+
+Usta yakından görünür, yanında üst üste kasalar, arkasında temanın mekânı vardır. Bölümlerde her şey yukarıdan ve küçük göründüğü için mekânın ufku ve ustanın yüzü yalnızca burada seçilir.
+
+| Kural | Neden |
+| --- | --- |
+| Kamera ustanın göz hizasındadır | İlk bakışta bir harita değil, bir karakter ve bir yer görünsün |
+| Usta ile kamera arasına hiçbir şey konmaz | Mekânların eşyaları tahtaya göre dizilidir, öne düşenler burada çıkarılır |
+| Usta başlığın altı ile butonların üstü arasına sığar | Telefon dik de yan da tutulsa yüzü görünür |
+| Açılışta ve arada bir el sallar, "Devam" deyince sevinir | Ekran durgun bir resim gibi kalmasın |
+
+Logonun harfleri kasa damgası gibi parçalıdır ve ikinci satır yana itilmiştir. Renkleri temanın kasa renkleridir. Çevresindeki koyu kenar, açık gökyüzünde de okunmasını sağlar.
+
 ### Oyun ekranı {#oyun-ekrani}
 
 Yerleşim dört temada aynıdır, yalnızca renkler değişir.
@@ -125,6 +138,7 @@ En iyi skor yanındaki kutularla aynı sıradadır: önce hamle, sonra itme. Bö
 | Dokunarak yürüme | Hedef kare kısaca parlar, oyuncu kareler arasında eşit hızla yürür | Ayak sesleri, uzun yolda seyrek |
 | Ulaşılamayan yer | Oyuncu başını sallar, dokunulan kasa titrer | İnen iki kısa nota |
 | İpucu | Kasanın çevresinde nabız gibi atan halka, itme yönünde ok | Yükselen iki kısa nota |
+| Açılış | Usta el sallar, "Devam" deyince kaskını atıp sevinir | |
 | Çarpma | Sendeler, kaskı zıplar, kasa titrer | Boğuk vuruş |
 | Bölüm açılışı | Yer kare kare kurulur, usta ve kasalar düşüp hafifçe sekerek oturur | |
 | Bölüm sonu | Zemini kaldıran ışık dalgası, zıplayan kasalar, kaskını atan usta, konfeti | Yükselen ezgi ve akor |
@@ -138,10 +152,10 @@ Efektler temanın kendi renklerini kullanır: kıvılcım ve halka hedef rengind
 
 | Tema | Arka plan |
 | --- | --- |
-| Gece | Parıldayan yıldızlar, dokuz saniyede bir kayan yıldız. Yalnızca bölüm listesinde |
-| Depo | Hangarın çatı kirişleri, kemerli pencereler ve düşen ışık, uçuşan toz. Yalnızca bölüm listesinde, bölümde [çevre](#cevre) örter |
-| Gündüz | Sıcak güneş ışığı, süzülen bulut gölgeleri. Yalnızca bölüm listesinde |
-| Orman | Ağaç silüetleri, yanıp sönen ateş böcekleri. Yalnızca bölüm listesinde |
+| Gece | Parıldayan yıldızlar, dokuz saniyede bir kayan yıldız. Açılışta ve bölüm listesinde |
+| Depo | Hangarın çatı kirişleri, kemerli pencereler ve düşen ışık, uçuşan toz. Açılışta ve bölüm listesinde, bölümde [çevre](#cevre) örter |
+| Gündüz | Sıcak güneş ışığı, süzülen bulut gölgeleri. Açılışta ve bölüm listesinde |
+| Orman | Ağaç silüetleri, yanıp sönen ateş böcekleri. Açılışta ve bölüm listesinde |
 
 Hepsi yavaş ve sönüktür, tahtayla yarışmaz. Üstündeki yazılar gökyüzünün hem üst hem alt rengiyle kontrast testinden geçer. "Hareketi azalt" açıksa arka plan durur, bölüm açılışı oynatılmaz.
 
@@ -163,6 +177,7 @@ Do majör, 72 vuruş, 27 saniyelik sakin bir döngü. İlk yarıda yumuşak akor
 
 | Ekran | Telefon | Masaüstü |
 | --- | --- | --- |
+| Açılış | Başlık üstte, usta ortada, butonlar altta | Aynı, mekândan daha çok şey görünür |
 | Bölüm seçimi | 2 sütun haritalı kart, dikey kaydırma | 5 sütun, kaydırmasız |
 | Oyun | Tahta ortada, [paneller](#oyun-ekrani) üstte ve altta | Tahta sütuna sığan en büyük boyutta, paneller en fazla 720 piksel |
 | Bölüm sonu | Ortada panel | Aynı |
