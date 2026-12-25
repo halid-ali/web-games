@@ -114,7 +114,7 @@ export const voxel: Builder = {
     const cellOf = (x: number, z: number) =>
       [Math.round(x + shift[0]) - shift[0], Math.round(z + shift[1]) - shift[1]] as const;
     cubes.cellOf = cellOf;
-    if (!rock) cubeHall(plan, theme, { matte, glow, ice }, cubes, cellOf);
+    if (!rock) cubeHall(plan, theme, { matte, glow, ice }, cubes);
     cubes.addTo(matte);
     cubeIce(plan, theme, ice, cellOf);
 

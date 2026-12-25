@@ -14,6 +14,7 @@ import type { StyleId } from '../styles.ts';
 import { THEMES, type ThemeId } from '../theme.ts';
 import { BUMP_LEAD_MS, CHEER_MS, PUSH_MS, SLIDE_MS, WALK_MS } from '../timing.ts';
 import { Effects } from './effects.ts';
+import { Picture } from './place/picture.ts';
 import { cellAt, planLevel, toVector, type Plan } from './plan.ts';
 import { Swing } from './swing.ts';
 import { Gait } from './gait.ts';
@@ -49,6 +50,8 @@ const MAX_WIDTH = 696;
 /** While nothing happens the worker only breathes; fewer pictures save battery. */
 const IDLE_FRAME_MS = 33;
 const NEVER = -Infinity;
+/** In front of a picture that stands still the board sways less, or the two would drift apart. */
+const CALM_SWAY = 0.3;
 
 /**
  * The 3D board. It only draws: all input and UI live in the DOM. The game state is shown
@@ -65,6 +68,8 @@ export class BoardView {
   private world: World | null = null;
   private worker: Worker | null = null;
   private effects: Effects | null = null;
+  /** The place far below the board, for themes that have one. */
+  private picture: Picture | null = null;
   private crates: Crate[] = [];
   private jobs: Job[] = [];
   private hint: { crate: number; dir: Direction } | null = null;
@@ -280,6 +285,13 @@ export class BoardView {
     });
     this.scene.add(this.world.root, this.worker.root, this.effects.root);
     this.scene.add(...this.crates.map((c) => c.mesh));
+    const { place } = theme.scene;
+    if (place) {
+      this.picture = new Picture(this.renderer, place, this.plan, theme, this.style);
+      this.scene.add(this.picture.air);
+    }
+    this.scene.background = this.picture?.texture ?? null;
+    this.parent.classList.toggle('open', this.picture !== null);
     this.settle();
     if (this.hint) this.showHint(this.hint.crate, this.hint.dir);
     this.resize();
@@ -290,6 +302,8 @@ export class BoardView {
     this.world?.dispose();
     this.worker?.dispose();
     this.effects?.dispose();
+    this.picture?.dispose();
+    this.picture = null;
     this.trail.clear();
     this.jobs = [];
     this.introducing = false;
@@ -300,9 +314,21 @@ export class BoardView {
   private resize(): void {
     const { clientWidth, clientHeight } = this.parent;
     if (!clientWidth || !clientHeight || !this.plan) return;
-    this.renderer.setSize(clientWidth, clientHeight);
     const share = Math.min(1, MAX_WIDTH / clientWidth);
     this.view.fit(this.plan, clientWidth / clientHeight, share);
+    // A place fills the whole window, also behind the buttons.
+    const { left, top } = this.parent.getBoundingClientRect();
+    const picture = this.picture && {
+      width: window.innerWidth,
+      height: window.innerHeight,
+      left,
+      top,
+    };
+    this.view.widen(clientWidth, clientHeight, picture);
+    this.renderer.setSize(picture?.width ?? clientWidth, picture?.height ?? clientHeight);
+    const { style } = this.renderer.domElement;
+    style.left = `${picture ? -left : 0}px`;
+    style.top = `${picture ? -top : 0}px`;
     this.lastDrawn = 0;
   }
 
@@ -596,6 +622,10 @@ export class BoardView {
 
   /** A slow sway, and with a mouse a slight turn towards it, make the depth visible. */
   private moveCamera(now: number, calm: boolean): void {
+    if (this.picture?.isStale(this.spin)) {
+      this.view.place(this.spin);
+      this.picture.take(this.view.camera, this.spin);
+    }
     if (calm) {
       this.view.place(this.spin);
       return;
@@ -603,10 +633,11 @@ export class BoardView {
     const p = this.pointer;
     p.shownX += (p.x - p.shownX) * 0.05;
     p.shownY += (p.y - p.shownY) * 0.05;
+    const share = this.picture ? CALM_SWAY : 1;
     this.view.place(
       this.spin,
-      p.shownX * 0.055 + Math.sin(now / 3100) * 0.025,
-      -p.shownY * 0.03 + Math.cos(now / 3900) * 0.01,
+      (p.shownX * 0.055 + Math.sin(now / 3100) * 0.025) * share,
+      (-p.shownY * 0.03 + Math.cos(now / 3900) * 0.01) * share,
     );
   }
 }

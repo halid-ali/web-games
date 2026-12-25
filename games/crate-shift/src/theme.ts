@@ -30,8 +30,10 @@ export interface BoardColors {
 }
 
 export type Decor = 'crystals' | 'barrels' | 'bushes' | 'pines';
-/** What the walls are made of. Brick walls come with a whole hall: windows, doors, goods. */
+/** What the walls are made of. Brick walls come with goods from the depot. */
 export type Walls = 'rock' | 'brick';
+/** A place drawn around and far below the board (render/place/). */
+export type PlaceId = 'depot';
 
 export interface SceneColors {
   /** The lamp or sun: color and strength. */
@@ -44,6 +46,8 @@ export interface SceneColors {
   /** The block of earth under the board. */
   readonly soil: string;
   readonly walls: Walls;
+  /** Without one the board floats in front of the living sky (ui/backdrop.ts). */
+  readonly place: PlaceId | null;
   /** What grows or stands on the outer walls, with its colors from dark to light. */
   readonly decor: Decor;
   readonly decorColors: readonly [string, string, string];
@@ -112,6 +116,7 @@ export const THEMES = {
       skyPower: 1.8,
       soil: '#39424f',
       walls: 'rock',
+      place: null,
       decor: 'crystals',
       decorColors: ['#3f7dff', '#6fb8ff', '#a9d6ff'],
       helmet: '#ffcb2e',
@@ -164,6 +169,7 @@ export const THEMES = {
       skyPower: 1.35,
       soil: '#3d3835',
       walls: 'brick',
+      place: 'depot',
       decor: 'barrels',
       decorColors: ['#2b4d54', '#3f6f78', '#5b919b'],
       helmet: '#ffef40',
@@ -216,6 +222,7 @@ export const THEMES = {
       skyPower: 1.45,
       soil: '#736a5f',
       walls: 'rock',
+      place: null,
       decor: 'bushes',
       decorColors: ['#4c8553', '#5d9a63', '#74b277'],
       helmet: '#ffcb2e',
@@ -268,6 +275,7 @@ export const THEMES = {
       skyPower: 1.45,
       soil: '#5a4630',
       walls: 'rock',
+      place: null,
       decor: 'pines',
       decorColors: ['#2f6b4d', '#3a7d58', '#4a9266'],
       helmet: '#ff9b3d',
@@ -313,7 +321,7 @@ export const WORKER = {
   lamp: '#fff0a8',
 } as const;
 
-/** What stands in the brick hall, besides its walls. */
+/** The bricks of the depot and what stands on them. */
 export const HALL = {
   /** Bricks from different firings, with how often each one is used. The wall color comes first. */
   clays: [
@@ -325,18 +333,42 @@ export const HALL = {
   ],
   joint: '#381b18',
   floorLine: '#e3b23a',
-  glass: '#ffe3a6',
-  glassLow: '#f7cf85',
-  frame: '#3a3330',
-  shutter: '#8b949c',
-  shutterLight: '#a3acb3',
-  hazard: '#f2c230',
-  hazardDark: '#23211f',
   board: '#a98256',
   boardDark: '#5e4630',
   sack: '#bd9561',
   sackTop: '#dcc096',
   rope: '#5f3f22',
+} as const;
+
+/** The floor of the depot far below the board, and everything on it. */
+export const DEPOT = {
+  /** Concrete in two shades, a third one where most of the walking is done. */
+  floor: ['#5b5753', '#66615c'],
+  worn: '#6a655f',
+  /** What the distance fades into. */
+  haze: '#171211',
+  lamp: '#ffe0ae',
+  dust: '#ffe2b0',
+  steel: '#c3ccd8',
+  iron: '#4d5563',
+  black: '#2b303a',
+  /** Racks: posts, beams, shelves and what lies on them. */
+  post: '#3f6fa8',
+  beam: '#d98a35',
+  shelf: '#4b525c',
+  goods: ['#cdbb98', '#cdbb98', '#93a7b8', '#3f6f78', '#a65a4c'],
+  /** Barrels: band, steel and lid. */
+  barrel: ['#2b4d54', '#3f6f78', '#5b919b'],
+  sacks: ['#cda673', '#bd9561'],
+  forklift: '#e8b52e',
+  cabin: '#3a3f47',
+} as const;
+
+/** The paper and the chalk that the surroundings are drawn with. */
+export const DRAWING = {
+  /** On a dark theme the paper has the color of its distance, on a light one it is white. */
+  paper: '#fffaf0',
+  chalk: '#fffbf5',
 } as const;
 
 export type ThemeId = keyof typeof THEMES;

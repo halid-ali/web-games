@@ -7,7 +7,7 @@ export const CRATE_SIZE = 0.8;
 /** From the middle of a goal to the edge of its mark. A crate on it hides the whole mark. */
 export const GOAL_REACH = 0.3;
 /** The camera looks down at this angle: steep enough to see behind walls. */
-const ANGLE = MathUtils.degToRad(58);
+export const ANGLE = MathUtils.degToRad(58);
 /** Share of the picture the board may fill. */
 const FILL = 0.96;
 
@@ -15,6 +15,17 @@ const FILL = 0.96;
 interface Shot {
   readonly distance: number;
   readonly target: number;
+}
+
+/**
+ * A picture that is bigger than the space of the board: its size, and where that space begins in
+ * it. In CSS pixels.
+ */
+export interface Outlook {
+  readonly width: number;
+  readonly height: number;
+  readonly left: number;
+  readonly top: number;
 }
 
 /** Shots are worked out for every so many degrees; the ones between are blended. */
@@ -27,6 +38,7 @@ export class View {
   private share = 1;
   /** From the front to one side. All other directions see a mirror image of these. */
   private shots: (Shot | undefined)[] = [];
+  private outlook: { readonly space: Vector2; readonly picture: Outlook } | null = null;
 
   constructor(readonly camera: PerspectiveCamera) {}
 
@@ -39,11 +51,19 @@ export class View {
     this.place();
   }
 
+  /** Shows more than the space of the board, which has this size. The board stays where it is. */
+  widen(width: number, height: number, picture: Outlook | null): void {
+    this.outlook = picture && { space: new Vector2(width, height), picture };
+    this.place();
+  }
+
   /**
    * Puts the camera in its place. `spin` is how far the player has turned the board; `sway`
    * and `tilt` are small angles for a sense of depth.
    */
   place(spin = 0, sway = 0, tilt = 0): void {
+    // The board is measured in its own space.
+    if (this.camera.view?.enabled) this.camera.clearViewOffset();
     const half = ((spin % Math.PI) + Math.PI) % Math.PI;
     const part = (Math.min(half, Math.PI - half) / QUARTER) * SHOTS_PER_QUARTER;
     const before = Math.floor(part);
@@ -54,6 +74,10 @@ export class View {
       distance: MathUtils.lerp(a.distance, b.distance, mix),
       target: MathUtils.lerp(a.target, b.target, mix),
     });
+    if (!this.outlook) return;
+    const { space, picture } = this.outlook;
+    const { width, height, left, top } = picture;
+    this.camera.setViewOffset(space.x, space.y, -left, -top, width, height);
   }
 
   private aim(spin: number, sway: number, tilt: number, { distance, target }: Shot): void {

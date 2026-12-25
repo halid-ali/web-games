@@ -53,6 +53,37 @@ describe('View in a wide window', () => {
   });
 });
 
+describe('View that fills the window', () => {
+  it('leaves the board where it was and still finds its cells', () => {
+    const { level } = LEVELS[22]!;
+    const plan = planLevel(level);
+    // The space of the board inside a phone, in CSS pixels.
+    const space = { width: 366, height: 560, left: 12, top: 96 };
+    const screen = { width: 390, height: 800 };
+    const view = new View(new PerspectiveCamera(26, 1, 0.1, 300));
+    view.fit(plan, space.width / space.height);
+    const place = (x: number, z: number, area: { width: number; height: number }) => {
+      const p = new Vector3(x, 0, z).project(view.camera);
+      return new Vector2(((p.x + 1) / 2) * area.width, ((1 - p.y) / 2) * area.height);
+    };
+    for (const spin of [0, 0.7, Math.PI]) {
+      view.widen(space.width, space.height, null);
+      view.place(spin);
+      const before = plan.floor.map(({ x, z }) => place(x, z, space));
+      view.widen(space.width, space.height, { ...screen, left: space.left, top: space.top });
+      view.place(spin);
+      plan.floor.forEach(({ x, z, index }, i) => {
+        const now = place(x, z, screen);
+        expect(now.x).toBeCloseTo(before[i]!.x + space.left, 3);
+        expect(now.y).toBeCloseTo(before[i]!.y + space.top, 3);
+        const point = new Vector2((now.x / screen.width) * 2 - 1, 1 - (now.y / screen.height) * 2);
+        // Seen from the side a wall may stand in front of a cell.
+        if (!spin) expect(pickCell(view.camera, point, plan, [])).toBe(index);
+      });
+    }
+  });
+});
+
 describe('View from other sides', () => {
   // Wide, deep and big boards.
   it.each([1, 21, 23, 25, 100])('keeps level %i in the picture all the way around', (level) => {

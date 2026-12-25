@@ -8,6 +8,14 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 25 Aralık · PR #32 · Asılı tahta ve açık depo
+
+- **Depo'nun çevresi var:** Tahta artık geniş, duvarsız bir depo alanının 19 kasa boyu üstünde asılı duruyor. Aşağıda her yöne uzanan raf sıraları, paletler, variller ve park etmiş bir forklift var.
+- **Pastel resim:** Çevre 3D sahne değil, oyunun kamerasıyla çekilip tebeşirle yeniden çizilen bir resim. Bilerek soluk ve koyu, göz tahtada kalsın. Yalnızca birkaç toz zerresi kıpırdıyor.
+- Tahta döndürülünce resim de o yandan yeniden çiziliyor.
+- Depo'nun arkasındaki pencereli yüksek duvar kalktı. Tahtanın bütün kenarları alçak, arkadan bakınca da hiçbir şey örtülmüyor.
+- Diğer üç tema şimdilik aynı. Kendi yerlerini sırayla alacaklar ([Yol haritası](roadmap.md#cevre)).
+
 ### 25 Aralık · PR #31 · Tasarım önerileri
 
 - [Yol haritasına](roadmap.md#tasarim) tasarım incelemesinin beş önerisi durumlarıyla eklendi. Oyunda değişiklik yok.

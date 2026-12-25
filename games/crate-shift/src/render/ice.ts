@@ -2,6 +2,7 @@ import { BufferAttribute, BufferGeometry, Color } from 'three';
 import { createRng, type Rng } from '@web-games/core';
 import type { Theme } from '../theme.ts';
 import { blend, darker, vary } from './colors.ts';
+import { chance, mist, smooth } from './noise.ts';
 import type { Plan } from './plan.ts';
 import { Voxels, type Sculpture } from './sculpture.ts';
 
@@ -18,24 +19,6 @@ const DEPTH = {
 } as const;
 /** Around a goal the ice stays plain, or its mark would get lost between the cracks. */
 const CALM = 0.4;
-
-const smooth = (from: number, to: number, value: number) => {
-  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
-  return t * t * (3 - 2 * t);
-};
-/** From 0 to 1, always the same for the same place. */
-const chance = (x: number, z: number, seed: number) => {
-  const v = Math.sin(x * 127.1 + z * 311.7 + seed * 74.7) * 43758.5453;
-  return v - Math.floor(v);
-};
-/** Like `chance`, but near places get similar values. */
-function mist(x: number, z: number, seed: number): number {
-  const [col, row] = [Math.floor(x), Math.floor(z)];
-  const [dx, dz] = [smooth(0, 1, x - col), smooth(0, 1, z - row)];
-  const along = (r: number) =>
-    chance(col, row + r, seed) * (1 - dx) + chance(col + 1, row + r, seed) * dx;
-  return along(0) * (1 - dz) + along(1) * dz;
-}
 
 /** The colors of the ice in a theme. All of it, apart from the frost, lies between these. */
 export function iceTones({ board, colorScheme }: Theme) {

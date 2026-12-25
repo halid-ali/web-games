@@ -33,13 +33,11 @@ const ROWS = [
     [0.25, 0.46],
   ],
 ] as const;
-/** How far the wall at the back rises above the others. */
-const BACK = 0.72;
 /** Above the highest bump of the floor, so that nothing interrupts the line. */
 const LINE_TOP = 0.0245;
 
 /** Brick walls with chipped corners, and what stands on them. */
-export function brickHall(plan: Plan, theme: Theme, { matte, glow }: Surfaces): void {
+export function brickHall(plan: Plan, theme: Theme, { matte }: Surfaces): void {
   const { board, scene } = theme;
   const rng = createRng(21);
   const hall = hallPlan(plan, theme);
@@ -58,7 +56,6 @@ export function brickHall(plan: Plan, theme: Theme, { matte, glow }: Surfaces): 
   for (const cell of plan.walls) {
     const { x, z, row } = cell;
     matte.startCell(x, z);
-    glow.startCell(x, z);
     const core = WALL_HEIGHT - 0.04;
     block(1, core, 1, board.mortar, { at: [x, core / 2, z] });
     for (const r of [0, 1, 2]) {
@@ -81,48 +78,9 @@ export function brickHall(plan: Plan, theme: Theme, { matte, glow }: Surfaces): 
         }
       }
     }
-    if (hall.isBack(cell)) back(cell);
     const goods = hall.goods(cell);
     if (goods === 'sacks') sacks(cell);
     if (goods === 'barrels') barrels(cell);
-  }
-
-  function back(cell: Cell): void {
-    const { x, z } = cell;
-    const y = WALL_HEIGHT;
-    block(1, BACK, 0.42, board.mortar, { at: [x, y + BACK / 2, z - 0.24], rough: 0.04 });
-    for (let r = 0; r < 6; r++) {
-      for (const [along, width] of ROWS[r % 2]!) {
-        // Inside and outside: the player can turn the board around.
-        for (const dz of [-0.03, -0.45]) {
-          block(width, 0.1, 0.05, clay(), { at: [x + along, y + 0.06 + r * 0.12, z + dz] });
-        }
-      }
-    }
-    // Bricks laid across close the wall at the top.
-    for (const along of [-0.375, -0.125, 0.125, 0.375]) {
-      block(0.225, 0.1, 0.5, clay(), { at: [x + along, y + BACK + 0.04, z - 0.23] });
-    }
-    if (hall.isDoor(cell)) {
-      for (let r = 0; r < 6; r++) {
-        block(0.82, 0.085, 0.05, r % 2 ? HALL.shutter : HALL.shutterLight, {
-          at: [x, y + 0.13 + r * 0.09, z + 0.01],
-        });
-      }
-      for (let i = 0; i < 6; i++) {
-        block(0.82 / 6, 0.08, 0.06, i % 2 ? HALL.hazardDark : HALL.hazard, {
-          at: [x + (0.82 / 6) * (i - 2.5), y + 0.05, z + 0.02],
-        });
-      }
-      return;
-    }
-    glow.add(new BoxGeometry(0.56, 0.44, 0.03), HALL.glass, { at: [x, y + 0.38, z + 0.005] });
-    for (const along of [-0.29, -0.095, 0.095, 0.29]) {
-      block(0.035, 0.48, 0.05, HALL.frame, { at: [x + along, y + 0.38, z + 0.01] });
-    }
-    for (const up of [0.14, 0.38, 0.62]) {
-      block(0.61, 0.035, 0.05, HALL.frame, { at: [x, y + up, z + 0.01] });
-    }
   }
 
   /** Three sacks on a pallet, each tied at the top. */

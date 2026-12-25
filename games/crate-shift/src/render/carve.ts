@@ -18,11 +18,22 @@ export interface Solid {
   readonly width?: number;
 }
 
+/** Where a carved shape stands, and how much bigger than described. */
+export interface Stand {
+  readonly at: Triple;
+  readonly scale: number;
+}
+
 /**
  * Fills solids with cubes on one shared grid, so that round shapes stay round and all edges
  * line up. Later solids win over earlier ones.
  */
-export function carve(cube: number, rng: Rng, solids: readonly Solid[]): Voxels {
+export function carve(
+  cube: number,
+  rng: Rng,
+  solids: readonly Solid[],
+  { at: origin, scale }: Stand = { at: [0, 0, 0], scale: 1 },
+): Voxels {
   const cubes = new Map<string, { at: Triple; color: string }>();
   for (const { color, at, size, kind = 'ball', paint, floor = -Infinity, width } of solids) {
     // A little bigger, or thin parts would slip between the middles of two cubes.
@@ -45,7 +56,7 @@ export function carve(cube: number, rng: Rng, solids: readonly Solid[]): Voxels 
       }
     }
   }
-  const voxels = new Voxels(cube);
+  const voxels = new Voxels(cube * scale, origin);
   for (const { at, color } of cubes.values()) voxels.set(...at, vary(color, rng, 0.008));
   return voxels;
 }

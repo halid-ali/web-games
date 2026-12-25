@@ -83,6 +83,33 @@ export class Sculpture {
     return this;
   }
 
+  /** Adds finished triangles, nine numbers for each, with one color per triangle. */
+  addTriangles(corners: readonly number[], colors: readonly Color[]): void {
+    const shape = new BufferGeometry();
+    shape.setAttribute('position', new BufferAttribute(new Float32Array(corners), 3));
+    shape.computeVertexNormals();
+    const first = this.colors.length;
+    this.add(shape, 'white');
+    colors.forEach((color, i) => {
+      for (let corner = 0; corner < 3; corner++) {
+        color.toArray(this.colors, first + i * 9 + corner * 3);
+      }
+    });
+  }
+
+  /** Changes the color of every corner, depending on where it is and which way it faces. */
+  recolor(change: (color: Color, at: Vector3, normal: Vector3) => void): void {
+    const [color, at, normal] = [new Color(), new Vector3(), new Vector3()];
+    for (let i = 0; i < this.positions.length; i += 3) {
+      change(
+        color.fromArray(this.colors, i),
+        at.fromArray(this.positions, i),
+        normal.fromArray(this.normals, i),
+      );
+      color.toArray(this.colors, i);
+    }
+  }
+
   /** Adds one face of a cube. `axis` 0 to 2 is x, y, z; `side` is -1 or 1. */
   addFace(center: Triple, size: number, axis: 0 | 1 | 2, side: -1 | 1, color: Color): void {
     const half = size / 2;
