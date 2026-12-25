@@ -63,3 +63,4 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | Döndürülen tahta | Bırakıldığı açıda kalmak | **Bırakınca öne döner.** Başka açıda "sağa kaydır" nereye gider belirsiz olurdu, oyuncunun aklındaki harita da bozulurdu | #25 |
 | Trackpad'de dönük kalan tahta | Süre dolunca dönmek; imleç oynayınca dönmek; dönükken de oynamak | **Pusula butonu.** Trackpad parmakların kalktığını bildirmiyor. Pusula hem tahtanın dönük olduğunu hem önün yönünü gösteriyor. Dönükken oynamak, 45 derecede "sağ"ı belirsiz bırakırdı | #25 |
 | Dönükken yapılan hamle | Kamerayı 0,3 saniyede çevirmek | **Kamera sakin döner, adım onu bekler.** Hızlı dönüş yön duygusunu bozuyordu. Bedeli: tam arkadan bakarken ilk adım yaklaşık bir saniye geç görünüyor | #25 |
+| Adım sesinin anı | Hamleyle birlikte hemen; yalnızca iki ritmi eşitlemek | **Ayak yere basınca.** Ses her hızda ve her rotada adıma uyuyor. Bedeli: tek adımda ses, tuştan yaklaşık 90 ms sonra geliyor | #27 |

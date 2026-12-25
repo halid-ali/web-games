@@ -8,6 +8,11 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 25 Aralık · PR #27 · Adım sesleri
+
+- **Adım sesi ayakla birlikte:** Ses, ayak yere bastığı anda çalıyor. Uzun ve dönemeçli yürüyüşlerde artık adımlardan ayrı gitmiyor ([C19](issues.md#c19)).
+- **Usta biraz yavaşladı:** Bir adım 180 ms sürüyor (önceden 150). Uzun yürüyüşte kare başına en az 120 ms (önceden 75).
+
 ### 25 Aralık · PR #26 · Klavye dizilimleri
 
 - **Kısayollar tuşun üzerindeki harfe bakıyor:** Almanca klavyede geri almak için artık Z'ye basılıyor, Y'ye değil ([C18](issues.md#c18)). WASD her klavyede aynı yerde kalıyor.
