@@ -66,3 +66,5 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | Adım sesinin anı | Hamleyle birlikte hemen; yalnızca iki ritmi eşitlemek | **Ayak yere basınca.** Ses her hızda ve her rotada adıma uyuyor. Bedeli: tek adımda ses, tuştan yaklaşık 90 ms sonra geliyor | #27 |
 | Hedefin şekli | Halka; her temaya ayrı bir işaret | **Dört köşeli park yeri, bütün temalarda.** Halka, ustanın altında kayboluyordu. Hedef bir oyun işareti olduğu için temaya göre değişmiyor | #28 |
 | Buzun görünüşü | Parlak karolar, üstünde beyaz çizgiler | **Tek parça donmuş su.** Karolar buzdan çok cama ya da fayansa benziyordu. Kareler arasındaki ince çizgi kaldı, çünkü oyuncu kayma mesafesini sayıyor | #29 |
+| Depo'nun mekânı | Raf koridoru, konteyner limanı | **Tuğla hangar.** "Depo" adını koruyor, yaşlı madenciye yakışıyor ve iki stilde de net okunuyor. Raflar Voxel'de şeritlere karışıyordu, liman ise bir bina değil | #30 |
+| Mekânın çizimi | Düz yüzeyli maket görünümü | **Oyunun kendi stilleri.** Maket temizdi, ama Low-poly seçen oyuncu temayı değiştirince çizim tarzı da değişirdi | #30 |

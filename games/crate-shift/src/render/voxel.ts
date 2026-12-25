@@ -4,6 +4,7 @@ import { WORKER, type Theme } from '../theme.ts';
 import type { Builder } from './builder.ts';
 import { carve, type Solid } from './carve.ts';
 import { blend, darker, vary } from './colors.ts';
+import { cubeHall } from './hall-voxel.ts';
 import { cubeIce } from './ice.ts';
 import type { Cell } from './plan.ts';
 import { Voxels, type Sculpture } from './sculpture.ts';
@@ -54,13 +55,6 @@ function decorate({ scene }: Theme, cell: Cell, rng: Rng, matte: Sculpture, glow
         }
       });
       return;
-    case 'barrels':
-      put(matte, 0.1, (v) =>
-        v.block([4, 5, 4], (x, y, z) => {
-          if ((x === 0 || x === 3) && (z === 0 || z === 3)) return null;
-          return y === 1 || y === 3 ? dark : vary(middle, rng, 0.05);
-        }),
-      );
   }
 }
 
@@ -70,6 +64,7 @@ export const voxel: Builder = {
     const { board, scene, colorScheme } = theme;
     const rng = createRng(11);
     const night = colorScheme === 'dark';
+    const rock = scene.walls === 'rock';
     // Grid lines run through the middle of a cube, so cells share one set of coordinates.
     const cubes = new Voxels(CUBE);
     const at = (cell: Cell, x: number, z: number): [number, number] => [
@@ -83,7 +78,7 @@ export const voxel: Builder = {
           const [cx, cz] = at(cell, x, z);
           for (const y of [-1.5, -2.5]) {
             // A ragged lower edge, like earth broken out of the ground.
-            if (y < -2 && rng.next() < 0.35) continue;
+            if (rock && y < -2 && rng.next() < 0.35) continue;
             cubes.set(cx, y, cz, vary(darker(scene.soil, night ? 0.15 : 0), rng, 0.05));
           }
         }
@@ -98,7 +93,7 @@ export const voxel: Builder = {
         }
       }
     }
-    for (const cell of plan.walls) {
+    for (const cell of rock ? plan.walls : []) {
       const across = (cell.col + cell.row) % 2 === 1;
       for (const x of SPAN) {
         for (const z of SPAN) {
@@ -119,6 +114,7 @@ export const voxel: Builder = {
     const cellOf = (x: number, z: number) =>
       [Math.round(x + shift[0]) - shift[0], Math.round(z + shift[1]) - shift[1]] as const;
     cubes.cellOf = cellOf;
+    if (!rock) cubeHall(plan, theme, { matte, glow, ice }, cubes, cellOf);
     cubes.addTo(matte);
     cubeIce(plan, theme, ice, cellOf);
 
@@ -150,31 +146,35 @@ export const voxel: Builder = {
       });
       mark.addTo(glow);
     }
-    for (const cell of plan.quiet) {
+    for (const cell of rock ? plan.quiet : []) {
       matte.startCell(cell.x, cell.z);
       glow.startCell(cell.x, cell.z);
       if (rng.next() < 0.3) decorate(theme, cell, rng, matte, glow);
     }
   },
 
-  crate({ board }, done, out) {
+  crate({ board, scene }, done, out) {
     const rng = createRng(done ? 61 : 60);
     const wood = done ? board.crateDone : board.crate;
-    const panel = blend(wood, done ? board.crateDoneEdge : board.crateEdge, 0.42);
+    const boarded = scene.walls === 'brick';
+    const shade = boarded ? 0.3 : 0.42;
+    const panel = blend(wood, done ? board.crateDoneEdge : board.crateEdge, shade);
+    const gap = darker(panel, 0.5);
     const count = 9;
     const size = CRATE_SIZE / count;
     const last = count - 1;
     const frame = new Voxels(size, [0, size / 2, 0]);
     const inside = new Voxels(size, [0, size / 2, 0]);
-    // The panels lie one cube deeper than the frame and the crossed braces.
+    // The panels lie one cube deeper than the frame and its braces: two crossed ones, or a
+    // single one that holds boards with gaps between them.
     inside.block([count - 2, count, count - 2], (_x, y) =>
-      y === 0 || y === last ? null : vary(panel, rng, 0.05),
+      y === 0 || y === last ? null : vary(boarded && y % 3 === 0 ? gap : panel, rng, 0.05),
     );
     frame.block([count, count, count], (x, y, z) => {
       const free = [x, y, z].filter((v) => v > 0 && v < last);
       if (free.length === 3) return null;
       const [a, b] = free;
-      const brace = free.length === 2 && (a === b || a! + b! === last);
+      const brace = free.length === 2 && (a === b || (!boarded && a! + b! === last));
       return free.length < 2 || brace ? vary(wood, rng, 0.05) : null;
     });
     inside.addTo(out);

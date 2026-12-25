@@ -27,6 +27,7 @@ Mor tema ilk taslaklardan seçilmişti (B stili). Oynandıktan sonra beğenilmed
 1. ~~Renkler tek bir yerde toplanacak~~ Yapıldı (PR #7): bütün renkler `src/theme.ts` içinde ([C11](/crate-shift/issues#c11)).
 2. ~~3–4 renk teması taslağı~~ Yapıldı: dört taslak hazırlandı, dördü de beğenildi. Oyuncu seçiyor, varsayılan Gece (PR #8).
 3. ~~Kasa ve duvar stilinin piksel adamla uyumu~~ Yapıldı (PR #9): iki çizim stili, Vektör (varsayılan) ve Yarı piksel. PR #15'te yerlerini Low-poly ve Voxel aldı.
+4. **Temalar gerçek mekânlara dönüşüyor.** Depo tuğla hangar oldu (PR #30). Sırada Gece için maden, Gündüz için bahçe ya da liman, Orman için yosunlu taşlar ve kütükler fikri var. Kararlaştırılmadı.
 
 ## Fikirler
 

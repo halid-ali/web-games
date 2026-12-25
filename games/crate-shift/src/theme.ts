@@ -30,6 +30,8 @@ export interface BoardColors {
 }
 
 export type Decor = 'crystals' | 'barrels' | 'bushes' | 'pines';
+/** What the walls are made of. Brick walls come with a whole hall: windows, doors, goods. */
+export type Walls = 'rock' | 'brick';
 
 export interface SceneColors {
   /** The lamp or sun: color and strength. */
@@ -41,6 +43,7 @@ export interface SceneColors {
   readonly skyPower: number;
   /** The block of earth under the board. */
   readonly soil: string;
+  readonly walls: Walls;
   /** What grows or stands on the outer walls, with its colors from dark to light. */
   readonly decor: Decor;
   readonly decorColors: readonly [string, string, string];
@@ -49,7 +52,7 @@ export interface SceneColors {
 }
 
 export interface BackdropColors {
-  readonly kind: 'stars' | 'dust' | 'clouds' | 'fireflies';
+  readonly kind: 'stars' | 'hall' | 'clouds' | 'fireflies';
   /** The sky, from top to bottom. Text stands on it, so both must keep it readable. */
   readonly top: string;
   readonly bottom: string;
@@ -108,6 +111,7 @@ export const THEMES = {
       groundLight: '#1a2036',
       skyPower: 1.8,
       soil: '#39424f',
+      walls: 'rock',
       decor: 'crystals',
       decorColors: ['#3f7dff', '#6fb8ff', '#a9d6ff'],
       helmet: '#ffcb2e',
@@ -139,52 +143,53 @@ export const THEMES = {
   warehouse: {
     colorScheme: 'dark',
     board: {
-      floor: '#3a2c23',
-      ice: '#22648f',
-      iceShine: '#bfe2ff',
-      wall: '#b8684c',
-      mortar: '#8c4a33',
-      goal: '#5cc8b8',
-      crate: '#d9963f',
-      crateEdge: '#6b3f12',
-      crateDone: '#8fe0d2',
-      crateDoneEdge: '#1e5c53',
-      playerSkin: '#f0cfa8',
-      playerShirt: '#46b3a4',
+      floor: '#6d6a66',
+      ice: '#4f86ad',
+      iceShine: '#dff1fb',
+      wall: '#6c3129',
+      mortar: '#3b211d',
+      goal: '#4fe0cf',
+      crate: '#f0b64a',
+      crateEdge: '#8a5514',
+      crateDone: '#b9f6ed',
+      crateDoneEdge: '#14665c',
+      playerSkin: '#f7e4cc',
+      playerShirt: '#3f74b8',
     },
     scene: {
-      keyLight: '#ffd08a',
-      keyPower: 3.1,
-      skyLight: '#ffcf9e',
-      groundLight: '#3a2114',
-      skyPower: 1.2,
-      soil: '#6e3a29',
+      keyLight: '#fff0da',
+      keyPower: 2.7,
+      skyLight: '#dfe4f2',
+      groundLight: '#4a3a33',
+      skyPower: 1.35,
+      soil: '#3d3835',
+      walls: 'brick',
       decor: 'barrels',
-      decorColors: ['#5b5f66', '#a56a35', '#c98b4e'],
-      helmet: '#ffcb2e',
-      denim: '#3f5f94',
+      decorColors: ['#2b4d54', '#3f6f78', '#5b919b'],
+      helmet: '#ffef40',
+      denim: '#34486e',
     },
     backdrop: {
-      kind: 'dust',
-      top: '#2e211a',
-      bottom: '#1d1511',
-      glow: '#ffd694',
+      kind: 'hall',
+      top: '#322b29',
+      bottom: '#1c1817',
+      glow: '#ffdf9e',
       light: '#ffe2b0',
-      shape: '#1d1511',
+      shape: '#171312',
     },
     ui: {
-      bg: '#231a15',
-      panel: '#35281f',
-      panelStrong: '#4a382c',
-      text: '#f7eee6',
-      textSoft: '#e3d3c4',
-      textMuted: '#c2ab97',
-      accent: '#e8a33d',
-      accentSoft: '#f3c77f',
-      accentText: '#2a1804',
+      bg: '#241f1e',
+      panel: '#372f2d',
+      panelStrong: '#4a3f3c',
+      text: '#f8f1ea',
+      textSoft: '#e6dad0',
+      textMuted: '#bfaea3',
+      accent: '#f0b64a',
+      accentSoft: '#f6cd83',
+      accentText: '#2b1a02',
       accentTextSoft: '#5a3a0c',
-      locked: '#2c211a',
-      lockedText: '#a08672',
+      locked: '#2d2625',
+      lockedText: '#a08f85',
     },
   },
   day: {
@@ -210,6 +215,7 @@ export const THEMES = {
       groundLight: '#cdbb97',
       skyPower: 1.45,
       soil: '#736a5f',
+      walls: 'rock',
       decor: 'bushes',
       decorColors: ['#4c8553', '#5d9a63', '#74b277'],
       helmet: '#ffcb2e',
@@ -261,6 +267,7 @@ export const THEMES = {
       groundLight: '#12291f',
       skyPower: 1.45,
       soil: '#5a4630',
+      walls: 'rock',
       decor: 'pines',
       decorColors: ['#2f6b4d', '#3a7d58', '#4a9266'],
       helmet: '#ff9b3d',
@@ -304,6 +311,32 @@ export const WORKER = {
   boot: '#4f382f',
   sole: '#2c201c',
   lamp: '#fff0a8',
+} as const;
+
+/** What stands in the brick hall, besides its walls. */
+export const HALL = {
+  /** Bricks from different firings, with how often each one is used. The wall color comes first. */
+  clays: [
+    ['#73352e', 5],
+    ['#652e2a', 5],
+    ['#783c31', 3],
+    ['#5b2a26', 2],
+    ['#7f4839', 1],
+  ],
+  joint: '#381b18',
+  floorLine: '#e3b23a',
+  glass: '#ffe3a6',
+  glassLow: '#f7cf85',
+  frame: '#3a3330',
+  shutter: '#8b949c',
+  shutterLight: '#a3acb3',
+  hazard: '#f2c230',
+  hazardDark: '#23211f',
+  board: '#a98256',
+  boardDark: '#5e4630',
+  sack: '#bd9561',
+  sackTop: '#dcc096',
+  rope: '#5f3f22',
 } as const;
 
 export type ThemeId = keyof typeof THEMES;

@@ -8,6 +8,13 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 25 Aralık · PR #30 · Tuğla hangar
+
+- **Yeni Depo:** Turuncu kayalar yerine eski bir tuğla hangar: ışıklı pencereler, kepenkli kapılar, beton zeminde sarı çizgi, variller ve çuvallar. İki stilde de baştan çizildi.
+- Kasalar tahtalı sandıklara dönüştü ve duvardan artık net ayrılıyor ([C22](issues.md#c22)).
+- Arka planda hangarın pencereleri ve çatı kirişleri var. Buzun yanındaki tuğlalar kırağı tutuyor.
+- Depo'yu seçmiş oyuncularda tema seçili kalıyor.
+
 ### 25 Aralık · PR #29 · Gerçek buz
 
 - **Yeni buz:** Karolar yerine donmuş bir su birikintisi gibi tek parça. Derin ve bulanık yerleri, dallanan çatlakları ve kırağılı bir kenarı var, dört temada ve iki stilde.

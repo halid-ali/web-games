@@ -4,11 +4,12 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 
 <StatGrid :items="[
   { label: 'Açık', value: 1, icon: 'alert-circle', tone: 'warning' },
-  { label: 'Çözüldü', value: 20, icon: 'circle-check', tone: 'tip' },
+  { label: 'Çözüldü', value: 21, icon: 'circle-check', tone: 'tip' },
 ]" />
 
 | No | Sorun | Kaynak | Önem | Durum |
 | --- | --- | --- | --- | --- |
+| [C22](#c22) | Depo'da kasalar duvara karışıyor | Tasarım incelemesi | Orta | <Badge type="tip">Çözüldü</Badge> PR #30 |
 | [C21](#c21) | Hedef işareti karenin ortasında değil | Kullanıcı | Düşük | <Badge type="tip">Çözüldü</Badge> PR #28 |
 | [C20](#c20) | Low-poly kasanın kenarları tırtıklı | Kullanıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #28 |
 | [C19](#c19) | Uzun yürüyüşte adım sesi adıma uymuyor | Kullanıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #27 |
@@ -30,6 +31,19 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 | [C3](#c3) | Test haritasında kutu ve hedef sayısı tutmuyordu | Test | Düşük | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C2](#c2) | İki bölüm baştan çözülemezdi | Çözücü | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C1](#c1) | Bir bölümde oyuncu yoktu | Ayrıştırıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #1 |
+
+## C22 · Depo'da kasalar duvara karışıyor {#c22}
+
+**Tarih:** 25 Aralık 2026 · **Önem:** Orta · **Durum:** Çözüldü (PR #30)
+
+**Belirti:** Depo'da göze ilk çarpan şey turuncu duvarlardı, turuncu kasalar aralarında kayboluyordu.
+
+**Kök neden:** Testler kasayı zemin, buz ve hedefteki kasa ile karşılaştırıyordu, duvarla hiç karşılaştırmıyordu. Ekranda ölçülen fark Gece'de 76, Depo'da 17 idi (ΔE).
+
+**Çözüm:** Depo koyu tuğla duvar ve sarı kasalarla yeniden çizildi, fark 55-60'a çıktı. Yeni test her temada kasa ile duvar arasında en az 35 istiyor, eski Depo bundan geçemiyor.
+
+> [!IMPORTANT]
+> **Ders:** Kontrast testi yalnızca sorulan çiftleri korur. Yeni bir renk eklenince ekranda yan yana gelen bütün çiftler düşünülmeli.
 
 ## C21 · Hedef işareti karenin ortasında değil {#c21}
 
