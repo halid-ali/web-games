@@ -61,8 +61,9 @@ Bir yeri olan temada tahta, o yerin 19 kasa boyu üstünde asılı durur. Çevre
 
 | Kural | Neden |
 | --- | --- |
-| Resim, tahtanın kamerasıyla çekilir | Manzara karşıdan, tahta yukarıdan görününce ikisi birbirine ait durmuyor |
+| Resim, tahtanın önündeki kamerayla çekilir | Manzara karşıdan, tahta yukarıdan görününce ikisi birbirine ait durmuyor |
 | Soluk, bulanık ve %65 koyu | Keskin ve parlak olan tek şey tahta |
+| Tahta dönerken manzara durur, yalnızca tahtanın gölgesi döner | Bütün ekran dönünce göz bulmacadan kopuyordu. Gölge de dursaydı şekli tahtaya uymazdı |
 | Yer başına tek, küçük bir hareket | Göz hareketi istemeden izler. Depo'da lambaların altında toz uçuşur, Gece'de göletteki yıldızlar göz kırpar, Gündüz'de tohumlar uçuşur, Orman'da ateş böcekleri yanıp söner |
 | Tahtanın gölgesi resmin parçasıdır | Yüksekliği en iyi o anlatır. Gerçekte ekrandan çıkardı, görünür alanda tutulur |
 | Çevrede kasaya benzeyen eşya yoktur | Oyuncu onu oyunun kasası sanabilir |

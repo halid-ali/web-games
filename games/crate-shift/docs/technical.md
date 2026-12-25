@@ -210,7 +210,7 @@ flowchart LR
 - **Voxel usta** elle dizilmez. `carve` top, tüp ve kutuları tek bir ızgarada küplere çevirir: yuvarlak yerler yuvarlak kalır, bütün kenarlar hizalanır. Usta yaklaşık 8.300 üçgendir ve bilgisayarda 20 ms'de kurulur.
 - **Durum önde, görüntü arkada:** Sayaçlar ve seslerin çoğu hamleyi hemen gösterir. Adım sesi görüntüyü izler. Görüntü, `Trail` içinde bekleyen adımları sırayla oynatır; adım birikirse hızlanır. Girdi bu yüzden hiç beklemez, usta da her kareden geçer.
 - **Mekân:** Temanın `walls` değeri duvarları kimin kuracağını seçer: `rock` stilin kendi kayalarını, `brick` tuğla duvarları. `hallPlan` eşyaların yerini iki stil için ortak belirler. Yüksek parçalar yalnızca `quiet` duvarlara konur, test bunu her bölümde denetler.
-- **Çevre:** Temanın `place` değeri tahtanın altındaki yeri seçer. `Picture` onu tahtanın kamerasıyla bir kez çizer, bulanıklaştırır, `PASTEL` programıyla yeniden çizer ve sahnenin arka planı yapar. Sonrasında her karede yalnızca tahta çizilir. Tahta dönerken resim her karede yenilenir (`isStale`).
+- **Çevre:** Temanın `place` değeri tahtanın altındaki yeri seçer. `Picture` onu tahtanın kamerasıyla bir kez çizer, bulanıklaştırır, `PASTEL` programıyla yeniden çizer ve sahnenin arka planı yapar. Sonrasında her karede yalnızca tahta çizilir. Resim hep önden çekilir. Tahta dönerken yine her karede yenilenir (`isStale`), ama yalnızca tahtanın gölgesi değiştiği için. Aslında dönen tahta değil kamera olduğundan, gölgeyi düşüren kopya ters yöne döner ve kıpırdayan ışıklar kamerayla birlikte taşınır (`Land.follow`).
 - **Çevrenin ışığı** renklere işlenir (`shineOn`), gerçek lamba yoktur. Gece'de duvarlardaki fenerlerin ışığı da tahtaya aynı yolla işlenir. Bedeli: hareket eden usta ve kasalar bu ışığı almaz. Tahtanın gölgesini görünmeyen bir kopyası düşürür, böylece gölge de çizilir. Güneş, gölge resimde kalacak kadar eğilir.
 - **Pencereyi dolduran resim:** Çevresi olan temada canvas bütün pencereyi kaplar ve butonların arkasına geçer (`.board.open`). `View.widen` kamerayı büyütür ama tahtayı yerinde bırakır, bu yüzden dokunma hesabı değişmez. Girdi yine yalnızca tahtanın alanındadır.
 - **Buz:** `pond` bir yerin kıyıya uzaklığını ve rengini verir. Renk yalnızca yere bağlıdır, bu yüzden desen kareden kareye kesilmeden sürer ve bölüm her açılışta aynı görünür. `facetIce` bundan köşeleri ortak bir yüzey, `cubeIce` küçük küpler kurar.
@@ -334,6 +334,7 @@ flowchart LR
 | `theme.test.ts` | Her temanın kontrastı, kasanın duvardan ayrılması, renk biçimi, CSS blokları, renklerin tek dosyada kalması |
 | `settings.test.ts` | Tema, stil, ses, müzik ve ses seti kaydı, eski kayıtlar, bilinmeyen değer ve bozuk veri |
 | `render/view.test.ts` | Her bölüm üç ekran oranında kadraja sığıyor, dönerken de taşmıyor, dokunulan nokta görünen kareyi veriyor |
+| `render/place/land.test.ts` | Tahta dönerken kıpırdayan ışıklar resimdeki yerinde kalıyor |
 | `render/carve.test.ts` | Küplerin sayısı, iki yanın eşitliği, kesme ve boyama |
 | `render/swing.test.ts` | Öne dönüşün süresi, taşmaması, hamlelerin ne kadar bekleyeceği |
 | `render/trail.test.ts` | Adım süresi, kaymada usta ile kasanın payı, birikince hızlanma, sırayla her kareden geçme |

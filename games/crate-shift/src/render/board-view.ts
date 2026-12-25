@@ -623,8 +623,10 @@ export class BoardView {
   /** A slow sway, and with a mouse a slight turn towards it, make the depth visible. */
   private moveCamera(now: number, calm: boolean): void {
     if (this.picture?.isStale(this.spin)) {
-      this.view.place(this.spin);
+      this.view.place();
       this.picture.take(this.view.camera, this.spin);
+      this.view.place(this.spin);
+      this.picture.follow(this.view.camera);
     }
     if (calm) {
       this.view.place(this.spin);
