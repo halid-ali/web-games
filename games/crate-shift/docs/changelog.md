@@ -8,6 +8,12 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 25 Aralık · PR #39 · Buz teması
+
+- **Yeni tema, Buz:** Tahta karlı bir düzlüğün üstünde asılı duruyor. Aşağıda donmuş bir nehir, iglolar ve karlı çamlar var, açılışta kar yağıyor.
+- Duvarların üstü yer yer karlı, aralarında çamlar ve buz sivrileri var. Hedef mor, oturan kasa açık mor.
+- Buzhane bölümleri yakında bu yere taşınacak. Şimdilik "Görünüm ve ses" penceresinden seçiliyor.
+
 ### 25 Aralık · PR #38 · Açılış ekranı
 
 - **Madenci karşılıyor:** Oyun artık düz haritalardan oluşan listeyle değil, yakından görünen ustayla açılıyor. Kasaların yanında durup el sallıyor, arkasında temanın mekânı ve gökyüzü var.

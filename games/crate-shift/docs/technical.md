@@ -13,7 +13,7 @@ games/crate-shift/
    ├─ progress.ts                  en iyi skorlar, kilitler, kayıt
    ├─ settings.ts                  oyuncu ayarları (renk teması, stil, ses, müzik, ses seti)
    ├─ styles.ts                    iki 3D stilin adları, eski adların çevrilmesi
-   ├─ theme.ts                     dört tema, kontrast hesabı
+   ├─ theme.ts                     temalar, kontrast hesabı
    ├─ motion.ts                    "hareketi azalt" ayarı
    ├─ timing.ts                    ses ve animasyonun ortak süreleri
    ├─ audio/
@@ -44,6 +44,7 @@ games/crate-shift/
    │  ├─ hall-low-poly.ts, hall-voxel.ts  deponun duvarları ve üstündeki eşyalar
    │  ├─ wall-things.ts            duvar üstüne ne konacağını seçer, taşa çimen ya da yosun sürer
    │  ├─ dress-walls.ts            temanın duvar üstü eşyalarını seçer
+   │  ├─ frost.ts                  Buz'da duvarların üstü: kar, karlı çam, buz sivrileri
    │  ├─ undergrowth.ts            Orman'da duvarların üstü: yosun, mantar, eğrelti, kütük
    │  ├─ flowers.ts                Gündüz'de duvarların üstü: çalı, ot, çiçek
    │  ├─ lanterns.ts               Gece'de duvarların üstü: fener, çam, baykuş
@@ -52,6 +53,7 @@ games/crate-shift/
    │  │  ├─ camp.ts, camp-things.ts  gece kampının planı ve eşyaları
    │  │  ├─ meadow.ts, meadow-things.ts  çayırın planı ve eşyaları
    │  │  ├─ forest.ts, forest-things.ts  ormanın planı ve eşyaları
+   │  │  ├─ snowfield.ts, snow-things.ts  karlı düzlüğün planı ve eşyaları
    │  │  ├─ close-up.ts            aynı yerler, içinde duran birinin gözünden
    │  │  ├─ river.ts               kıvrılan çizgi ve ona uzaklık
    │  │  ├─ scatter.ts             ağaç, çalı ve taşları boş yerlere dağıtır
@@ -287,7 +289,7 @@ Kayıt `Platform.storage` üzerinden yapılır. `localStorage` çalışmazsa (ö
 
 ## Renkler ve stiller
 
-Bütün renkler `src/theme.ts` içinde. Dört tema var: `night` (varsayılan), `warehouse`, `day`, `forest`. Her temada `colorScheme` (açık / koyu), `board` (tahta ve önizlemeler) ve `ui` (arayüz) renkleri bulunur.
+Bütün renkler `src/theme.ts` içinde. Beş tema var: `night` (varsayılan), `warehouse`, `day`, `forest`, `ice`. Her temada `colorScheme` (açık / koyu), `board` (tahta ve önizlemeler) ve `ui` (arayüz) renkleri bulunur.
 
 ```mermaid
 flowchart LR
@@ -338,7 +340,7 @@ flowchart LR
 | `theme.test.ts` | Her temanın kontrastı, kasanın duvardan ayrılması, renk biçimi, CSS blokları, renklerin tek dosyada kalması |
 | `settings.test.ts` | Tema, stil, ses, müzik ve ses seti kaydı, eski kayıtlar, bilinmeyen değer ve bozuk veri |
 | `render/view.test.ts` | Her bölüm üç ekran oranında kadraja sığıyor, dönerken de taşmıyor, dokunulan nokta görünen kareyi veriyor |
-| `render/place/close-up.test.ts` | Dört yerde de ustanın önünün boş kalması, iki stilde üçgen sınırı |
+| `render/place/close-up.test.ts` | Her yerde ustanın önünün boş kalması, iki stilde üçgen sınırı |
 | `ui/logo.test.ts` | Harflerin çerçevede kalması, logonun adı söylemesi |
 | `render/place/land.test.ts` | Tahta dönerken kıpırdayan ışıklar resimdeki yerinde kalıyor |
 | `render/carve.test.ts` | Küplerin sayısı, iki yanın eşitliği, kesme ve boyama |
@@ -348,4 +350,4 @@ flowchart LR
 | `render/ground.*.test.ts` | Her bölümde, her temada ve iki stilde: üçgen sınırı, zeminin yüksekliği, yüksek parçaların hiçbir kareyi örtmemesi. Stil başına ayrı dosya, çünkü dosyalar aynı anda çalışır |
 | `render/hall.test.ts` | Sarı çizginin her duvar boyunca sürmesi ve hedeflere değmemesi |
 | `render/gait.test.ts` | Kare başına bir adım, hızlı giderken eşit ritim, her yürüyüşün aynı başlaması, ayakların sırayla değişmesi |
-| `render/models.test.ts` | İki stil ve dört temada kasa ve usta modelleri, her hareketin geçerli olması, iterken ellerin dört yönde de kasaya değmesi, kasada üst üste gelen yüzey olmaması, hedefin karenin ortasında durup kasanın altında kalması |
+| `render/models.test.ts` | İki stil ve bütün temalarda kasa ve usta modelleri, her hareketin geçerli olması, iterken ellerin dört yönde de kasaya değmesi, kasada üst üste gelen yüzey olmaması, hedefin karenin ortasında durup kasanın altında kalması |

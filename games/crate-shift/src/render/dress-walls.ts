@@ -2,6 +2,7 @@ import type { StyleId } from '../styles.ts';
 import type { Decor, Theme } from '../theme.ts';
 import type { Surfaces } from './builder.ts';
 import { plantFlowers } from './flowers.ts';
+import { letItSnow } from './frost.ts';
 import { hangLanterns } from './lanterns.ts';
 import type { Plan } from './plan.ts';
 import { growForest } from './undergrowth.ts';
@@ -12,6 +13,7 @@ const DRESSES: Readonly<Record<Decor, Dress | null>> = {
   lanterns: hangLanterns,
   flowers: plantFlowers,
   undergrowth: growForest,
+  frost: letItSnow,
   // Brick walls bring their own things, see hall.ts.
   barrels: null,
 };
