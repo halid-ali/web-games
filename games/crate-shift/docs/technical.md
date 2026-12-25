@@ -39,6 +39,7 @@ games/crate-shift/
    │  ├─ effects.ts                toz, kıvılcım, halka, ipucu oku
    │  ├─ swing.ts                  döndürülen tahtanın öne dönüşü
    │  ├─ trail.ts                  gösterilmeyi bekleyen adımlar
+   │  ├─ ice.ts                    donmuş su: derinlik, çatlaklar, kırağı
    │  ├─ gait.ts                   ustanın ayakları ve yere bastıkları an
    │  ├─ view.ts                   kamera ve dokunulan kareyi bulma
    │  ├─ plan.ts, sculpture.ts     hücrelerin yeri, şekilleri tek modelde birleştirme
@@ -191,6 +192,7 @@ flowchart LR
 - **Modeller kodla kurulur**, dosya yoktur. `Sculpture` yüzlerce küçük renkli şekli tek modelde birleştirir. Böylece bir bölüm, gölgeler dahil, yaklaşık 40 çizim çağrısıyla çizilir. `Voxels` iki küp arasında kalan, hiç görünmeyecek yüzleri atlar.
 - **Voxel usta** elle dizilmez. `carve` top, tüp ve kutuları tek bir ızgarada küplere çevirir: yuvarlak yerler yuvarlak kalır, bütün kenarlar hizalanır. Usta yaklaşık 8.300 üçgendir ve bilgisayarda 20 ms'de kurulur.
 - **Durum önde, görüntü arkada:** Sayaçlar ve seslerin çoğu hamleyi hemen gösterir. Adım sesi görüntüyü izler. Görüntü, `Trail` içinde bekleyen adımları sırayla oynatır; adım birikirse hızlanır. Girdi bu yüzden hiç beklemez, usta da her kareden geçer.
+- **Buz:** `pond` bir yerin kıyıya uzaklığını ve rengini verir. Renk yalnızca yere bağlıdır, bu yüzden desen kareden kareye kesilmeden sürer ve bölüm her açılışta aynı görünür. `facetIce` bundan köşeleri ortak bir yüzey, `cubeIce` küçük küpler kurar.
 - **Kayma** tek bir adımdır. `shares` adımın ne kadarında ustanın, ne kadarında yalnız kasanın ilerlediğini hesaplar.
 - **Usta:** Her eklem bir gruptur. Eklemlerin yeri stile göre değişir ve modelin yanında durur (`rig`), hareketler ortaktır. `pose` o anki açıları yürüme ve itme ağırlıklarından hesaplar. Ağırlıklar yumuşak değiştiği için hareketler birbirine karışır, tek tek adımlar akıcı bir yürüyüşe dönüşür.
 - **Ayaklar:** `Gait` bacakların durumunu gidilen yoldan hesaplar: kare başına bir adım, ama en hızlı 100 ms'de bir. Ayak karenin ortasında yere basar, `onFootstep` bunu bildirir ve adım sesi o anda çalar ([C19](/crate-shift/issues#c19)). İtme ve geri almada adım sesi yoktur, onların kendi sesi var.
@@ -314,5 +316,6 @@ flowchart LR
 | `render/carve.test.ts` | Küplerin sayısı, iki yanın eşitliği, kesme ve boyama |
 | `render/swing.test.ts` | Öne dönüşün süresi, taşmaması, hamlelerin ne kadar bekleyeceği |
 | `render/trail.test.ts` | Adım süresi, kaymada usta ile kasanın payı, birikince hızlanma, sırayla her kareden geçme |
+| `render/ice.test.ts` | Buzun her tonunda kasa ve hedef kontrastı, bütün buz karelerinin örtülmesi, her kuruluşta aynı görünmesi |
 | `render/gait.test.ts` | Kare başına bir adım, hızlı giderken eşit ritim, her yürüyüşün aynı başlaması, ayakların sırayla değişmesi |
 | `render/models.test.ts` | İki stil ve dört temada kasa ve usta modelleri, her hareketin geçerli olması, iterken ellerin dört yönde de kasaya değmesi, her bölümde üçgen sayısı sınırı ve parlamanın altında kalan zemin, kasada üst üste gelen yüzey olmaması, hedefin karenin ortasında durup kasanın altında kalması |
