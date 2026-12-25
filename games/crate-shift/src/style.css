@@ -430,6 +430,22 @@ svg {
 
 .board canvas {
   display: block;
+  position: relative;
+}
+
+/* The board floats above a place that fills the window, behind the title and the buttons. */
+.game {
+  isolation: isolate;
+}
+
+.board.open {
+  overflow: visible;
+}
+
+.board.open canvas {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
 }
 
 .hint {

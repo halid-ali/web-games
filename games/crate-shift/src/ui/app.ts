@@ -453,8 +453,16 @@ export class App {
     this.thumbnails = this.makeThumbnails();
     this.board?.setLook(next.theme, next.style);
     this.backdrop.setColors(THEMES[next.theme].backdrop);
-    if (!this.levelsScreen.hidden) this.showLevels();
+    if (this.levelsScreen.hidden) this.moveBackdrop();
+    else this.showLevels();
     await saveSettings(this.platform.storage, this.settings);
+  }
+
+  /** The sky moves while a level is played, unless the place around the board covers it. */
+  private moveBackdrop(): void {
+    const covered = this.board !== null && THEMES[this.settings.theme].scene.place !== null;
+    if (covered) this.backdrop.stop();
+    else this.backdrop.start();
   }
 
   private scoreText(score: Score): string {
@@ -698,7 +706,7 @@ export class App {
       this.boardEl.textContent = this.t.noGraphics;
     }
     this.board?.show(this.game);
-    this.backdrop.start();
+    this.moveBackdrop();
     this.updateStats();
   }
 

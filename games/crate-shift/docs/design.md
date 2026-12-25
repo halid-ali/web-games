@@ -41,20 +41,33 @@ Hedefin çevresinde buz sade kalır ve hedef orada ışımaz, yoksa işaret çat
 
 Duvarlar bilerek alçaktır (0,36 birim). İlk taslaklarda yüksek duvarlar arkalarındaki hedefleri örtüyordu.
 
-### Tuğla hangar
+### Tuğla depo
 
-Depo, rengi değişmiş bir kaya dünyası değil, gerçek bir yerdir: eski bir fabrikanın hangarı. Temanın duvar türü `brick` olduğunda duvarlar, arkadaki yüksek cephe ve üstlerindeki eşyalar birlikte gelir.
+Depo, rengi değişmiş bir kaya dünyası değil, gerçek bir yerdir. Temanın duvar türü `brick` olduğunda tuğla duvarlar ve üstlerindeki eşyalar birlikte gelir.
 
 | Parça | Görünüş |
 | --- | --- |
 | Duvar | Yontulmuş tuğlalar. Voxel'de farklı uzunlukta ve tonda, ince derzli küpler |
-| Arka cephe | Işığı yanan pencereler, her dördüncü parça kepenkli bir kapı |
 | Zemin | Beton, duvar boyunca kesintisiz sarı çizgi. Hedefe değmez |
 | Eşyalar | Çelik variller, palet üstünde ağzı bağlı çuvallar |
 | Kasa | Tahtaları aralıklı, tek çaprazlı sandık |
 | Buz | Komşu tuğlalar kırağı tutar |
 
 Tuğlaların tonu rastgele seçilir ama yan yana gelen iki tuğla aynı olmaz. İlk taslakta açık ve koyu tuğlalar sırayla diziliyordu ve duvar kopyalanmış bir desen gibi duruyordu.
+
+### Çevre {#cevre}
+
+Bir yeri olan temada tahta, o yerin 19 kasa boyu üstünde asılı durur. Çevre 3D sahnenin parçası değil, pastel bir resimdir. Canlı 3D çevre taslakta daha göz alıcıydı, ama gözü bulmacadan çekiyordu.
+
+| Kural | Neden |
+| --- | --- |
+| Resim, tahtanın kamerasıyla çekilir | Manzara karşıdan, tahta yukarıdan görününce ikisi birbirine ait durmuyor |
+| Soluk, bulanık ve %65 koyu | Keskin ve parlak olan tek şey tahta |
+| Yer başına tek, küçük bir hareket | Göz hareketi istemeden izler. Depo'da lambaların altında toz uçuşur |
+| Tahtanın gölgesi resmin parçasıdır | Yüksekliği en iyi o anlatır. Gerçekte ekrandan çıkardı, görünür alanda tutulur |
+| Çevrede kasaya benzeyen eşya yoktur | Oyuncu onu oyunun kasası sanabilir |
+
+Depo'da çevre geniş ve duvarsızdır: her yöne uzanan raf sıraları, aralarında geçitler, tahtanın yakınında paletler, variller, el arabası ve park etmiş bir forklift.
 
 ### Usta
 
@@ -106,7 +119,7 @@ Efektler temanın kendi renklerini kullanır: kıvılcım ve halka hedef rengind
 | Tema | Arka plan |
 | --- | --- |
 | Gece | Parıldayan yıldızlar, dokuz saniyede bir kayan yıldız |
-| Depo | Hangarın çatı kirişleri, kemerli pencereler ve düşen ışık, uçuşan toz |
+| Depo | Hangarın çatı kirişleri, kemerli pencereler ve düşen ışık, uçuşan toz. Yalnızca bölüm listesinde, bölümde [çevre](#cevre) örter |
 | Gündüz | Sıcak güneş ışığı, süzülen bulut gölgeleri |
 | Orman | Ağaç silüetleri, yanıp sönen ateş böcekleri |
 

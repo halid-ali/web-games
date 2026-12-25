@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_THEME,
+  DEPOT,
+  DRAWING,
   HALL,
   THEMES,
   THEME_IDS,
@@ -81,7 +83,7 @@ describe('themes', () => {
     for (const id of THEME_IDS) {
       const { board, ui, scene, backdrop } = THEMES[id];
       const sceneColors = Object.entries(scene)
-        .filter(([key]) => !['decor', 'walls'].includes(key) && !key.endsWith('Power'))
+        .filter(([key]) => !['decor', 'walls', 'place'].includes(key) && !key.endsWith('Power'))
         .flatMap(([, value]) => value as string | string[]);
       for (const color of [
         ...Object.values(board),
@@ -92,6 +94,8 @@ describe('themes', () => {
         ...Object.values(HALL).flatMap((c) =>
           typeof c === 'string' ? c : c.map(([clay]) => clay),
         ),
+        ...Object.values(DEPOT).flat(),
+        ...Object.values(DRAWING),
       ]) {
         expect(color, id).toMatch(/^#[0-9a-f]{6}$/);
       }
@@ -120,6 +124,20 @@ describe('themes', () => {
     ];
     for (const wall of walls) expect(difference(board.crate, wall), wall).toBeGreaterThan(35);
   });
+
+  // A goal is a sign of the game: nothing else may look like one. The other themes join in as
+  // soon as they get a place of their own.
+  it.each(THEME_IDS.filter((id) => THEMES[id].scene.place))(
+    '%s keeps the color of goals to goals',
+    (id) => {
+      const { board, scene } = THEMES[id];
+      const others = [board.playerShirt, board.crate, scene.helmet, ...scene.decorColors];
+      for (const other of others) {
+        expect(difference(board.goal, other), other).toBeGreaterThan(35);
+        expect(difference(board.crateDone, other), other).toBeGreaterThan(35);
+      }
+    },
+  );
 
   it('computes WCAG contrast', () => {
     expect(contrast('#000000', '#ffffff')).toBeCloseTo(21);

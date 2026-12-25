@@ -68,3 +68,7 @@ Crate Shift'e özel kararlar. Repo geneli kararlar için: [Kararlar](/decisions/
 | Buzun görünüşü | Parlak karolar, üstünde beyaz çizgiler | **Tek parça donmuş su.** Karolar buzdan çok cama ya da fayansa benziyordu. Kareler arasındaki ince çizgi kaldı, çünkü oyuncu kayma mesafesini sayıyor | #29 |
 | Depo'nun mekânı | Raf koridoru, konteyner limanı | **Tuğla hangar.** "Depo" adını koruyor, yaşlı madenciye yakışıyor ve iki stilde de net okunuyor. Raflar Voxel'de şeritlere karışıyordu, liman ise bir bina değil | #30 |
 | Mekânın çizimi | Düz yüzeyli maket görünümü | **Oyunun kendi stilleri.** Maket temizdi, ama Low-poly seçen oyuncu temayı değiştirince çizim tarzı da değişirdi | #30 |
+| Tahtanın çevresi | Canlı 3D çevre; düz 2D manzara | **Tahtanın kamerasıyla çekilen durgun bir resim.** 3D çevre gözü bulmacadan çekiyordu ve voxel'de iki kattan ağırdı, 2D manzaranın bakış açısı tahtaya uymuyordu. Bedeli: dönerken resim her karede yeniden çiziliyor | #32 |
+| Çevrenin çizimi | Yalnızca bulanık; boya kalemi; suluboya; çocuk çizimi | **Pastel.** Yumuşak ve elle yapılmış duruyor. Bedeli: küçük eşyalar zor tanınıyor | #32 |
+| Resmin koyuluğu | Temaya göre ayrı (%10–65) | **Her temada %65.** Tahta en net böyle ayrılıyor. Koyu temaların resmi telefonda zor seçilebilir, iPhone'da denendikten sonra yeniden bakılacak ([açık nokta](/crate-shift/roadmap#cevre)) | #32 |
+| Depo'nun duvarları | Kameraya bakan duvarı gizlenen büyük bir salon | **Duvarsız, geniş bir depo.** Diğer temalar gibi açık, dönerken hiçbir şey gizlenmiyor | #32 |

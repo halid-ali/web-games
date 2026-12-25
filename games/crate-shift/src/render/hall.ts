@@ -9,7 +9,7 @@ import type { Sculpture } from './sculpture.ts';
 export const LINE_GAP = 0.09;
 export const LINE_WIDTH = 0.06;
 
-/** What the hall looks like in both styles: where walls, windows, doors and goods go. */
+/** What the hall looks like in both styles: where walls and goods go. */
 export function hallPlan(plan: Plan, theme: Theme) {
   const key = (col: number, row: number) => row * (plan.width + 2) + col;
   const keys = (cells: readonly Cell[]) => new Set(cells.map((c) => key(c.col, c.row)));
@@ -18,16 +18,11 @@ export function hallPlan(plan: Plan, theme: Theme) {
     set.has(key(cell.col + dx, cell.row + dz));
   const [isWall, isFloor, isQuiet] = [has(walls), has(floor), has(quiet)];
   const frost = frostNear(plan, theme);
-  /** The tall wall at the back. It hides nothing, because only the outside lies behind it. */
-  const isBack = (cell: Cell) => isQuiet(cell, 0, 0) && isFloor(cell, 0, 1);
   return {
     isWall,
-    isBack,
-    /** Every fourth part of the back is a roller door, the others are windows. */
-    isDoor: (cell: Cell) => cell.col % 4 === 2,
-    /** Goods stand on some of the other quiet walls. */
+    /** Goods stand on some of the quiet walls, but not on the ones right behind the floor. */
     goods(cell: Cell): 'sacks' | 'barrels' | null {
-      if (!isQuiet(cell, 0, 0) || isBack(cell)) return null;
+      if (!isQuiet(cell, 0, 0) || isFloor(cell, 0, 1)) return null;
       const n = (cell.col * 3 + cell.row * 5) % 7;
       return n === 0 ? 'sacks' : n < 3 ? 'barrels' : null;
     },

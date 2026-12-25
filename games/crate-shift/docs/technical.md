@@ -39,8 +39,13 @@ games/crate-shift/
    │  ├─ effects.ts                toz, kıvılcım, halka, ipucu oku
    │  ├─ swing.ts                  döndürülen tahtanın öne dönüşü
    │  ├─ trail.ts                  gösterilmeyi bekleyen adımlar
-   │  ├─ hall.ts                   tuğla hangarın planı ve zemin çizgisi, iki stil için ortak
-   │  ├─ hall-low-poly.ts, hall-voxel.ts  hangarın duvarları, cephesi, eşyaları
+   │  ├─ hall.ts                   tuğla deponun planı ve zemin çizgisi, iki stil için ortak
+   │  ├─ hall-low-poly.ts, hall-voxel.ts  deponun duvarları ve üstündeki eşyalar
+   │  ├─ place/                    tahtanın altındaki yer
+   │  │  ├─ depot.ts               deponun planı: raflar, eşyalar, lambalar, çizgiler
+   │  │  ├─ place.ts, parts.ts     bir yerin tarifi, eşyaları iki stilde kurmak
+   │  │  ├─ land.ts                zemin, eşyalar ve kıpırdayan ışıklar
+   │  │  └─ picture.ts, pastel.ts  yerin resmini çekmek ve tebeşirle çizmek
    │  ├─ ice.ts                    donmuş su: derinlik, çatlaklar, kırağı
    │  ├─ gait.ts                   ustanın ayakları ve yere bastıkları an
    │  ├─ view.ts                   kamera ve dokunulan kareyi bulma
@@ -194,7 +199,10 @@ flowchart LR
 - **Modeller kodla kurulur**, dosya yoktur. `Sculpture` yüzlerce küçük renkli şekli tek modelde birleştirir. Böylece bir bölüm, gölgeler dahil, yaklaşık 40 çizim çağrısıyla çizilir. `Voxels` iki küp arasında kalan, hiç görünmeyecek yüzleri atlar.
 - **Voxel usta** elle dizilmez. `carve` top, tüp ve kutuları tek bir ızgarada küplere çevirir: yuvarlak yerler yuvarlak kalır, bütün kenarlar hizalanır. Usta yaklaşık 8.300 üçgendir ve bilgisayarda 20 ms'de kurulur.
 - **Durum önde, görüntü arkada:** Sayaçlar ve seslerin çoğu hamleyi hemen gösterir. Adım sesi görüntüyü izler. Görüntü, `Trail` içinde bekleyen adımları sırayla oynatır; adım birikirse hızlanır. Girdi bu yüzden hiç beklemez, usta da her kareden geçer.
-- **Mekân:** Temanın `walls` değeri duvarları kimin kuracağını seçer: `rock` stilin kendi kayalarını, `brick` hangarı. `hallPlan` pencere, kapı ve eşyaların yerini iki stil için ortak belirler. Yüksek parçalar yalnızca `quiet` duvarlara konur, test bunu her bölümde denetler.
+- **Mekân:** Temanın `walls` değeri duvarları kimin kuracağını seçer: `rock` stilin kendi kayalarını, `brick` tuğla duvarları. `hallPlan` eşyaların yerini iki stil için ortak belirler. Yüksek parçalar yalnızca `quiet` duvarlara konur, test bunu her bölümde denetler.
+- **Çevre:** Temanın `place` değeri tahtanın altındaki yeri seçer. `Picture` onu tahtanın kamerasıyla bir kez çizer, bulanıklaştırır, `PASTEL` programıyla yeniden çizer ve sahnenin arka planı yapar. Sonrasında her karede yalnızca tahta çizilir. Tahta dönerken resim her karede yenilenir (`isStale`).
+- **Çevrenin ışığı** renklere işlenir (`lightAt`), gerçek lamba yoktur. Tahtanın gölgesini görünmeyen bir kopyası düşürür, böylece gölge de çizilir. Güneş, gölge resimde kalacak kadar eğilir.
+- **Pencereyi dolduran resim:** Çevresi olan temada canvas bütün pencereyi kaplar ve butonların arkasına geçer (`.board.open`). `View.widen` kamerayı büyütür ama tahtayı yerinde bırakır, bu yüzden dokunma hesabı değişmez. Girdi yine yalnızca tahtanın alanındadır.
 - **Buz:** `pond` bir yerin kıyıya uzaklığını ve rengini verir. Renk yalnızca yere bağlıdır, bu yüzden desen kareden kareye kesilmeden sürer ve bölüm her açılışta aynı görünür. `facetIce` bundan köşeleri ortak bir yüzey, `cubeIce` küçük küpler kurar.
 - **Kayma** tek bir adımdır. `shares` adımın ne kadarında ustanın, ne kadarında yalnız kasanın ilerlediğini hesaplar.
 - **Usta:** Her eklem bir gruptur. Eklemlerin yeri stile göre değişir ve modelin yanında durur (`rig`), hareketler ortaktır. `pose` o anki açıları yürüme ve itme ağırlıklarından hesaplar. Ağırlıklar yumuşak değiştiği için hareketler birbirine karışır, tek tek adımlar akıcı bir yürüyüşe dönüşür.
@@ -208,7 +216,7 @@ flowchart LR
 - **`prefers-reduced-motion`** açıksa efektler, salınım ve bekleme hareketleri yoktur. Kasalar ve usta yine kayar.
 - Ekran boyutu değişince sadece kamera ayarlanır, süren animasyonlar devam eder.
 
-Bilgisayarda ölçülen: bir kare yaklaşık 2 ms, yeni bir bölümü kurmak 10–40 ms. Ardı ardına 12 bölüm açıldığında bellekteki model sayısı değişmiyor.
+Bilgisayarda ölçülen: bir kare yaklaşık 2 ms, yeni bir bölümü kurmak 10–40 ms. Çevresi olan temada kurmak Low-poly'de 65–120, Voxel'de 110–160 ms sürüyor, çünkü yer de kuruluyor. Ardı ardına 12 bölüm açıldığında bellekteki model sayısı değişmiyor.
 
 ## Ses
 
@@ -229,7 +237,7 @@ flowchart LR
 
 ## Arka plan
 
-`ui/backdrop.ts` bütün ekranların arkasında duran tek bir 2D canvas'tır. Gökyüzü, ışık huzmeleri ve ağaçlar bir kez ayrı bir canvas'a çizilir; her karede sadece hareket eden az sayıda parça eklenir. Saniyede 20 kare çizer, bölüm listesindeyken durur. Renkleri `theme.ts` içindeki `backdrop` alanından gelir.
+`ui/backdrop.ts` bütün ekranların arkasında duran tek bir 2D canvas'tır. Gökyüzü, ışık huzmeleri ve ağaçlar bir kez ayrı bir canvas'a çizilir; her karede sadece hareket eden az sayıda parça eklenir. Saniyede 20 kare çizer, bölüm listesindeyken durur. Renkleri `theme.ts` içindeki `backdrop` alanından gelir. Çevresi olan temada bölüm oynanırken görünmez ve durur.
 
 ## Girdi
 

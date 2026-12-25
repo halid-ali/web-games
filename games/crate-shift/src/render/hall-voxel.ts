@@ -10,9 +10,8 @@ import { Voxels } from './sculpture.ts';
 /** The big cubes of the ground, five per cell. */
 const CUBE = 0.2;
 const SPAN = [-2, -1, 0, 1, 2] as const;
-/** Layers of cubes: two for every wall, four more for the one at the back. */
+/** The upper one of the two layers of cubes in a wall. */
 const TOP = 1;
-const BACK_TOP = 5;
 /** Joints between bricks are thinner than any cube, so they are strips just above them. */
 const JOINT = 0.024;
 const JOINT_LIFT = 0.004;
@@ -65,29 +64,15 @@ function lay(wide: number, high: number, wall: string, rng: ReturnType<typeof cr
 }
 
 /** Brick walls out of cubes, and what stands on them. Whole cubes go into `cubes`. */
-export function cubeHall(
-  plan: Plan,
-  theme: Theme,
-  { matte, glow }: Surfaces,
-  cubes: Voxels,
-  cellOf: NonNullable<Voxels['cellOf']>,
-): void {
+export function cubeHall(plan: Plan, theme: Theme, { matte }: Surfaces, cubes: Voxels): void {
   const { board, scene } = theme;
   const rng = createRng(21);
   const hall = hallPlan(plan, theme);
   floorLine(plan, hall, matte, LINE_TOP);
 
-  const lit = new Voxels(CUBE);
-  lit.cellOf = cellOf;
-  const set = (
-    to: Voxels,
-    { x, z }: Cell,
-    dx: number,
-    layer: number,
-    dz: number,
-    c: Color | string,
-  ) => to.set(x / CUBE + dx, layer + 0.5, z / CUBE + dz, c);
-  const layers = Array.from({ length: BACK_TOP + 1 }, () =>
+  const set = ({ x, z }: Cell, dx: number, layer: number, dz: number, color: Color | string) =>
+    cubes.set(x / CUBE + dx, layer + 0.5, z / CUBE + dz, color);
+  const layers = Array.from({ length: TOP + 1 }, () =>
     lay(plan.width * SPAN.length, plan.height * SPAN.length, board.wall, rng),
   );
   const brick = ({ col, row }: Cell, dx: number, layer: number, dz: number) =>
@@ -98,34 +83,28 @@ export function cubeHall(
       at: [x, y, z],
       rotate: [lying ? -Math.PI / 2 : 0, 0, 0],
     });
-  /** On top of a wall, for some of its five rows of cubes. */
-  const topJoints = (cell: Cell, layer: number, rows: readonly number[]) => {
-    const y = (layer + 1) * CUBE + JOINT_LIFT;
-    for (const dz of rows) {
+  /** On top of a wall. */
+  const topJoints = (cell: Cell) => {
+    const y = (TOP + 1) * CUBE + JOINT_LIFT;
+    for (const dz of SPAN) {
       if (dz > -2 || hall.isWall(cell, 0, -1)) {
         strip(1, JOINT, cell.x, y, cell.z + (dz - 0.5) * CUBE, true);
       }
       for (const dx of SPAN) {
         const open = dx > -2 || hall.isWall(cell, -1, 0);
-        if (!open || !brick(cell, dx, layer, dz).joint) continue;
+        if (!open || !brick(cell, dx, TOP, dz).joint) continue;
         strip(JOINT, CUBE, cell.x + (dx - 0.5) * CUBE, y, cell.z + dz * CUBE, true);
       }
     }
   };
-  /** On a side that faces the player. */
-  const frontJoints = (
-    cell: Cell,
-    dz: number,
-    [from, to]: readonly [number, number],
-    covered: (dx: number, layer: number) => boolean = () => false,
-  ) => {
-    const z = cell.z + (dz + 0.5) * CUBE + JOINT_LIFT;
-    for (let layer = from; layer <= to; layer++) {
+  /** On the side that faces the player. */
+  const frontJoints = (cell: Cell) => {
+    const z = cell.z + 2.5 * CUBE + JOINT_LIFT;
+    for (let layer = 0; layer <= TOP; layer++) {
       for (const dx of SPAN) {
-        if (covered(dx, layer)) continue;
         const x = cell.x + dx * CUBE;
-        if (layer > from) strip(CUBE, JOINT, x, layer * CUBE, z, false);
-        if (dx > -2 && brick(cell, dx, layer, dz).joint) {
+        if (layer > 0) strip(CUBE, JOINT, x, layer * CUBE, z, false);
+        if (dx > -2 && brick(cell, dx, layer, 2).joint) {
           strip(JOINT, CUBE, x - CUBE / 2, (layer + 0.5) * CUBE, z, false);
         }
       }
@@ -135,46 +114,20 @@ export function cubeHall(
   for (const cell of plan.walls) {
     for (const dx of SPAN) {
       for (const dz of SPAN) {
-        set(cubes, cell, dx, -1, dz, board.mortar);
+        set(cell, dx, -1, dz, board.mortar);
         for (let layer = 0; layer <= TOP; layer++) {
           const { color } = brick(cell, dx, layer, dz);
           const [x, z] = [cell.x + dx * CUBE, cell.z + dz * CUBE];
-          set(cubes, cell, dx, layer, dz, hall.chilled(color, x, z));
+          set(cell, dx, layer, dz, hall.chilled(color, x, z));
         }
       }
     }
     matte.startCell(cell.x, cell.z);
-    const back = hall.isBack(cell);
-    topJoints(cell, TOP, back ? [1, 2] : SPAN);
-    if (!hall.isWall(cell, 0, 1)) frontJoints(cell, 2, [0, TOP]);
-    if (back) raise(cell);
+    topJoints(cell);
+    if (!hall.isWall(cell, 0, 1)) frontJoints(cell);
     const goods = hall.goods(cell);
     if (goods === 'sacks') sacks(cell);
     if (goods === 'barrels') barrels(cell);
-  }
-  lit.addTo(glow);
-
-  function raise(cell: Cell): void {
-    const door = hall.isDoor(cell);
-    const opening = (dx: number, layer: number) =>
-      Math.abs(dx) < 2 && layer < BACK_TOP && (door || layer > TOP + 1);
-    for (const dx of SPAN) {
-      for (const dz of [-2, -1, 0]) {
-        for (let layer = TOP + 1; layer <= BACK_TOP; layer++) {
-          if (dz < 0 || !opening(dx, layer)) {
-            set(cubes, cell, dx, layer, dz, brick(cell, dx, layer, dz).color);
-          } else if (!door) {
-            set(lit, cell, dx, layer, dz, layer === TOP + 2 ? HALL.glassLow : HALL.glass);
-          } else if (layer === TOP + 1) {
-            set(cubes, cell, dx, layer, dz, dx ? HALL.hazard : HALL.hazardDark);
-          } else {
-            set(cubes, cell, dx, layer, dz, layer % 2 ? HALL.shutterLight : HALL.shutter);
-          }
-        }
-      }
-    }
-    topJoints(cell, BACK_TOP, [-2, -1, 0]);
-    frontJoints(cell, 0, [TOP + 1, BACK_TOP], opening);
   }
 
   /** Three round sacks on a pallet, each tied at the top. */
