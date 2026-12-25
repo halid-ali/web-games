@@ -232,7 +232,7 @@ flowchart LR
 - **Dokunma:** En fazla 12 piksel oynayan ve 500 ms'den kısa süren basış dokunmadır. 12 ile 24 piksel arası yarım kalmış kaydırma sayılır ve yok sayılır.
 - **Dokunuşun anlamı** `planTap` ile bulunur (saf ve test edilmiş): boş kare yürüyüş, yandaki kasa tek itme, gerisi "ulaşılamaz".
 - **Yürüyüş** zamanlayıcıyla adım adım ilerler. Toplam süre yaklaşık 800 ms, adım başına en az 75, en fazla 150 ms. Her yeni komut zamanlayıcıyı iptal eder.
-- **Klavye:** Ok tuşları ve WASD hareket, Z / U / Backspace geri al, R baştan, H ipucu.
+- **Klavye:** Ok tuşları ve WASD hareket, Z / U / Backspace geri al, R baştan, H ipucu. WASD tuşun yerine (`code`), diğer harfler üzerinde yazana (`key`) göre okunur ([C18](/crate-shift/issues#c18)).
 - **Navigasyon:** Bölüm açılınca `history.pushState` ile bir geçmiş kaydı eklenir. Geri tuşu (`popstate`) bölüm listesini açar.
 
 ## Kayıt {#kayit}

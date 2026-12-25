@@ -1,6 +1,7 @@
 import type { Action, Direction } from '../logic/index.ts';
 
-const KEYS: Record<string, Action> = {
+/** Keys that count by where they are: WASD has to stay under the same fingers on every layout. */
+const BY_PLACE: Record<string, Action> = {
   ArrowUp: { type: 'move', dir: 'up' },
   ArrowDown: { type: 'move', dir: 'down' },
   ArrowLeft: { type: 'move', dir: 'left' },
@@ -9,22 +10,38 @@ const KEYS: Record<string, Action> = {
   KeyS: { type: 'move', dir: 'down' },
   KeyA: { type: 'move', dir: 'left' },
   KeyD: { type: 'move', dir: 'right' },
-  KeyZ: { type: 'undo' },
-  KeyU: { type: 'undo' },
   Backspace: { type: 'undo' },
-  KeyR: { type: 'restart' },
 };
-const HINT_KEY = 'KeyH';
+/** Keys that count by what is printed on them: Z and Y trade places on a German keyboard. */
+const BY_LETTER: Record<string, Action | 'hint'> = {
+  z: { type: 'undo' },
+  u: { type: 'undo' },
+  r: { type: 'restart' },
+  h: 'hint',
+};
+
+/** What a key asks for on any keyboard layout. Where both ways to read it match, moving wins. */
+export function keyCommand({
+  code,
+  key,
+}: Pick<KeyboardEvent, 'code' | 'key'>): Action | 'hint' | null {
+  // A Cyrillic or Greek keyboard types none of these letters, so there the place has to do.
+  const letter = /^[!-~]$/.test(key) ? key : code.replace(/^Key/, '');
+  return BY_PLACE[code] ?? BY_LETTER[letter.toLowerCase()] ?? null;
+}
 
 /** Returns a function that removes the listener. */
 export function bindKeyboard(onAction: (action: Action) => void, onHint: () => void): () => void {
   const handler = (e: KeyboardEvent) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.code === HINT_KEY && !e.repeat) onHint();
-    const action = KEYS[e.code];
-    if (!action) return;
+    const command = keyCommand(e);
+    if (!command) return;
+    if (command === 'hint') {
+      if (!e.repeat) onHint();
+      return;
+    }
     e.preventDefault();
-    onAction(action);
+    onAction(command);
   };
   window.addEventListener('keydown', handler);
   return () => window.removeEventListener('keydown', handler);
