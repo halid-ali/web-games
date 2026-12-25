@@ -27,11 +27,38 @@ Mor tema ilk taslaklardan seçilmişti (B stili). Oynandıktan sonra beğenilmed
 1. ~~Renkler tek bir yerde toplanacak~~ Yapıldı (PR #7): bütün renkler `src/theme.ts` içinde ([C11](/crate-shift/issues#c11)).
 2. ~~3–4 renk teması taslağı~~ Yapıldı: dört taslak hazırlandı, dördü de beğenildi. Oyuncu seçiyor, varsayılan Gece (PR #8).
 3. ~~Kasa ve duvar stilinin piksel adamla uyumu~~ Yapıldı (PR #9): iki çizim stili, Vektör (varsayılan) ve Yarı piksel. PR #15'te yerlerini Low-poly ve Voxel aldı.
-4. **Temalar gerçek mekânlara dönüşüyor.** Depo tuğla hangar oldu (PR #30). Sırada Gece için maden, Gündüz için bahçe ya da liman, Orman için yosunlu taşlar ve kütükler fikri var. Kararlaştırılmadı.
+4. **Temalar gerçek mekânlara dönüşüyor.** Depo tuğla hangar oldu (PR #30). Diğerleri için: [Tasarım önerileri](#tasarim).
+
+## Tasarım önerileri {#tasarim}
+
+25 Aralık 2026'da oyuna ilk kez gören bir oyun tasarımcısı gözüyle bakıldı. Temalar aynı kaya dünyasının renk değişimi gibi duruyordu, açılışta da 3D dünya ve madenci hiç görünmüyordu. Öneriler önem sırasıyla:
+
+| Sıra | Öneri | Durum |
+| --- | --- | --- |
+| 1 | **Renk hatalarını düzeltmek:** Hedef rengi yalnızca hedefe ait olsun, kasa her temada duvardan ayrılsın | <Badge type="warning">Sürüyor</Badge> Kasa ve duvar tamam (PR #30) |
+| 2 | **Temaları gerçek yerlere çevirmek** | <Badge type="warning">Sürüyor</Badge> Depo tamam (PR #30) |
+| 3 | **Temaları bölüm gruplarına bağlamak:** Oyuncu ilerledikçe yeni bir yere varır, Buzhane kendi buz temasını alır. Elle seçmek yine mümkün | <Badge type="info">Öneri</Badge> |
+| 4 | **Açılış ekranı:** 3D sahnede madenci, logo ve "Devam" butonu | <Badge type="info">Öneri</Badge> |
+| 5 | **Sunumu toparlamak:** 3D tema resimleri, karakterli bir başlık yazısı, sonuç panelinde sevinen madenci | <Badge type="info">Öneri</Badge> |
+
+**Renklerden kalanlar**
+
+- **Gece:** Ustanın gömleği hedefle aynı renk, kristaller de ona yakın.
+- **Gündüz:** Hedef, hedefteki kasa ve çalılar yeşil. Kasa hedefe oturunca parlamıyor, koyulaşıyor.
+- **Orman:** Kasanın hedefe oturması en az burada belli oluyor.
+
+**Mekân fikirleri**
+
+- **Gece:** Maden. Raylar, cevher damarları, fenerler.
+- **Gündüz:** Bahçe ya da liman. Çit, çiçekler, açık renkli taş.
+- **Orman:** Yosunlu taş, kütükler, mantarlar.
+
+> [!NOTE]
+> Bunlar öneri, karar değil. Görünüşü değiştiren her iş önce oynanabilir bir taslakla başlar.
 
 ## Fikirler
 
-- **Otomatik tema:** Cihaz açık moddayken Gündüz, koyu moddayken Gece. Seçicide beşinci bir seçenek olarak eklenebilir.
+- **Otomatik tema:** Cihaz açık moddayken Gündüz, koyu moddayken Gece. Seçicide beşinci bir seçenek olarak eklenebilir. Temalar bölüm gruplarına bağlanırsa ([Tasarım önerileri](#tasarim)) buna gerek kalmayabilir.
 - **Kilitlenme uyarısı:** Kutu, hedefe hiç ulaşamayacağı bir köşeye itilirse hafif bir uyarı. Çözücüdeki "ölü kareler" hesabı bunu bugünden yapabiliyor.
 - **Yarış modu (çok oyunculu):** İki oyuncu aynı bölümü aynı anda oynar, önce bitiren kazanır. Oyun mantığı değişmeden sunucuda çalışabilir.
 - **Bölüm paylaşma:** Bölüm metin formatında olduğu için bağlantıyla paylaşılabilir.

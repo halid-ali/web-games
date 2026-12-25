@@ -8,6 +8,10 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 25 Aralık · PR #31 · Tasarım önerileri
+
+- [Yol haritasına](roadmap.md#tasarim) tasarım incelemesinin beş önerisi durumlarıyla eklendi. Oyunda değişiklik yok.
+
 ### 25 Aralık · PR #30 · Tuğla hangar
 
 - **Yeni Depo:** Turuncu kayalar yerine eski bir tuğla hangar: ışıklı pencereler, kepenkli kapılar, beton zeminde sarı çizgi, variller ve çuvallar. İki stilde de baştan çizildi.
