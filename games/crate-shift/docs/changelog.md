@@ -8,6 +8,13 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 25 Aralık · PR #28 · Kasa ve hedef
+
+- **Temiz kasa:** Low-poly kasanın köşelerindeki tırtıklı, titreşen kenarlar kalktı ([C20](issues.md#c20)).
+- **Yeni hedef işareti:** Dört köşesi işaretli bir park yeri, karenin tam ortasında. Usta üstünde dururken de görünüyor, kasa gelince tamamen örtülüyor ([C21](issues.md#c21)).
+- Voxel zemininde kareler arasındaki çizgiler inceldi ve ortalandı.
+- Kasa panellerindeki noktalı gölge azaldı.
+
 ### 25 Aralık · PR #27 · Adım sesleri
 
 - **Adım sesi ayakla birlikte:** Ses, ayak yere bastığı anda çalıyor. Uzun ve dönemeçli yürüyüşlerde artık adımlardan ayrı gitmiyor ([C19](issues.md#c19)).

@@ -130,7 +130,7 @@ export class World {
     this.shapes.push(light);
     for (const { x, z } of plan.goals) {
       const halo = new Mesh(light, this.halo);
-      halo.position.set(x, HALO_HEIGHT, z - 0.04);
+      halo.position.set(x, HALO_HEIGHT, z);
       this.root.add(halo);
     }
 
@@ -266,9 +266,10 @@ export function lights({ scene }: Theme, size: number): (HemisphereLight | Direc
   key.position.set(-size * 0.62, size * 0.95, size * 0.26);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
-  key.shadow.radius = 2.5;
+  key.shadow.radius = 1.6;
   key.shadow.bias = -0.0006;
-  key.shadow.normalBias = 0.02;
+  // High enough that recessed boards are not dotted with shadows of their own.
+  key.shadow.normalBias = 0.05;
   const half = size * 0.8;
   Object.assign(key.shadow.camera, {
     left: -half,

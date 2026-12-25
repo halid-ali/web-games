@@ -30,7 +30,7 @@ Oyuncu iki stil arasından seçer. Stil renk temasından bağımsızdır.
 | Zemin ve duvar | Köşeli kayalar, her yüzeyi biraz farklı tonda | 0,2 birimlik küpler, kenarları kırık toprak |
 | Kasa | Kirişli, çapraz destekli sandık | Küplerden örülmüş, girintili panelli sandık |
 | Buz | Düz, parlak plakalar, ince ışık çizgileri | Parlak küpler, basamaklı ışık çizgileri |
-| Hedef | Altıgen halka | Küplerden halka |
+| Hedef | Dört köşe ve ortada baklava | Dört köşe ve ortada artı, küplerden |
 | Usta | Az yüzeyli figür | Aynı yuvarlak figür, 0,034 birimlik ince küplerden |
 
 Duvarların üstündeki süsler temaya göre değişir: Gece'de kristal, Depo'da varil, Gündüz'de çalı, Orman'da çam. Süsler sadece arkasında oynanan kare olmayan duvarlara konur, hiçbir şeyi örtmez.
@@ -55,6 +55,10 @@ Yüzü yukarıdan da görünsün diye kameradan hafifçe geriye yaslanır ve bar
 | Ulaşılamayan yer | Başını sallar, ellerini açar |
 | Bekleme | Nefes alır, göz kırpar, etrafına bakar, kaskını düzeltir |
 | Bölüm sonu | Kaskını havaya atar, zıplar, kaskı başıyla yakalar |
+
+### Hedef: park yeri
+
+Dört köşesi ve ortası işaretli bir kare. Köşeler, usta ya da başka bir şey üstündeyken de seçilir. İşaret kasadan küçüktür, bu yüzden kasa oturunca hiçbir parçası altından taşmaz. Her temada aynı şekildedir, çünkü oyuncunun bir bakışta tanıması gerekir.
 
 ### Kasa: çapraz takviyeli
 

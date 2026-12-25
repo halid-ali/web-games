@@ -13,7 +13,7 @@ import type { Builder } from './builder.ts';
 import { blend, darker, vary } from './colors.ts';
 import type { Cell } from './plan.ts';
 import type { PartOptions, Sculpture, Triple } from './sculpture.ts';
-import { CRATE_SIZE, WALL_HEIGHT } from './view.ts';
+import { CRATE_SIZE, GOAL_REACH, WALL_HEIGHT } from './view.ts';
 
 const box = (w: number, h: number, d: number, parts = 1) =>
   new BoxGeometry(w, h, d, parts, parts, parts);
@@ -90,6 +90,21 @@ function streaks(ice: Sculpture, color: string, x: number, z: number, rng: Rng):
   });
 }
 
+/** A parking bay for one crate: four corners and a diamond in the middle. */
+function markGoal(glow: Sculpture, color: string, x: number, z: number): void {
+  const [wide, arm, thick] = [0.06, 0.19, 0.03];
+  // Low, or seen from the front it would seem to lie behind the middle.
+  const y = 0.025;
+  const [rim, along] = [GOAL_REACH - wide / 2, GOAL_REACH - arm / 2];
+  for (const a of [-1, 1]) {
+    for (const b of [-1, 1]) {
+      glow.add(box(arm, thick, wide), color, { at: [x + a * along, y, z + b * rim] });
+      glow.add(box(wide, thick, arm), color, { at: [x + a * rim, y, z + b * along] });
+    }
+  }
+  glow.add(box(0.18, thick, 0.18), color, { at: [x, y, z], rotate: [0, QUARTER / 2, 0] });
+}
+
 /** Rough stones, facets instead of curves. */
 export const lowPoly: Builder = {
   ground(plan, theme, { matte, glow, ice }) {
@@ -134,8 +149,7 @@ export const lowPoly: Builder = {
     }
     for (const { x, z } of plan.goals) {
       glow.startCell(x, z);
-      const ring = new TorusGeometry(0.27, 0.055, 4, 6);
-      glow.add(ring, board.goal, { at: [x, 0.05, z - 0.04], rotate: [-QUARTER, 0, 0] });
+      markGoal(glow, board.goal, x, z);
     }
     for (const cell of plan.quiet) {
       matte.startCell(cell.x, cell.z);
@@ -148,31 +162,48 @@ export const lowPoly: Builder = {
     const rng = createRng(done ? 61 : 60);
     const wood = done ? board.crateDone : board.crate;
     const panel = blend(wood, done ? board.crateDoneEdge : board.crateEdge, 0.62);
-    const beam = 0.15;
-    const edge = (CRATE_SIZE - beam) / 2;
     const middle = CRATE_SIZE / 2;
-    const add = (shape: BufferGeometry, at: Triple, rotate: Triple = [0, 0, 0]) =>
-      out.add(shape, wood, { at, rotate, rough: 0.025, shades: 0.12, rng });
-    out.add(box(CRATE_SIZE - 0.09, CRATE_SIZE - 0.09, CRATE_SIZE - 0.09), panel, {
+    const beam = 0.13;
+    const edge = middle - beam / 2;
+    const open = CRATE_SIZE - 2 * beam;
+    const add = (shape: BufferGeometry, at: Triple, rotate: Triple = [0, 0, 0], rough = 0.006) =>
+      out.add(shape, wood, { at, rotate, rough, shades: 0.12, rng });
+    // Built like a real crate: each layer lies deeper than the one before, by more than the
+    // rough corners move. Two surfaces in the same place would flicker into each other.
+    const [POST, RAIL] = [0.018, 0.034];
+    const [thickPost, thickRail] = [beam - POST, beam - RAIL];
+    out.add(box(CRATE_SIZE - 0.13, CRATE_SIZE - 0.13, CRATE_SIZE - 0.13), panel, {
       at: [0, middle, 0],
       shades: 0.1,
       rng,
     });
-    for (const a of [-edge, edge]) {
-      for (const b of [-edge, edge]) {
-        add(box(CRATE_SIZE, beam, beam), [0, middle + a, b]);
-        add(box(beam, CRATE_SIZE, beam), [a, middle, b]);
-        add(box(beam, beam, CRATE_SIZE), [a, middle + b, 0]);
+    for (const a of [-1, 1]) {
+      for (const b of [-1, 1]) {
+        // Long beams at the front and back, then the posts, then the rails to the sides.
+        add(box(CRATE_SIZE, beam, beam), [0, middle + a * edge, b * edge], [0, 0, 0], 0.012);
+        const post = middle - POST - thickPost / 2;
+        add(box(thickPost, open + 0.03, thickPost), [a * post, middle, b * post], [0, 0, 0], 0.01);
+        const rail = middle - RAIL - thickRail / 2;
+        add(
+          box(thickRail, thickRail, open + 0.03),
+          [a * rail, middle + b * rail, 0],
+          [0, 0, 0],
+          0.01,
+        );
       }
     }
-    for (const turn of [-QUARTER / 2, QUARTER / 2]) {
-      const brace = () => box(0.83, 0.05, 0.1);
-      const out1 = CRATE_SIZE / 2 - 0.03;
-      add(brace(), [0, CRATE_SIZE - 0.03, 0], [0, turn, 0]);
+    // Two crossed braces on every visible side, one a little deeper than the other.
+    for (const [turn, depth] of [
+      [-QUARTER / 2, 0.042],
+      [QUARTER / 2, 0.054],
+    ] as const) {
+      const thick = 0.04;
+      const at = middle - depth - thick / 2;
+      add(box(0.655, thick, 0.1), [0, middle + at, 0], [0, turn, 0]);
       for (const side of [-1, 1]) {
         // Laid flat against each upright side, then turned within it.
-        add(box(0.83, 0.1, 0.05), [0, middle, side * out1], [0, 0, turn]);
-        add(box(0.05, 0.1, 0.83), [side * out1, middle, 0], [turn, 0, 0]);
+        add(box(0.655, 0.1, thick), [0, middle, side * at], [0, 0, turn]);
+        add(box(thick, 0.1, 0.655), [side * at, middle, 0], [turn, 0, 0]);
       }
     }
   },
