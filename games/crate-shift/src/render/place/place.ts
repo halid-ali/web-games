@@ -38,6 +38,15 @@ export interface Pond {
   readonly moon: string;
 }
 
+/** Runs through the land: the line along its middle and half its width. */
+export interface River {
+  readonly path: readonly (readonly [number, number])[];
+  readonly reach: number;
+  readonly water: string;
+  /** The sand beside it. */
+  readonly bank: string;
+}
+
 /** A painted line on the floor: its middle and its size. */
 export interface Stripe {
   readonly x: number;
@@ -76,6 +85,7 @@ export interface Place {
   readonly lampColor: string;
   readonly stripeColor: string;
   readonly pond: Pond | null;
+  readonly river: River | null;
   readonly items: readonly Item[];
   readonly lamps: readonly Lamp[];
   readonly stripes: readonly Stripe[];

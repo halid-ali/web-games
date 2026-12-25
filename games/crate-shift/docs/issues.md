@@ -9,6 +9,7 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 
 | No | Sorun | Kaynak | Önem | Durum |
 | --- | --- | --- | --- | --- |
+| [C24](#c24) | Gündüz'de kasa hedefe oturunca sönüyor | Tasarım incelemesi | Orta | <Badge type="tip">Çözüldü</Badge> PR #34 |
 | [C23](#c23) | Gece'de usta hedefle aynı renkte | Tasarım incelemesi | Orta | <Badge type="tip">Çözüldü</Badge> PR #33 |
 | [C22](#c22) | Depo'da kasalar duvara karışıyor | Tasarım incelemesi | Orta | <Badge type="tip">Çözüldü</Badge> PR #30 |
 | [C21](#c21) | Hedef işareti karenin ortasında değil | Kullanıcı | Düşük | <Badge type="tip">Çözüldü</Badge> PR #28 |
@@ -32,6 +33,19 @@ Crate Shift'te çıkan sorunlar: belirti, kök neden, çözüm ve ders. Repo gen
 | [C3](#c3) | Test haritasında kutu ve hedef sayısı tutmuyordu | Test | Düşük | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C2](#c2) | İki bölüm baştan çözülemezdi | Çözücü | Yüksek | <Badge type="tip">Çözüldü</Badge> PR #1 |
 | [C1](#c1) | Bir bölümde oyuncu yoktu | Ayrıştırıcı | Orta | <Badge type="tip">Çözüldü</Badge> PR #1 |
+
+## C24 · Gündüz'de kasa hedefe oturunca sönüyor {#c24}
+
+**Tarih:** 25 Aralık 2026 · **Önem:** Orta · **Durum:** Çözüldü (PR #34)
+
+**Belirti:** Hedefe oturan kasa parlak mercandan koyu yeşile dönüyordu. Başarı anı bir ödül gibi değil, kasa kapanmış gibi görünüyordu. Çalılar da aynı yeşildi.
+
+**Kök neden:** Hedef, hedefteki kasa ve arayüzün vurgu rengi tek bir yeşildi. O yeşil, açık zeminde yazı olarak okunsun diye koyu seçilmişti. Test de kasa ile hedefteki kasa arasında yalnızca açıklık farkı istiyor, hangisinin açık olduğuna bakmıyor.
+
+**Çözüm:** Üç rol ayrıldı: hedef canlı yeşil, hedefteki kasa fosforlu açık yeşil, arayüz eskisi gibi. Bitkiler sarıya çekildi. Hedef rengini koruyan test Gündüz'ü de kapsıyor. Taslaktaki çalı yeşilini hedefe fazla yakın buldu (ΔE 32, en az 35 olmalı), renk düzeltildi.
+
+> [!IMPORTANT]
+> **Ders:** Arayüzde okunan bir renk oyunda ödül gibi görünmeyebilir. Her rol kendi rengini alır.
 
 ## C23 · Gece'de usta hedefle aynı renkte {#c23}
 

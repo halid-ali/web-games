@@ -11,12 +11,14 @@ import { createRng, type Rng } from '@web-games/core';
 import { WORKER, type Theme } from '../theme.ts';
 import type { Builder } from './builder.ts';
 import { blend, darker, vary } from './colors.ts';
+import { plantFlowers } from './flowers.ts';
 import { brickHall } from './hall-low-poly.ts';
 import { facetIce } from './ice.ts';
 import { hangLanterns } from './lanterns.ts';
 import type { Cell, Plan } from './plan.ts';
 import type { PartOptions, Sculpture, Triple } from './sculpture.ts';
 import { CRATE_SIZE, GOAL_REACH, WALL_HEIGHT } from './view.ts';
+import { overgrow } from './wall-things.ts';
 
 const box = (w: number, h: number, d: number, parts = 1) =>
   new BoxGeometry(w, h, d, parts, parts, parts);
@@ -57,10 +59,6 @@ function decorate({ scene }: Theme, cell: Cell, rng: Rng, matte: Sculpture): voi
       put(matte, new ConeGeometry(0.26, 0.36, 6), middle, 0.56);
       put(matte, new ConeGeometry(0.17, 0.3, 6), light, 0.78);
       return;
-    case 'bushes':
-      put(matte, stone(0.27), middle, 0.18);
-      put(matte, stone(0.19), light, 0.13, { at: [0.2, 0, 0.08] });
-      return;
   }
 }
 
@@ -76,6 +74,9 @@ function rocks(plan: Plan, theme: Theme, rng: Rng, matte: Sculpture): void {
       shades: 0.26,
       rng,
     });
+  }
+  if (theme.scene.decor === 'flowers') {
+    overgrow(matte, theme.scene.decorColors[2], 0.34, 'lowPoly');
   }
   for (const cell of plan.quiet) {
     matte.startCell(cell.x, cell.z);
@@ -129,6 +130,7 @@ export const lowPoly: Builder = {
     if (scene.walls === 'brick') brickHall(plan, theme, { matte, glow, ice });
     else rocks(plan, theme, rng, matte);
     if (scene.decor === 'lanterns') hangLanterns(plan, theme, 'lowPoly', { matte, glow, ice });
+    if (scene.decor === 'flowers') plantFlowers(plan, theme, 'lowPoly', { matte, glow, ice });
     for (const { x, z } of plan.goals) {
       glow.startCell(x, z);
       markGoal(glow, board.goal, x, z);

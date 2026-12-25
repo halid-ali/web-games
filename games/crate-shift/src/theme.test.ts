@@ -5,6 +5,7 @@ import {
   DEPOT,
   DRAWING,
   HALL,
+  MEADOW,
   THEMES,
   THEME_IDS,
   WORKER,
@@ -97,6 +98,7 @@ describe('themes', () => {
         ),
         ...Object.values(CAMP).flat(),
         ...Object.values(DEPOT).flat(),
+        ...Object.values(MEADOW).flat(2),
         ...Object.values(DRAWING),
       ]) {
         expect(color, id).toMatch(/^#[0-9a-f]{6}$/);

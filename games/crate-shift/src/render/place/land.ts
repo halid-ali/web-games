@@ -28,10 +28,12 @@ import { shineMaterial, spot } from '../spot.ts';
 import { ANGLE } from '../view.ts';
 import { camp } from './camp.ts';
 import { depot } from './depot.ts';
+import { meadow } from './meadow.ts';
 import { put, type Out } from './parts.ts';
-import { gapTo, GROUND, shineOn, type Glints, type Place, type Pond } from './place.ts';
+import { gapTo, GROUND, shineOn, type Glints, type Place, type Pond, type River } from './place.ts';
+import { farFrom } from './river.ts';
 
-const PLACES: Readonly<Record<PlaceId, (plan: Plan) => Place>> = { camp, depot };
+const PLACES: Readonly<Record<PlaceId, (plan: Plan) => Place>> = { camp, depot, meadow };
 
 /** Width of a tile of the ground around the board, in cells. */
 const TILE = 0.85;
@@ -58,13 +60,14 @@ function netLines(even: number, end: number): number[] {
 }
 
 /** How far a point lies from the shore; negative in the water. */
-function shore({ pond }: Place, x: number, z: number): number {
+function shore({ pond, river }: Place, x: number, z: number): number {
+  if (river) return farFrom(river.path, x, z) - river.reach;
   return pond ? Math.hypot(x - pond.x, (z - pond.z) * 1.25) - pond.reach : Infinity;
 }
 
 /** The height of the ground: flat around the board, uneven further out, hollow below water. */
 function groundAt(place: Place, plan: Plan, x: number, z: number): number {
-  if (!place.hills && !place.pond) return GROUND;
+  if (!place.hills && !place.pond && !place.river) return GROUND;
   const rise = smooth(0.8, 5, gapTo(plan, x, z)) * place.hills;
   const hill = (mist(x * 0.32, z * 0.32, 0) * 1.6 - 0.5) * rise;
   const dip = 1 - smooth(-0.35, 0.45, shore(place, x, z));
@@ -76,6 +79,8 @@ export function buildLand(place: Place, plan: Plan, style: StyleId) {
   const rng = createRng(57);
   const out: Out = { matte: new Sculpture(), glow: new Sculpture() };
   pave(place, plan, style, rng, out.matte);
+  // In voxel the water is made of tiles already.
+  if (place.river && style === 'lowPoly') stream(place.river, rng, out.matte);
   for (const { parts, x, z, scale, turn, cube } of place.items) {
     const at = [x, groundAt(place, plan, x, z) - 0.03, z] as const;
     put(parts, { at, scale, turn }, style, rng, out, cube);
@@ -94,7 +99,11 @@ function pave(place: Place, plan: Plan, style: StyleId, rng: Rng, out: Sculpture
   const tone = (x: number, z: number) => {
     const color = blend(place.ground[0], place.ground[1], mist(x * 0.55 + 7, z * 0.55, 0));
     const near = 1 - smooth(0.2, 1.5, gapTo(plan, x, z) + mist(x, z, 0) * 0.7);
-    return vary(color.lerp(new Color(place.worn), near * 0.85), rng, 0.03);
+    color.lerp(new Color(place.worn), near * 0.85);
+    if (place.river) {
+      color.lerp(new Color(place.river.bank), 1 - smooth(0.1, 0.55, shore(place, x, z)));
+    }
+    return vary(color, rng, 0.03);
   };
   const corners: number[] = [];
   const colors: Color[] = [];
@@ -120,16 +129,25 @@ function pave(place: Place, plan: Plan, style: StyleId, rng: Rng, out: Sculpture
     colors.push(tone(x, z), tone(x, z));
   };
 
+  const water = (place.river ?? place.pond)?.water;
+  // Every tile asks its neighbors too, and the way to the river is long to measure.
+  const levels = new Map<number, number>();
   const level = (i: number, j: number) => {
-    const [x, z] = [middle(xs, i), middle(zs, j)];
-    if (shore(place, x, z) < 0) return GROUND - 0.2;
-    return GROUND + Math.round((groundAt(place, plan, x, z) - GROUND) / STEP) * STEP;
+    const key = i * 1000 + j;
+    let y = levels.get(key);
+    if (y === undefined) {
+      const [x, z] = [middle(xs, i), middle(zs, j)];
+      const steps = Math.round((groundAt(place, plan, x, z) - GROUND) / STEP);
+      y = GROUND + (shore(place, x, z) < 0 ? -0.2 : steps * STEP);
+      levels.set(key, y);
+    }
+    return y;
   };
   const tile = (i: number, j: number) => {
     const [x, z, y] = [middle(xs, i), middle(zs, j), level(i, j)];
     const [l, r, b, f] = [xs[i]!, xs[i + 1]!, zs[j]!, zs[j + 1]!];
-    const wet = place.pond && shore(place, x, z) < 0;
-    const color = wet ? vary(place.pond!.water, rng, 0.02) : tone(x, z);
+    const wet = water && shore(place, x, z) < 0;
+    const color = wet ? vary(water, rng, 0.02) : tone(x, z);
     const quad = (p: Triple, q: Triple, s: Triple, t: Triple) => {
       corners.push(...p, ...q, ...s, ...p, ...s, ...t);
       colors.push(color, color);
@@ -148,6 +166,36 @@ function pave(place: Place, plan: Plan, style: StyleId, rng: Rng, out: Sculpture
       if (Math.hypot(middle(xs, i), middle(zs, j)) > place.radius) continue;
       if (style === 'voxel') tile(i, j);
       else facet(i, j);
+    }
+  }
+  out.addTriangles(corners, colors);
+}
+
+/** The river as a band. It is wider than it looks, its edges lie below the banks. */
+function stream({ path, reach, water }: River, rng: Rng, out: Sculpture): void {
+  const y = GROUND - 0.13;
+  const wide = reach + 0.55;
+  const rows = path.map(([x, z], i): Triple[] => {
+    const [ax, az] = path[Math.max(0, i - 1)]!;
+    const [bx, bz] = path[Math.min(path.length - 1, i + 1)]!;
+    const long = Math.hypot(bx - ax, bz - az) || 1;
+    const [nx, nz] = [-(bz - az) / long, (bx - ax) / long];
+    return [-wide, 0, wide].map((s): Triple => [x + nx * s, y, z + nz * s]);
+  });
+  const corners: number[] = [];
+  const colors: Color[] = [];
+  const triangle = (a: Triple, b: Triple, c: Triple) => {
+    // Whichever way the river runs, it is seen from above.
+    const up = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0;
+    corners.push(...a, ...(up ? b : c), ...(up ? c : b));
+    colors.push(vary(water, rng, 0.05));
+  };
+  for (let i = 1; i < rows.length; i++) {
+    for (const k of [0, 1]) {
+      const [a, b] = [rows[i - 1]![k]!, rows[i - 1]![k + 1]!];
+      const [c, d] = [rows[i]![k]!, rows[i]![k + 1]!];
+      triangle(a, b, c);
+      triangle(c, b, d);
     }
   }
   out.addTriangles(corners, colors);

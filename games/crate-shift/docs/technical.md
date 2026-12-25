@@ -41,10 +41,15 @@ games/crate-shift/
    │  ├─ trail.ts                  gösterilmeyi bekleyen adımlar
    │  ├─ hall.ts                   tuğla deponun planı ve zemin çizgisi, iki stil için ortak
    │  ├─ hall-low-poly.ts, hall-voxel.ts  deponun duvarları ve üstündeki eşyalar
+   │  ├─ wall-things.ts            duvar üstüne ne konacağını seçer, taşa çimen ya da yosun sürer
+   │  ├─ flowers.ts                Gündüz'de duvarların üstü: çalı, ot, çiçek
    │  ├─ lanterns.ts               Gece'de duvarların üstü: fener, çam, baykuş
    │  ├─ place/                    tahtanın altındaki yer
    │  │  ├─ depot.ts               deponun planı: raflar, eşyalar, lambalar, çizgiler
    │  │  ├─ camp.ts, camp-things.ts  gece kampının planı ve eşyaları
+   │  │  ├─ meadow.ts, meadow-things.ts  çayırın planı ve eşyaları
+   │  │  ├─ river.ts               kıvrılan çizgi ve ona uzaklık
+   │  │  ├─ scatter.ts             ağaç, çalı ve taşları boş yerlere dağıtır
    │  │  ├─ place.ts, parts.ts     bir yerin tarifi, eşyaları iki stilde kurmak
    │  │  ├─ land.ts                zemin, eşyalar ve kıpırdayan ışıklar
    │  │  └─ picture.ts, pastel.ts  yerin resmini çekmek ve tebeşirle çizmek

@@ -29,11 +29,11 @@ export interface BoardColors {
   readonly playerShirt: string;
 }
 
-export type Decor = 'lanterns' | 'barrels' | 'bushes' | 'pines';
+export type Decor = 'lanterns' | 'barrels' | 'flowers' | 'pines';
 /** What the walls are made of. Brick walls come with goods from the depot. */
 export type Walls = 'rock' | 'brick';
 /** A place drawn around and far below the board (render/place/). */
-export type PlaceId = 'depot' | 'camp';
+export type PlaceId = 'depot' | 'camp' | 'meadow';
 
 export interface SceneColors {
   /** The lamp or sun: color and strength. */
@@ -206,11 +206,11 @@ export const THEMES = {
       iceShine: '#f4fbff',
       wall: '#8f8578',
       mortar: '#736a5f',
-      goal: '#237558',
+      goal: '#00804a',
       crate: '#ef7d5f',
       crateEdge: '#9c3b22',
-      crateDone: '#237558',
-      crateDoneEdge: '#0f3d2d',
+      crateDone: '#6dff9c',
+      crateDoneEdge: '#12b866',
       playerSkin: '#2d4b73',
       playerShirt: '#2b7a99',
     },
@@ -222,9 +222,9 @@ export const THEMES = {
       skyPower: 1.45,
       soil: '#736a5f',
       walls: 'rock',
-      place: null,
-      decor: 'bushes',
-      decorColors: ['#4c8553', '#5d9a63', '#74b277'],
+      place: 'meadow',
+      decor: 'flowers',
+      decorColors: ['#88a83f', '#9abb55', '#a9c46d'],
       helmet: '#ffcb2e',
       denim: '#2f558c',
     },
@@ -388,6 +388,31 @@ export const CAMP = {
   /** Canvas and its red edge. */
   tent: ['#d8c49a', '#b9553f'],
   owl: ['#a08a72', '#dccbb0'],
+} as const;
+
+/** A meadow with a river, and the flowers on the walls above it. */
+export const MEADOW = {
+  /** Grass in two shades, and a trodden path around the board. */
+  ground: ['#b5cf80', '#c5da92'],
+  worn: '#d3d6a2',
+  haze: '#e4f1dc',
+  water: '#7cc4e0',
+  bank: '#efe3bd',
+  /** Two kinds of oaks, each with a dark and a light green. */
+  crowns: [
+    ['#7fa546', '#9abb55'],
+    ['#8cb04c', '#a9c660'],
+  ],
+  bush: ['#7fa546', '#9abb55'],
+  stem: '#88a83f',
+  /** Petals and the middle of a blossom. */
+  daisy: ['#ffffff', '#ffc62e'],
+  bell: ['#7f9df5', '#fff3b0'],
+  boulder: ['#7b8290', '#8b92a0'],
+  wood: ['#a87850', '#94673f'],
+  bark: '#6b4a33',
+  /** Drifts on the wind. */
+  seed: '#ffffff',
 } as const;
 
 /** The paper and the chalk that the surroundings are drawn with. */

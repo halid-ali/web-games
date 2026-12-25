@@ -455,6 +455,38 @@ svg {
   color: var(--text-muted);
 }
 
+/* Dark text on a dark picture needs a panel behind it. Head and stats share one. */
+.game.paneled .game-head {
+  margin: 8px 8px 0;
+  padding: 6px 8px 0;
+  background: var(--panel);
+  border-radius: 16px 16px 0 0;
+}
+
+.game.paneled .stats {
+  /* Overlaps by a pixel, or the picture shines through between the two. */
+  margin: -1px 8px 0;
+  background: var(--panel);
+  border-radius: 0 0 16px 16px;
+}
+
+.game.paneled .icon-btn {
+  background: var(--panel-strong);
+}
+
+.game.paneled .hint {
+  align-self: center;
+  margin: 8px 8px 0;
+  padding: 4px 12px;
+  text-wrap: balance;
+  background: var(--panel);
+  border-radius: 12px;
+}
+
+.game.paneled .hint:empty {
+  visibility: hidden;
+}
+
 .hint.active {
   color: var(--accent-soft);
   font-weight: 600;

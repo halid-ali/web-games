@@ -6,7 +6,9 @@ import { carve, type Solid } from './carve.ts';
 import { blend, darker, vary } from './colors.ts';
 import { cubeHall } from './hall-voxel.ts';
 import { cubeIce } from './ice.ts';
+import { plantFlowers } from './flowers.ts';
 import { hangLanterns } from './lanterns.ts';
+import { overgrow } from './wall-things.ts';
 import type { Cell } from './plan.ts';
 import { Voxels, type Sculpture } from './sculpture.ts';
 import { CRATE_SIZE, GOAL_REACH } from './view.ts';
@@ -29,11 +31,10 @@ function decorate({ scene }: Theme, cell: Cell, rng: Rng, matte: Sculpture): voi
   };
   switch (scene.decor) {
     case 'pines':
-    case 'bushes':
       put(matte, CUBE, (v) => {
-        const stem = scene.decor === 'pines' ? 2 : 0;
+        const stem = 2;
         for (let y = 0; y < stem; y++) v.set(0, y, 0, WORKER.boot);
-        [3, 2, 1].slice(scene.decor === 'pines' ? 0 : 1).forEach((reach, y) => {
+        [3, 2, 1].forEach((reach, y) => {
           for (const x of SPAN) {
             for (const z of SPAN) {
               if (Math.abs(x) + Math.abs(z) >= reach) continue;
@@ -90,7 +91,7 @@ export const voxel: Builder = {
           cubes.set(cx, -0.5, cz, board.mortar);
           cubes.set(cx, 0.5, cz, vary(board.wall, rng, 0.06));
           cubes.set(cx, 1.5, cz, vary(board.wall, rng, 0.06, seam ? -0.05 : 0.03));
-          const plants = scene.decor === 'pines' || scene.decor === 'bushes';
+          const plants = scene.decor === 'pines' || scene.decor === 'flowers';
           if (rng.next() < 0.05) {
             const loose = plants ? scene.decorColors[2] : board.wall;
             cubes.set(cx, 2.5, cz, vary(loose, rng, 0.05, 0.03));
@@ -104,6 +105,7 @@ export const voxel: Builder = {
     cubes.cellOf = cellOf;
     if (!rock) cubeHall(plan, theme, { matte, glow, ice }, cubes);
     cubes.addTo(matte);
+    if (scene.decor === 'flowers') overgrow(matte, scene.decorColors[2], 0.34, 'voxel');
     cubeIce(plan, theme, ice, cellOf);
 
     // Joints lie exactly between two cells. A row of dark cubes would belong to one of them,
@@ -139,6 +141,7 @@ export const voxel: Builder = {
       if (rng.next() < 0.3) decorate(theme, cell, rng, matte);
     }
     if (scene.decor === 'lanterns') hangLanterns(plan, theme, 'voxel', { matte, glow, ice });
+    if (scene.decor === 'flowers') plantFlowers(plan, theme, 'voxel', { matte, glow, ice });
   },
 
   crate({ board, scene }, done, out) {

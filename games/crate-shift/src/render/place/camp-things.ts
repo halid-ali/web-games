@@ -76,8 +76,7 @@ export function log(): Part[] {
   ];
 }
 
-export function boulder(): Part[] {
-  const [dark, light] = CAMP.boulder;
+export function boulder([dark, light]: readonly [string, string]): Part[] {
   return [
     ball(dark, [0, 0.14, 0], [0.42, 0.3, 0.36]),
     ball(light, [0.34, 0.08, 0.16], [0.22, 0.17, 0.2]),
