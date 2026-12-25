@@ -6,6 +6,8 @@ import {
   DRAWING,
   HALL,
   MEADOW,
+  SNOW,
+  SNOW_NEAR,
   THEMES,
   THEME_IDS,
   WOODS,
@@ -104,6 +106,8 @@ describe('themes', () => {
         ...Object.values(DEPOT).flat(),
         ...Object.values(MEADOW).flat(2),
         ...Object.values(WOODS).flat(),
+        ...Object.values(SNOW).flat(),
+        ...Object.values(SNOW_NEAR).flat(),
         ...Object.values(DRAWING),
       ]) {
         expect(color, id).toMatch(/^#[0-9a-f]{6}$/);

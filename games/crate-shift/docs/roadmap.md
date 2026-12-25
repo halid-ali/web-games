@@ -39,10 +39,11 @@ Tahta bir yerin üstünde asılı duruyor, o yer pastel bir resim olarak çizili
 | 2 | Gece | Orman açıklığında kamp: çadırlar, ateş, göle yansıyan ay | Kristaller yerine çevresini aydınlatan fenerler, kırmızı gömlek | <Badge type="tip">Tamam</Badge> PR #33 |
 | 3 | Gündüz | Nehirli çayır | Hedefteki kasa fosforlu yeşil, hedef daha canlı, yazıların arkasına panel | <Badge type="tip">Tamam</Badge> PR #34 |
 | 4 | Orman | Kütükler ve mantarlar arasında çam ormanı | Yosunlu duvarlar, kırmızı kasa | <Badge type="tip">Tamam</Badge> PR #35 |
+| 5 | Buz | Karlı düzlük: donmuş nehir, iglolar, buz sivrileri | Yeni tema, karlı duvarlar, mor hedef | <Badge type="tip">Tamam</Badge> PR #39 |
 
 **Açık noktalar**
 
-- **Resmin koyuluğu:** Dört temada da %65 olacak. Telefonda koyu temaların resmi zor seçilebilir. iPhone'da denendikten sonra gerekirse açılacak. Değer: `place/picture.ts` içinde `DARKNESS`.
+- **Resmin koyuluğu:** Her temada %65. Telefonda koyu temaların resmi zor seçilebilir. iPhone'da denendikten sonra gerekirse açılacak. Değer: `place/picture.ts` içinde `DARKNESS`.
 - **iPhone'da akıcılık:** Resim bölüm açılırken ve tahta dönerken çiziliyor. Gerçek telefonda henüz ölçülmedi. Bakılacak yerler: büyük bir bölümün açılışı ve tahtayı iki parmakla çevirmek.
 
 ## Tasarım önerileri {#tasarim}

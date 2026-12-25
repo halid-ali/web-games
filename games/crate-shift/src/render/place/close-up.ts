@@ -1,5 +1,5 @@
 import { parseLevel } from '../../logic/index.ts';
-import type { PlaceId } from '../../theme.ts';
+import { SNOW_NEAR, type PlaceId } from '../../theme.ts';
 import { planLevel } from '../plan.ts';
 import { lantern, LANTERN_LIGHT } from './camp-things.ts';
 import { PLACES } from './land.ts';
@@ -35,6 +35,13 @@ export const CRATE_STACK: readonly StackedCrate[] = [
 const isOutOfTheWay = ({ x, z }: { readonly x: number; readonly z: number }) =>
   z < -1.4 || (Math.abs(x) > 3.4 && z < 3);
 
+/** From close by snow is white, and the river as light as the snow around it. */
+const whiteSnow = ({ river }: Place): Partial<Place> => ({
+  ground: SNOW_NEAR.ground,
+  worn: SNOW_NEAR.worn,
+  river: river && { ...river, water: SNOW_NEAR.frozen },
+});
+
 /** A place of the game, seen by somebody who stands in it. */
 export function closeUp(id: PlaceId): Place {
   const place = PLACES[id](NO_BOARD);
@@ -54,6 +61,7 @@ export function closeUp(id: PlaceId): Place {
       shine: 1.9,
     });
   }
+  const near = id === 'snowfield' ? whiteSnow(place) : {};
   // The pond lies where the camera stands.
-  return { ...place, items, lamps, pond: null };
+  return { ...place, ...near, items, lamps, pond: null };
 }

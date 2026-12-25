@@ -132,6 +132,7 @@ export class Backdrop {
     pen.fillRect(0, 0, w, h);
     pen.globalAlpha = 1;
     if (kind === 'fireflies') this.paintTrees(pen, shape);
+    if (kind === 'snow') this.paintHills(pen, shape);
   }
 
   /** High windows, the light that falls in through them and the beams under the roof. */
@@ -210,6 +211,27 @@ export class Backdrop {
     pen.globalAlpha = 1;
   }
 
+  /** Two soft hills in the distance, the farther one fainter. */
+  private paintHills(pen: Pen, color: string): void {
+    const { width: w, height: h } = this;
+    pen.fillStyle = color;
+    for (const row of [0, 1]) {
+      pen.globalAlpha = row ? 0.8 : 0.45;
+      const [base, tall, shift] = row
+        ? ([h * 0.66, h * 0.05, 1.1] as const)
+        : ([h * 0.6, h * 0.08, 3.4] as const);
+      pen.beginPath();
+      pen.moveTo(0, h);
+      for (let x = 0; x <= w + 20; x += 20) {
+        const part = (x / Math.max(w, 700)) * FULL;
+        pen.lineTo(x, base - (Math.sin(part + shift) + Math.sin(part * 2.3 + shift) * 0.4) * tall);
+      }
+      pen.lineTo(w + 20, h);
+      pen.fill();
+    }
+    pen.globalAlpha = 1;
+  }
+
   private draw(t: number): void {
     const pen = this.element.getContext('2d');
     const { colors, width: w, height: h } = this;
@@ -254,6 +276,13 @@ export class Backdrop {
         }
         break;
       }
+      case 'snow':
+        for (const s of this.spots) {
+          const x = wrap(s.x + Math.sin(t * 0.35 * (0.5 + s.pace) + s.phase) * 0.03);
+          const y = wrap(s.y + t * 0.022 * (0.5 + s.pace));
+          dot(x * w, y * h, 1.2 + s.size * 2, 0.45 + s.size * 0.45);
+        }
+        break;
       case 'fireflies':
         for (const s of this.spots.slice(0, 26)) {
           const x = (s.x + Math.sin(t * 0.17 * (0.5 + s.pace) + s.phase) * 0.05) * w;

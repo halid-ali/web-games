@@ -29,11 +29,11 @@ export interface BoardColors {
   readonly playerShirt: string;
 }
 
-export type Decor = 'lanterns' | 'barrels' | 'flowers' | 'undergrowth';
+export type Decor = 'lanterns' | 'barrels' | 'flowers' | 'undergrowth' | 'frost';
 /** What the walls are made of. Brick walls come with goods from the depot. */
 export type Walls = 'rock' | 'brick';
 /** A place drawn around and far below the board (render/place/). */
-export type PlaceId = 'depot' | 'camp' | 'meadow' | 'forest';
+export type PlaceId = 'depot' | 'camp' | 'meadow' | 'forest' | 'snowfield';
 
 export interface SceneColors {
   /** The lamp or sun: color and strength. */
@@ -56,7 +56,7 @@ export interface SceneColors {
 }
 
 export interface BackdropColors {
-  readonly kind: 'stars' | 'hall' | 'clouds' | 'fireflies';
+  readonly kind: 'stars' | 'hall' | 'clouds' | 'fireflies' | 'snow';
   /** The sky, from top to bottom. Text stands on it, so both must keep it readable. */
   readonly top: string;
   readonly bottom: string;
@@ -304,6 +304,59 @@ export const THEMES = {
       lockedText: '#7f9e91',
     },
   },
+  ice: {
+    colorScheme: 'light',
+    board: {
+      floor: '#cddde8',
+      ice: '#7fbbe0',
+      iceShine: '#f6fcff',
+      wall: '#7690a5',
+      mortar: '#5d768a',
+      goal: '#6a2fb5',
+      crate: '#d86f35',
+      crateEdge: '#7a3512',
+      crateDone: '#d3b0ff',
+      crateDoneEdge: '#7a3fc4',
+      playerSkin: '#26405c',
+      playerShirt: '#b23b36',
+    },
+    scene: {
+      keyLight: '#fff4e6',
+      keyPower: 2.1,
+      skyLight: '#e2f1ff',
+      groundLight: '#a9c3d6',
+      skyPower: 1.45,
+      soil: '#5d768a',
+      walls: 'rock',
+      place: 'snowfield',
+      decor: 'frost',
+      decorColors: ['#4c7f86', '#5b919a', '#7fb0b8'],
+      helmet: '#ffcb2e',
+      denim: '#2f558c',
+    },
+    backdrop: {
+      kind: 'snow',
+      top: '#d3e6f2',
+      bottom: '#e6f0f6',
+      glow: '#ffffff',
+      light: '#ffffff',
+      shape: '#c3d9e6',
+    },
+    ui: {
+      bg: '#e6f0f6',
+      panel: '#f8fcfe',
+      panelStrong: '#d6e5ef',
+      text: '#1b2933',
+      textSoft: '#354857',
+      textMuted: '#4e6272',
+      accent: '#1c6a96',
+      accentSoft: '#195b82',
+      accentText: '#ffffff',
+      accentTextSoft: '#dcf0fb',
+      locked: '#dbe7ef',
+      lockedText: '#526777',
+    },
+  },
 } as const satisfies Record<string, Theme>;
 
 /** The worker looks the same in every theme, apart from shirt, trousers and helmet. */
@@ -437,6 +490,33 @@ export const WOODS = {
   brownCaps: ['#a8693c', '#c08349'],
   stalk: '#efe3cc',
   dots: '#fff6e4',
+} as const;
+
+/** A field of snow with a frozen river, and what lies on the walls above it. */
+export const SNOW = {
+  /**
+   * Snow in two shades, and where it is trodden down close to the board. Much bluer than snow is:
+   * the drawing far below the board is so dark that white would turn into plain gray.
+   */
+  ground: ['#62aee4', '#80c2f0'],
+  worn: '#4c98d2',
+  haze: '#70b6ea',
+  /** The river: nobody has to push anything over this ice. */
+  frozen: '#2f7fc0',
+  white: '#f4f9fc',
+  shade: '#d3e4ee',
+  door: '#3d6f8f',
+  shards: ['#93c8e4', '#a9d6ee', '#c4e6f6'],
+  rock: ['#8a9cab', '#9dafbd'],
+  fir: ['#4c7f86', '#5b919a'],
+  bark: '#6b4a33',
+} as const;
+
+/** The same snow for somebody who stands in it, on the opening screen. */
+export const SNOW_NEAR = {
+  ground: ['#cfe3f0', '#e2eff7'],
+  worn: '#b9d6e8',
+  frozen: '#8cc6e8',
 } as const;
 
 /** The paper and the chalk that the surroundings are drawn with. */
