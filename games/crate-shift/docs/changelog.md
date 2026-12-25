@@ -8,6 +8,12 @@ Crate Shift'teki değişiklikler, yeniden eskiye. Repo geneli değişiklikler i�
 
 ## Aralık 2026
 
+### 25 Aralık · PR #40 · Maden teması
+
+- **Yeni tema, Maden:** Tahta yerin altında, rayların ve altın dolu arabaların üstünde asılı duruyor. Çevresinde ahşap direkler, fenerler ve sivri kayalar var.
+- Duvarların üstünde fenerler, altınlı taşlar ve kazmalar var. Fenerler çevresini aydınlatıyor, duvarlar yine de kasalardan net ayrılıyor ([C26](issues.md#c26)).
+- Son bölümler yakında bu yere taşınacak. Şimdilik "Görünüm ve ses" penceresinden seçiliyor.
+
 ### 25 Aralık · PR #39 · Buz teması
 
 - **Yeni tema, Buz:** Tahta karlı bir düzlüğün üstünde asılı duruyor. Aşağıda donmuş bir nehir, iglolar ve karlı çamlar var, açılışta kar yağıyor.

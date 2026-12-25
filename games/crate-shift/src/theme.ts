@@ -29,11 +29,11 @@ export interface BoardColors {
   readonly playerShirt: string;
 }
 
-export type Decor = 'lanterns' | 'barrels' | 'flowers' | 'undergrowth' | 'frost';
+export type Decor = 'lanterns' | 'barrels' | 'flowers' | 'undergrowth' | 'frost' | 'diggings';
 /** What the walls are made of. Brick walls come with goods from the depot. */
 export type Walls = 'rock' | 'brick';
 /** A place drawn around and far below the board (render/place/). */
-export type PlaceId = 'depot' | 'camp' | 'meadow' | 'forest' | 'snowfield';
+export type PlaceId = 'depot' | 'camp' | 'meadow' | 'forest' | 'snowfield' | 'mine';
 
 export interface SceneColors {
   /** The lamp or sun: color and strength. */
@@ -56,7 +56,7 @@ export interface SceneColors {
 }
 
 export interface BackdropColors {
-  readonly kind: 'stars' | 'hall' | 'clouds' | 'fireflies' | 'snow';
+  readonly kind: 'stars' | 'hall' | 'clouds' | 'fireflies' | 'snow' | 'cave';
   /** The sky, from top to bottom. Text stands on it, so both must keep it readable. */
   readonly top: string;
   readonly bottom: string;
@@ -357,6 +357,59 @@ export const THEMES = {
       lockedText: '#526777',
     },
   },
+  mine: {
+    colorScheme: 'dark',
+    board: {
+      floor: '#332c28',
+      ice: '#3a769c',
+      iceShine: '#c4e4fb',
+      wall: '#5c5c66',
+      mortar: '#3d3c44',
+      goal: '#4fe39a',
+      crate: '#ee9450',
+      crateEdge: '#7a3a12',
+      crateDone: '#b4ffd6',
+      crateDoneEdge: '#1b8f59',
+      playerSkin: '#f7efe6',
+      playerShirt: '#4a7fc4',
+    },
+    scene: {
+      keyLight: '#ffe2bd',
+      keyPower: 2.8,
+      skyLight: '#ffdcb8',
+      groundLight: '#2a1c16',
+      skyPower: 1.45,
+      soil: '#3d3c44',
+      walls: 'rock',
+      place: 'mine',
+      decor: 'diggings',
+      decorColors: ['#66718a', '#8a5a3a', '#94673f'],
+      helmet: '#ffcb2e',
+      denim: '#34486e',
+    },
+    backdrop: {
+      kind: 'cave',
+      top: '#120d0b',
+      bottom: '#211915',
+      glow: '#8a5526',
+      light: '#ffd27a',
+      shape: '#0c0807',
+    },
+    ui: {
+      bg: '#1a1411',
+      panel: '#2b231e',
+      panelStrong: '#40342c',
+      text: '#f7efe6',
+      textSoft: '#e2d3c4',
+      textMuted: '#b8a595',
+      accent: '#f2b13f',
+      accentSoft: '#ffd17f',
+      accentText: '#2a1a02',
+      accentTextSoft: '#553806',
+      locked: '#221b17',
+      lockedText: '#a08f82',
+    },
+  },
 } as const satisfies Record<string, Theme>;
 
 /** The worker looks the same in every theme, apart from shirt, trousers and helmet. */
@@ -519,6 +572,24 @@ export const SNOW_NEAR = {
   frozen: '#8cc6e8',
 } as const;
 
+/** A mine deep below the ground, and what stands on the walls above it. */
+export const PIT = {
+  ground: ['#75604f', '#876f5c'],
+  worn: '#98806c',
+  haze: '#3b2d24',
+  /** The light of the lanterns on everything around them. */
+  light: '#ffb55e',
+  gold: ['#ffcf4a', '#ffe08a'],
+  cart: '#8a5a3a',
+  steel: '#c3ccd8',
+  iron: '#4d5563',
+  coal: '#2b303a',
+  wood: '#94673f',
+  bark: '#6b4a33',
+  rock: ['#6f6260', '#7b86a0'],
+  spire: ['#62545a', '#76676b', '#8a797a'],
+} as const;
+
 /** The paper and the chalk that the surroundings are drawn with. */
 export const DRAWING = {
   /** On a dark theme the paper has the color of its distance, on a light one it is white. */
@@ -575,4 +646,22 @@ export function luminance(hex: string): number {
 export function contrast(a: string, b: string): number {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
   return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Distance between two colors as people see it (CIE Lab): 2 is barely visible, 100 huge. */
+export function difference(a: string, b: string): number {
+  const lab = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    }) as [number, number, number];
+    const [x, y, z] = [
+      (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047,
+      0.2126 * r + 0.7152 * g + 0.0722 * b,
+      (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883,
+    ].map((v) => (v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116)) as [number, number, number];
+    return [116 * y - 16, 500 * (x - y), 200 * (y - z)] as const;
+  };
+  const [p, q] = [lab(a), lab(b)];
+  return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
 }

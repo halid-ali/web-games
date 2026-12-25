@@ -47,13 +47,14 @@ games/crate-shift/
    │  ├─ frost.ts                  Buz'da duvarların üstü: kar, karlı çam, buz sivrileri
    │  ├─ undergrowth.ts            Orman'da duvarların üstü: yosun, mantar, eğrelti, kütük
    │  ├─ flowers.ts                Gündüz'de duvarların üstü: çalı, ot, çiçek
-   │  ├─ lanterns.ts               Gece'de duvarların üstü: fener, çam, baykuş
+   │  ├─ lanterns.ts               fenerli duvarlar: Gece'de çam ve baykuş, Maden'de cevher ve kazma
    │  ├─ place/                    tahtanın altındaki yer
    │  │  ├─ depot.ts               deponun planı: raflar, eşyalar, lambalar, çizgiler
    │  │  ├─ camp.ts, camp-things.ts  gece kampının planı ve eşyaları
    │  │  ├─ meadow.ts, meadow-things.ts  çayırın planı ve eşyaları
    │  │  ├─ forest.ts, forest-things.ts  ormanın planı ve eşyaları
    │  │  ├─ snowfield.ts, snow-things.ts  karlı düzlüğün planı ve eşyaları
+   │  │  ├─ mine.ts, mine-things.ts  madenin planı ve eşyaları
    │  │  ├─ close-up.ts            aynı yerler, içinde duran birinin gözünden
    │  │  ├─ river.ts               kıvrılan çizgi ve ona uzaklık
    │  │  ├─ scatter.ts             ağaç, çalı ve taşları boş yerlere dağıtır
@@ -289,7 +290,7 @@ Kayıt `Platform.storage` üzerinden yapılır. `localStorage` çalışmazsa (ö
 
 ## Renkler ve stiller
 
-Bütün renkler `src/theme.ts` içinde. Beş tema var: `night` (varsayılan), `warehouse`, `day`, `forest`, `ice`. Her temada `colorScheme` (açık / koyu), `board` (tahta ve önizlemeler) ve `ui` (arayüz) renkleri bulunur.
+Bütün renkler `src/theme.ts` içinde. Altı tema var: `night` (varsayılan), `warehouse`, `day`, `forest`, `ice`, `mine`. Her temada `colorScheme` (açık / koyu), `board` (tahta ve önizlemeler) ve `ui` (arayüz) renkleri bulunur.
 
 ```mermaid
 flowchart LR
@@ -342,6 +343,7 @@ flowchart LR
 | `render/view.test.ts` | Her bölüm üç ekran oranında kadraja sığıyor, dönerken de taşmıyor, dokunulan nokta görünen kareyi veriyor |
 | `render/place/close-up.test.ts` | Her yerde ustanın önünün boş kalması, iki stilde üçgen sınırı |
 | `ui/logo.test.ts` | Harflerin çerçevede kalması, logonun adı söylemesi |
+| `render/lanterns.test.ts` | Fenerlerin iki stilde aynı yerde durması, ışıkta da hedefin zeminden, duvarın kasadan ayrılması |
 | `render/place/land.test.ts` | Tahta dönerken kıpırdayan ışıklar resimdeki yerinde kalıyor |
 | `render/carve.test.ts` | Küplerin sayısı, iki yanın eşitliği, kesme ve boyama |
 | `render/swing.test.ts` | Öne dönüşün süresi, taşmaması, hamlelerin ne kadar bekleyeceği |

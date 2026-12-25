@@ -19,7 +19,7 @@ Kutu itme bulmacası: Oyuncu ızgarada dört yöne yürür, kutuları sadece **i
   { title: 'Yol haritası', text: 'Sıradaki işler: cihaz testleri, zorluk ayarı, yeni bölümler.', link: '/crate-shift/roadmap', icon: 'map' },
   { title: 'Değişiklikler', text: 'PR #1 ile #16 arasında oyuna neler eklendi.', link: '/crate-shift/changelog', icon: 'history' },
   { title: 'Sorunlar', text: 'Kaydırma, kontrast, navigasyon ve diğerleri: neden ve çözüm.', link: '/crate-shift/issues', icon: 'bug' },
-  { title: 'Tasarım', text: 'Beş renk teması, iki 3D stil, madenci usta, efektler ve seçilen taslaklar.', link: '/crate-shift/design', icon: 'palette' },
+  { title: 'Tasarım', text: 'Altı renk teması, iki 3D stil, madenci usta, efektler ve seçilen taslaklar.', link: '/crate-shift/design', icon: 'palette' },
   { title: 'Teknik yapı', text: 'Katmanlar, veri akışı, çözücü, çizim ve kayıt.', link: '/crate-shift/technical', icon: 'cpu' },
   { title: 'Bölümler', text: '120 bölümün listesi, zorluk puanı ve tasarım kuralları.', link: '/crate-shift/levels', icon: 'grid-dots' },
 ]" />

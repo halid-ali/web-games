@@ -136,15 +136,14 @@ export class OpeningView {
       sprite.scale.setScalar(lamp.shine);
       scene.add(sprite);
     }
-    if (theme.scene.place === 'camp') {
+    if (place.lamps.some(({ shine: size }) => size)) {
       // The light of the lamps is painted onto the ground only, not onto him.
       const lamp = new PointLight(place.lampColor, 7, 6);
       lamp.position.set(2.2, 0.5, 0.5);
       scene.add(lamp);
-    } else {
-      // The glints of the camp are stars in the pond, which is not here.
-      scene.add(this.glints(place.glints, soft));
     }
+    // The glints of the camp are stars in the pond, which is not here.
+    if (theme.scene.place !== 'camp') scene.add(this.glints(place.glints, soft));
 
     const crate = (done: boolean) => {
       const shape = new Sculpture();
