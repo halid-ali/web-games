@@ -137,9 +137,10 @@ export class App {
   private readonly gameScreen = h('section', { class: 'screen game' });
   private readonly levelLabel = h('div', { class: 'level-label' });
   private readonly levelName = h('div', { class: 'level-name' });
-  private readonly moves = h('span');
-  private readonly pushes = h('span');
-  private readonly bestChip = h('span', { class: 'best-chip' });
+  private readonly moves = h('b');
+  private readonly pushes = h('b');
+  private readonly best = h('b');
+  private readonly bestBox = h('div', { class: 'stat best', html: ICONS.trophy });
   private readonly boardEl = h('div', { class: 'board' });
   /** Shown while the board stays turned; points to the front and leads back there. */
   private readonly compass = h('button', { class: 'icon-btn compass', html: ICONS.compass });
@@ -148,15 +149,15 @@ export class App {
   private readonly themeOptions = new Map<ThemeId, PickerOption>();
   private readonly styleOptions = new Map<StyleId, PickerOption>();
   private readonly soundSetOptions = new Map<SoundSetId, PickerOption>();
+  /** One on each screen. The one of the level list is new whenever the list is redrawn. */
   private themeButton: HTMLButtonElement | null = null;
+  private gameThemeButton: HTMLButtonElement | null = null;
   /** One on each screen. */
   private readonly soundButtons = [this.soundButton(), this.soundButton()] as const;
   private readonly backdrop = new Backdrop();
   private readonly confetti = new Confetti();
   /** Runs between the last push and the result panel. */
   private celebration: Pause | null = null;
-  /** In the game's header, and in the look and sound panel. */
-  private readonly musicButton = h('button', { class: 'icon-btn' });
   private readonly musicSwitch = h('button', { class: 'btn switch' });
   private musicWorker: Worker | null = null;
   private readonly musicReady = new Set<SoundSetId>();
@@ -183,10 +184,8 @@ export class App {
       loadSettings(this.platform.storage),
     ]);
     applyTheme(this.settings.theme);
-    for (const b of [this.musicButton, this.musicSwitch]) {
-      b.type = 'button';
-      b.addEventListener('click', () => void this.toggleMusic());
-    }
+    this.musicSwitch.type = 'button';
+    this.musicSwitch.addEventListener('click', () => void this.toggleMusic());
     this.updateSound();
     this.thumbnails = this.makeThumbnails();
     this.buildGameScreen();
@@ -214,11 +213,13 @@ export class App {
       },
       onLookEnd: () => this.board?.lookAhead(),
       isFree: (x, y) => this.board?.turned === true || this.board?.cellAt(x, y) === null,
-      canScroll: () => !this.gameScreen.hidden && this.overlay.hidden === true,
+      canScroll: () =>
+        !this.gameScreen.hidden && this.overlay.hidden === true && !this.themeDialog.open,
     };
     this.endLook = bindPointer(this.boardEl, handlers, document.body).endLook;
     // Browser and Android back button: from a level, go back to the level list.
     window.addEventListener('popstate', () => {
+      this.themeDialog.close();
       if (!this.gameScreen.hidden) this.showLevels();
     });
     // Undo, restart and the sound switch have a sound of their own.
@@ -299,18 +300,29 @@ export class App {
     return b;
   }
 
+  private lookButton(): HTMLButtonElement {
+    const b = h('button', { class: 'icon-btn', html: ICONS.palette, label: this.t.look });
+    b.type = 'button';
+    b.title = this.t.look;
+    b.setAttribute('aria-haspopup', 'dialog');
+    b.addEventListener('click', () => {
+      // He stands still while the player looks at something else.
+      this.stopWalk();
+      this.themeDialog.showModal();
+      this.updateStylePictures();
+    });
+    return b;
+  }
+
   private updateSound(): void {
     const { sound, music, soundSet } = this.settings;
     this.platform.audio.setEnabled(sound);
     this.platform.audio.setMusic(music ? `music-${soundSet}` : null, MUSIC_VOLUME);
     const playing = sound && music;
-    this.musicButton.innerHTML = playing ? ICONS.musicOn : ICONS.musicOff;
     this.musicSwitch.innerHTML = playing ? ICONS.musicOn : ICONS.musicOff;
     this.musicSwitch.append(h('span', { text: playing ? this.t.on : this.t.off }));
-    for (const b of [this.musicButton, this.musicSwitch]) {
-      b.setAttribute('aria-label', this.t.music);
-      b.setAttribute('aria-pressed', String(playing));
-    }
+    this.musicSwitch.setAttribute('aria-label', this.t.music);
+    this.musicSwitch.setAttribute('aria-pressed', String(playing));
     for (const b of this.soundButtons) {
       b.innerHTML = sound ? ICONS.soundOn : ICONS.soundOff;
       b.setAttribute('aria-label', this.t.sound);
@@ -407,7 +419,9 @@ export class App {
       if (e.target === dialog) dialog.close();
     });
     // The level list is redrawn on a change, so focus the new theme button.
-    dialog.addEventListener('close', () => this.themeButton?.focus());
+    dialog.addEventListener('close', () =>
+      (this.gameScreen.hidden ? this.themeButton : this.gameThemeButton)?.focus(),
+    );
     this.updatePicker();
   }
 
@@ -460,10 +474,7 @@ export class App {
 
   /** The sky moves while a level is played, unless the place around the board covers it. */
   private moveBackdrop(): void {
-    const { scene, colorScheme } = THEMES[this.settings.theme];
-    const covered = this.board !== null && scene.place !== null;
-    // That picture is dark in every theme, too dark for the dark text of a light one.
-    this.gameScreen.classList.toggle('paneled', covered && colorScheme === 'light');
+    const covered = this.board !== null && THEMES[this.settings.theme].scene.place !== null;
     if (covered) this.backdrop.stop();
     else this.backdrop.start();
   }
@@ -588,13 +599,7 @@ export class App {
     );
     progress.setAttribute('role', 'img');
 
-    const themeButton = h('button', { class: 'icon-btn', html: ICONS.palette, label: t.look });
-    themeButton.type = 'button';
-    themeButton.setAttribute('aria-haspopup', 'dialog');
-    themeButton.addEventListener('click', () => {
-      this.themeDialog.showModal();
-      this.updateStylePictures();
-    });
+    const themeButton = this.lookButton();
     this.themeButton = themeButton;
 
     this.levelsScreen.replaceChildren(
@@ -618,7 +623,9 @@ export class App {
 
   private buildGameScreen(): void {
     const { t } = this;
-    const back = button('back-btn', ICONS.back, t.levels);
+    const back = h('button', { class: 'icon-btn', html: ICONS.back, label: t.levels });
+    back.type = 'button';
+    back.title = t.levels;
     back.addEventListener('click', () => this.leaveLevel());
 
     const undo = button('btn', ICONS.undo, t.undo);
@@ -641,20 +648,34 @@ export class App {
     this.compass.setAttribute('aria-label', t.toFront);
     this.compass.title = t.toFront;
     this.compass.addEventListener('click', () => this.endLook());
+    this.bestBox.append(h('span', { text: t.best }), this.best);
+    this.bestBox.setAttribute('role', 'img');
+    this.gameThemeButton = this.lookButton();
 
     this.gameScreen.replaceChildren(
       h(
         'header',
         { class: 'game-head' },
-        h('div', { class: 'side' }, back),
+        back,
         h('div', { class: 'title' }, this.levelLabel, this.levelName),
-        h('div', { class: 'side end' }, this.musicButton, this.soundButtons[1]),
+        this.soundButtons[1],
+        this.gameThemeButton,
+        h(
+          'div',
+          { class: 'stats' },
+          h('div', { class: 'stat' }, h('span', { text: t.moves }), this.moves),
+          h('div', { class: 'stat' }, h('span', { text: t.pushes }), this.pushes),
+          this.bestBox,
+        ),
       ),
-      h('div', { class: 'stats' }, this.moves, this.pushes, this.bestChip),
       h('div', { class: 'compass-row' }, this.compass),
       this.boardEl,
-      this.hintLine,
-      h('div', { class: 'actions' }, undo, this.hintButton, restart),
+      h(
+        'footer',
+        { class: 'game-foot' },
+        this.hintLine,
+        h('div', { class: 'actions' }, undo, this.hintButton, restart),
+      ),
       this.overlay,
     );
     this.overlay.hidden = true;
@@ -715,7 +736,12 @@ export class App {
 
   /** The board takes input only while a level is being played. */
   private get playing(): boolean {
-    return this.game !== null && this.celebration === null && this.overlay.hidden !== false;
+    return (
+      this.game !== null &&
+      this.celebration === null &&
+      this.overlay.hidden !== false &&
+      !this.themeDialog.open
+    );
   }
 
   private tap(clientX: number, clientY: number): void {
@@ -847,13 +873,16 @@ export class App {
 
   private updateStats(): void {
     const p = this.game?.position;
-    this.moves.textContent = `${this.t.moves} ${p?.moves ?? 0}`;
-    this.pushes.textContent = `${this.t.pushes} ${p?.pushes ?? 0}`;
+    this.moves.textContent = String(p?.moves ?? 0);
+    this.pushes.textContent = String(p?.pushes ?? 0);
     const best = this.progress.best[IDS[this.levelIndex]!];
-    this.bestChip.hidden = !best;
+    this.bestBox.hidden = !best;
     if (best) {
-      this.bestChip.innerHTML = ICONS.trophy;
-      this.bestChip.append(h('span', { text: `${this.t.best}: ${this.scoreText(best)}` }));
+      // Same order as the two boxes beside it: moves, then pushes.
+      this.best.textContent = `${best.moves} · ${best.pushes}`;
+      const text = `${this.t.best}: ${this.scoreText(best)}`;
+      this.bestBox.setAttribute('aria-label', text);
+      this.bestBox.title = text;
     }
   }
 
