@@ -18,6 +18,10 @@ export const ICONS = {
   palette: icon(
     '<path d="M12 3a9 9 0 100 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 005-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
   ),
+  // Two islands and the way between them.
+  journey: icon(
+    '<ellipse cx="6.5" cy="17" rx="4.5" ry="2.8"/><ellipse cx="17.5" cy="7" rx="4.5" ry="2.8"/><path d="M10 14l4-4" stroke-dasharray="1.4 2.6"/>',
+  ),
   bulb: icon(
     '<path d="M9 17.5h6M10 21h4"/><path d="M9 17.5c0-2-3-3.5-3-7a6 6 0 0112 0c0 3.5-3 5-3 7"/>',
   ),

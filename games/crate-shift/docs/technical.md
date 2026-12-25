@@ -10,6 +10,7 @@ games/crate-shift/
 └─ src/
    ├─ main.ts                      dil seçimi, platform, App başlatma
    ├─ i18n.ts                      Türkçe ve İngilizce metinler
+   ├─ journey.ts                   adalar: bölümleri, yeri, zorluğu
    ├─ progress.ts                  en iyi skorlar, kilitler, kayıt
    ├─ settings.ts                  oyuncu ayarları (renk teması, stil, ses, müzik, ses seti)
    ├─ styles.ts                    iki 3D stilin adları, eski adların çevrilmesi
@@ -48,6 +49,10 @@ games/crate-shift/
    │  ├─ undergrowth.ts            Orman'da duvarların üstü: yosun, mantar, eğrelti, kütük
    │  ├─ flowers.ts                Gündüz'de duvarların üstü: çalı, ot, çiçek
    │  ├─ lanterns.ts               fenerli duvarlar: Gece'de çam ve baykuş, Maden'de cevher ve kazma
+   │  ├─ map/                      ada haritası
+   │  │  ├─ route.ts               adaların yeri, köprüler, iki ada arasındaki yol
+   │  │  ├─ islands.ts             her adanın üstündekiler
+   │  │  └─ map-view.ts            haritanın sahnesi, yürüyen usta, etiketlerin yeri
    │  ├─ place/                    tahtanın altındaki yer
    │  │  ├─ depot.ts               deponun planı: raflar, eşyalar, lambalar, çizgiler
    │  │  ├─ camp.ts, camp-things.ts  gece kampının planı ve eşyaları
@@ -68,6 +73,9 @@ games/crate-shift/
    │  └─ preview.ts                stil seçicideki resimler
    └─ ui/
       ├─ app.ts                    ekranlar, durum, navigasyon
+      ├─ map-screen.ts             harita ekranı: etiketler, panel, bölüm kartları
+      ├─ badge.ts                  zorluk kalkanı (SVG)
+      ├─ dom.ts                    HTML öğesi kuran kısa yardımcılar
       ├─ backdrop.ts               temaya özel arka plan (2D canvas)
       ├─ logo.ts                   oyunun adı, SVG harflerle
       ├─ confetti.ts               ekranı kaplayan konfeti (2D canvas)
@@ -220,6 +228,8 @@ flowchart LR
 - **Çevrenin ışığı** renklere işlenir (`shineOn`), gerçek lamba yoktur. Gece'de duvarlardaki fenerlerin ışığı da tahtaya aynı yolla işlenir. Bedeli: hareket eden usta ve kasalar bu ışığı almaz. Tahtanın gölgesini görünmeyen bir kopyası düşürür, böylece gölge de çizilir. Güneş, gölge resimde kalacak kadar eğilir.
 - **Pencereyi dolduran resim:** Çevresi olan temada canvas bütün pencereyi kaplar ve butonların arkasına geçer (`.board.open`). `View.widen` kamerayı büyütür ama tahtayı yerinde bırakır, bu yüzden dokunma hesabı değişmez. Girdi yine yalnızca tahtanın alanındadır.
 - **Açılış sahnesi:** `OpeningView` aynı yerleri (`buildLand`), kasaları ve ustayı alçak bir kamerayla, canlı 3D olarak çizer. Gökyüzü arkadaki 2D canvas'tır, zemin ona sislenerek karışır. Kamera `setViewOffset` ile kaydırılır, böylece usta başlık ile butonların arasına oturur ve ufuk düz kalır. Usta beklerken saniyede en fazla 30 kare çizilir. Bir bölüm açılınca sahne grafik belleğiyle birlikte bırakılır, dönünce yeniden kurulur.
+- **Ada haritası:** `MapView` bütün adaları tek sahnede çizer. Adaların yeri `route.ts` içinde yalnızca yönle (saat gibi) verilir, köprüler hep aynı uzunlukta olduğu için gerisi hesaplanır. Etiketler HTML'dir, `onMove` her karede yerlerini bildirir. Ekrandan çıkınca sahne grafik belleğiyle birlikte bırakılır: telefonda aynı anda en fazla bir sahne ve tahta durur. Bilgisayarda kurulması yaklaşık 50 ms.
+- **Ortak yüzler:** Aynı düzlemde üst üste gelen iki yüz titrer. `apart` böyle kutulardan birini kıl payı büyütür, `sharedFaces` testte hiç kalmadığını denetler ([C27](/crate-shift/issues#c27)).
 - **Buz:** `pond` bir yerin kıyıya uzaklığını ve rengini verir. Renk yalnızca yere bağlıdır, bu yüzden desen kareden kareye kesilmeden sürer ve bölüm her açılışta aynı görünür. `facetIce` bundan köşeleri ortak bir yüzey, `cubeIce` küçük küpler kurar.
 - **Kayma** tek bir adımdır. `shares` adımın ne kadarında ustanın, ne kadarında yalnız kasanın ilerlediğini hesaplar.
 - **Usta:** Her eklem bir gruptur. Eklemlerin yeri stile göre değişir ve modelin yanında durur (`rig`), hareketler ortaktır. `pose` o anki açıları yürüme ve itme ağırlıklarından hesaplar. Ağırlıklar yumuşak değiştiği için hareketler birbirine karışır, tek tek adımlar akıcı bir yürüyüşe dönüşür.
@@ -229,7 +239,7 @@ flowchart LR
 - **Kamera:** `View` her ekran oranında ve her yönde bütün tahtayı sığdıran uzaklığı arar. Ön görünüş hemen, diğer yönler (15 derecede bir) ilk gerektiğinde hesaplanır, aradakiler karıştırılır. Çizim alanı pencere kadar geniştir ki tahtanın yanındaki bütün boşluk dönüşe yarasın, tahta ise en fazla 696 piksel genişler.
 - **Etrafına bakmak** yalnızca kamerayı oynatır (`look`, `lookAhead`), oyunun durumuna ve yönlere dokunmaz. Öne dönüş (`Swing`) yakından 0,45, tam arkadan 1,3 saniye sürer. Dönükken yapılan hamle hemen sayılır; görüntüsü, sesi ve titreşimi tahta öne yaklaşana kadar (`wait`) bekler, yoksa sağa giden usta ekranda sola yürürdü. Usta her yönden kameraya göre geriye yaslanır ve başıyla oyuncuyu izler.
 - **Dokunma:** `pickCell` ekrandaki noktadan bir ışın gönderir, önce kasa ve duvar kutularına, sonra zemine bakar. Görünen neyse o seçilir.
-- **Pil:** Hiçbir şey olmazken saniyede en fazla 30 kare çizilir, gölgeler daha seyrek yenilenir. Bölüm listesindeyken çizim durur.
+- **Pil:** Hiçbir şey olmazken saniyede en fazla 30 kare çizilir, gölgeler daha seyrek yenilenir. Tahta, bölüm dışında çizilmez.
 - **`prefers-reduced-motion`** açıksa efektler, salınım ve bekleme hareketleri yoktur. Kasalar ve usta yine kayar.
 - Ekran boyutu değişince sadece kamera ayarlanır, süren animasyonlar devam eder.
 
@@ -254,7 +264,7 @@ flowchart LR
 
 ## Arka plan
 
-`ui/backdrop.ts` bütün ekranların arkasında duran tek bir 2D canvas'tır. Gökyüzü, ışık huzmeleri ve ağaçlar bir kez ayrı bir canvas'a çizilir; her karede sadece hareket eden az sayıda parça eklenir. Saniyede 20 kare çizer, bölüm listesindeyken durur. Renkleri `theme.ts` içindeki `backdrop` alanından gelir. Çevresi olan temada bölüm oynanırken görünmez ve durur.
+`ui/backdrop.ts` bütün ekranların arkasında duran tek bir 2D canvas'tır. Gökyüzü, ışık huzmeleri ve ağaçlar bir kez ayrı bir canvas'a çizilir; her karede sadece hareket eden az sayıda parça eklenir. Saniyede 20 kare çizer. Renkleri `theme.ts` içindeki `backdrop` alanından gelir. Çevresi olan temada bölüm oynanırken görünmez ve durur.
 
 ## Girdi
 
@@ -265,7 +275,7 @@ flowchart LR
 - **Dokunuşun anlamı** `planTap` ile bulunur (saf ve test edilmiş): boş kare yürüyüş, yandaki kasa tek itme, gerisi "ulaşılamaz".
 - **Yürüyüş** zamanlayıcıyla adım adım ilerler. Toplam süre yaklaşık 1100 ms, adım başına en az 120, en fazla 180 ms. Her yeni komut zamanlayıcıyı iptal eder.
 - **Klavye:** Ok tuşları ve WASD hareket, Z / U / Backspace geri al, R baştan, H ipucu. WASD tuşun yerine (`code`), diğer harfler üzerinde yazana (`key`) göre okunur ([C18](/crate-shift/issues#c18)).
-- **Navigasyon:** Sıra açılış, bölüm listesi, bölüm. Her adımda `history.pushState` ile bir geçmiş kaydı eklenir, geri tuşu (`popstate`) kaydın `screen` değerindeki ekranı açar. "Devam" listeyi de kaydeder, böylece bölümden çıkınca liste gelir.
+- **Navigasyon:** Sıra açılış, harita, bölüm. Her adımda `history.pushState` ile bir geçmiş kaydı eklenir, geri tuşu (`popstate`) kaydın `screen` değerindeki ekranı açar. "Devam" haritayı da kaydeder, böylece bölümden çıkınca harita gelir ve usta o adada durur.
 
 ## Kayıt {#kayit}
 
@@ -278,7 +288,7 @@ flowchart LR
 | Bozuk veri | Yok sayılır, geçerli kayıtlar korunur |
 
 > [!TIP]
-> **Test için bütün bölümleri açmak:** Bölüm listesindeki "Bölümler" başlığına 3 saniye içinde 5 kez dokunun. Tekrar 5 dokunuş kilitleri geri getirir. Seçim `settings.v1` içinde `unlockAll` olarak saklanır, skorlara dokunmaz. Mağaza sürümünden önce kaldırılacak.
+> **Test için bütün bölümleri açmak:** Haritadaki "Harita" başlığına (dar telefonda yıldız sayısına) 3 saniye içinde 5 kez dokunun. Tekrar 5 dokunuş kilitleri geri getirir. Seçim `settings.v1` içinde `unlockAll` olarak saklanır, skorlara dokunmaz. Mağaza sürümünden önce kaldırılacak.
 
 Kayıt `Platform.storage` üzerinden yapılır. `localStorage` çalışmazsa (örneğin gizli sekme) bellekte tutulur.
 
@@ -290,7 +300,7 @@ Kayıt `Platform.storage` üzerinden yapılır. `localStorage` çalışmazsa (ö
 
 ## Renkler ve stiller
 
-Bütün renkler `src/theme.ts` içinde. Altı tema var: `night` (varsayılan), `warehouse`, `day`, `forest`, `ice`, `mine`. Her temada `colorScheme` (açık / koyu), `board` (tahta ve önizlemeler) ve `ui` (arayüz) renkleri bulunur.
+Bütün renkler `src/theme.ts` içinde. Altı tema var: `night`, `warehouse`, `day`, `forest`, `ice`, `mine`. Her temada `colorScheme` (açık / koyu), `board` (tahta ve önizlemeler) ve `ui` (arayüz) renkleri bulunur.
 
 ```mermaid
 flowchart LR
@@ -305,13 +315,14 @@ flowchart LR
 ```
 
 - Build sırasında `themeStyles` plugin'i her tema için bir CSS bloğu yazar: `:root` varsayılan temayı, `:root[data-theme='day']` gibi bloklar diğerlerini tanımlar (`panelStrong` → `--panel-strong`). `style.css` sadece `var(...)` kullanır.
+- `settings.theme` bir tema ya da `journey` olur. `themeFor` bundan ve bulunulan adadan ekrandaki temayı bulur, `App.dress` onu uygular.
 - Tema değiştirmek `<html>` etiketindeki `data-theme` değerini değiştirmektir. `applyTheme` ayrıca `theme-color` meta etiketini günceller.
 - `scene` alanı sadece 3D tahtanın kullandığı değerleri tutar: ışıkların rengi ve gücü, toprak, süsler, ustanın kıyafeti. Ustanın değişmeyen renkleri `WORKER` içindedir.
 - Renk ya da stil değişince `BoardView.setLook` dünyayı yeniden kurar, oyunun durumu korunur.
 - `render/preview.ts` stil seçicinin resimlerini oyundaki modellerle çizer. Panel açılınca bir kez üretilir ve saklanır.
 - `ui/thumbnail.ts` kart haritalarını seçilen renk ve stille üretir (voxel'de keskin köşe ve kare hedef).
 - Seçicideki her seçenek kendi temasının CSS değişkenlerini satır içi taşır. Bu sayede panel, her temayı kendi renkleriyle gösterir.
-- Seçilen renk teması ve stil `settings.ts` ile platform katmanı üzerinden `settings.v1` anahtarında saklanır. Her alan ayrı denetlenir: bilinmeyen, bozuk ya da eksik değer varsayılana döner. Stil eklenmeden önceki kayıtlar renk seçimini korur.
+- Seçilen renk teması ve stil `settings.ts` ile platform katmanı üzerinden `settings.v1` anahtarında saklanır. Her alan ayrı denetlenir: bilinmeyen, bozuk ya da eksik değer varsayılana döner. Stil eklenmeden önceki kayıtlar renk seçimini korur. `version` alanı olmayan bir kayıtta `night` seçilmemiş sayılır ve `journey` olur, çünkü eski varsayılan her kayda yazılıyordu.
 
 > [!TIP]
 > Yeni bir tema eklemek için `theme.ts`'e bir giriş ve `i18n.ts`'e adını eklemek yeter. `theme.test.ts` her temayı 12 kontrast kontrolünden geçirir ve başka bir dosyada renk kodu bulursa testi kırar.
@@ -340,6 +351,8 @@ flowchart LR
 | `ui/thumbnail.test.ts` | Önizleme SVG'si |
 | `theme.test.ts` | Her temanın kontrastı, kasanın duvardan ayrılması, renk biçimi, CSS blokları, renklerin tek dosyada kalması |
 | `settings.test.ts` | Tema, stil, ses, müzik ve ses seti kaydı, eski kayıtlar, bilinmeyen değer ve bozuk veri |
+| `journey.test.ts` | Her bölümün bir adada olması, adaların teması ve kalkanı |
+| `render/map/map.test.ts` | Eşit köprüler, birbirine değmeyen adalar, her adaya yol, ustanın hiçbir şeye değmemesi, titreyen yüz kalmaması |
 | `render/view.test.ts` | Her bölüm üç ekran oranında kadraja sığıyor, dönerken de taşmıyor, dokunulan nokta görünen kareyi veriyor |
 | `render/place/close-up.test.ts` | Her yerde ustanın önünün boş kalması, iki stilde üçgen sınırı |
 | `ui/logo.test.ts` | Harflerin çerçevede kalması, logonun adı söylemesi |

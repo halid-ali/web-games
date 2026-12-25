@@ -55,9 +55,10 @@ export function isUnlocked(
 export function nextLevel(
   progress: Progress,
   chapters: readonly (readonly string[])[],
+  isOpen = (id: string) => isUnlocked(progress, chapters, id),
 ): string | null {
   const ids = chapters.flat();
-  const waits = (id: string) => !(id in progress.best) && isUnlocked(progress, chapters, id);
+  const waits = (id: string) => !(id in progress.best) && isOpen(id);
   const from = Math.max(0, ids.indexOf(progress.last ?? ''));
   return ids.slice(from).find(waits) ?? ids.find(waits) ?? null;
 }

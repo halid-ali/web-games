@@ -125,8 +125,10 @@ export class BoardView {
   }
 
   /** Builds a level and starts drawing. */
-  show(state: GameState): void {
+  show(state: GameState, theme = this.theme, style = this.style): void {
     this.state = state;
+    this.theme = theme;
+    this.style = style;
     this.hint = null;
     this.heading = FRONT;
     this.spin = 0;

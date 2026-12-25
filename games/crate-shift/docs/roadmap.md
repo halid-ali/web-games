@@ -45,6 +45,7 @@ Tahta bir yerin üstünde asılı duruyor, o yer pastel bir resim olarak çizili
 **Açık noktalar**
 
 - **Resmin koyuluğu:** Her temada %65. Telefonda koyu temaların resmi zor seçilebilir. iPhone'da denendikten sonra gerekirse açılacak. Değer: `place/picture.ts` içinde `DARKNESS`.
+- **Ada haritası telefonda:** Kaydırma, etiketlere dokunma ve pil henüz gerçek telefonda denenmedi.
 - **iPhone'da akıcılık:** Resim bölüm açılırken ve tahta dönerken çiziliyor. Gerçek telefonda henüz ölçülmedi. Bakılacak yerler: büyük bir bölümün açılışı ve tahtayı iki parmakla çevirmek.
 
 ## Tasarım önerileri {#tasarim}
@@ -55,13 +56,13 @@ Tahta bir yerin üstünde asılı duruyor, o yer pastel bir resim olarak çizili
 | --- | --- | --- |
 | 1 | **Renk hatalarını düzeltmek:** Hedef rengi yalnızca hedefe ait olsun, kasa her temada duvardan ayrılsın | <Badge type="tip">Tamam</Badge> Kasa ve duvar PR #30, hedef rengi PR #33, #34 ve #35 |
 | 2 | **Temaları gerçek yerlere çevirmek** | <Badge type="tip">Tamam</Badge> Depo (PR #30, #32), Gece (PR #33), Gündüz (PR #34), Orman (PR #35). [Açık noktalar](#cevre) iPhone testini bekliyor |
-| 3 | **Temaları bölüm gruplarına bağlamak:** Oyuncu ilerledikçe yeni bir yere varır, Buzhane kendi buz temasını alır. Elle seçmek yine mümkün | <Badge type="info">Öneri</Badge> |
+| 3 | **Temaları bölüm gruplarına bağlamak:** Oyuncu ilerledikçe yeni bir yere varır, Buzhane kendi buz temasını alır. Elle seçmek yine mümkün | <Badge type="tip">Tamam</Badge> Ada haritası ve "Yolculuk", PR #41 |
 | 4 | **Açılış ekranı:** 3D sahnede madenci, logo ve "Devam" butonu | <Badge type="tip">Tamam</Badge> PR #38 |
 | 5 | **Sunumu toparlamak:** 3D tema resimleri, karakterli bir başlık yazısı, sonuç panelinde sevinen madenci | <Badge type="warning">Sürüyor</Badge> Başlık yazısı logoyla geldi (PR #38) |
 
 **Mekân fikirleri**
 
-Gece, Gündüz ve Orman'ın yeri seçildi ([Çizilmiş çevre](#cevre)). Açıkta kalan fikir:
+Altı temanın da yeri var ([Çizilmiş çevre](#cevre)).
 
 - ~~**Maden:** Raylar, altın dolu bir araba, fenerler.~~ Yapıldı (PR #40).
 
@@ -70,7 +71,6 @@ Gece, Gündüz ve Orman'ın yeri seçildi ([Çizilmiş çevre](#cevre)). Açıkt
 
 ## Fikirler
 
-- **Otomatik tema:** Cihaz açık moddayken Gündüz, koyu moddayken Gece. Seçicide beşinci bir seçenek olarak eklenebilir. Temalar bölüm gruplarına bağlanırsa ([Tasarım önerileri](#tasarim)) buna gerek kalmayabilir.
 - **Kilitlenme uyarısı:** Kutu, hedefe hiç ulaşamayacağı bir köşeye itilirse hafif bir uyarı. Çözücüdeki "ölü kareler" hesabı bunu bugünden yapabiliyor.
 - **Yarış modu (çok oyunculu):** İki oyuncu aynı bölümü aynı anda oynar, önce bitiren kazanır. Oyun mantığı değişmeden sunucuda çalışabilir.
 - **Bölüm paylaşma:** Bölüm metin formatında olduğu için bağlantıyla paylaşılabilir.

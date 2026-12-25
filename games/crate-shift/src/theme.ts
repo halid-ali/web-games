@@ -590,6 +590,28 @@ export const PIT = {
   spire: ['#62545a', '#76676b', '#8a797a'],
 } as const;
 
+/** The islands of the map: the ground of each one, the earth below it, and what lies between. */
+export const ISLES = {
+  day: [MEADOW.ground[0], '#8a7355'],
+  warehouse: [DEPOT.floor[1], '#3d3835'],
+  forest: [WOODS.ground[1], '#4a3a2a'],
+  night: [CAMP.ground[1], '#2b303a'],
+  mine: ['#4a3d36', '#2d2420'],
+  ice: ['#e6f2f8', '#8fb9d2'],
+  planks: ['#a87850', '#94673f'],
+  icyPlanks: ['#b9dff0', '#a4d1e8'],
+  iceBlocks: ['#a9d6ee', '#c4e6f6', '#b6def2'],
+} as const;
+
+/** The silver shield that says how hard an island is. Its right half lies in the shade. */
+export const SHIELD = {
+  edge: '#4b535b',
+  rim: '#79828b',
+  light: '#d0d5da',
+  shade: '#b9c0c7',
+  ink: '#232930',
+} as const;
+
 /** The paper and the chalk that the surroundings are drawn with. */
 export const DRAWING = {
   /** On a dark theme the paper has the color of its distance, on a light one it is white. */

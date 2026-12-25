@@ -45,6 +45,51 @@ export const rod = (color: string, from: Triple, to: Triple, thick: number): Par
 /** The same part, lit from inside. */
 export const lit = (part: Part): Part => ({ ...part, glow: true });
 
+/**
+ * Pairs of boxes with faces that lie in the same plane and cover each other. The graphics chip
+ * cannot say which one is in front, so such a place flickers in stripes.
+ */
+export function sharedFaces(parts: readonly Part[]): [number, number][] {
+  const boxes = parts.flatMap((part, n) => (part.kind === 'box' ? [{ ...part, n }] : []));
+  const found: [number, number][] = [];
+  for (const [i, a] of boxes.entries()) {
+    for (const b of boxes.slice(i + 1)) {
+      if (a.color === b.color) continue;
+      const shared = [0, 1, 2].map(
+        (k) =>
+          Math.min(a.at[k]! + a.size[k]!, b.at[k]! + b.size[k]!) -
+          Math.max(a.at[k]! - a.size[k]!, b.at[k]! - b.size[k]!),
+      );
+      const same = [0, 1, 2].some(
+        (k) =>
+          shared[(k + 1) % 3]! > 0.005 &&
+          shared[(k + 2) % 3]! > 0.005 &&
+          [-1, 1].some(
+            (side) => Math.abs(a.at[k]! + side * a.size[k]! - b.at[k]! - side * b.size[k]!) < 0.004,
+          ),
+      );
+      if (same) found.push([a.n, b.n]);
+    }
+  }
+  return found;
+}
+
+/** Makes the later one of two such boxes a hair bigger, until no faces are shared. */
+export function apart(parts: readonly Part[]): Part[] {
+  const fixed = [...parts];
+  for (let round = 0; round < 8; round++) {
+    const pairs = sharedFaces(fixed);
+    if (!pairs.length) break;
+    for (const n of new Set(pairs.map(([, later]) => later))) {
+      const part = fixed[n]!;
+      if (part.kind !== 'box') continue;
+      const [w, h, d] = part.size;
+      fixed[n] = { ...part, size: [w + 0.008, h + 0.008, d + 0.008] };
+    }
+  }
+  return fixed;
+}
+
 /** Where a thing stands, how big it is and how far it is turned. */
 export interface Spot {
   readonly at: Triple;

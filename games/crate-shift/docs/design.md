@@ -2,7 +2,7 @@
 
 ## Renkler
 
-Oyuncu altı tema arasından seçer. Varsayılan **Gece**. Seçim, açılışın, bölüm listesinin ya da oyun ekranının sağ üstündeki palet butonuyla yapılır ve cihazda saklanır. Kaynak: `src/theme.ts`. Bu tablo oradaki değerlerin bir kısmını gösterir.
+Oyunun altı teması var. Varsayılan **Yolculuk**: her ada kendi yerinde oynanır ([Ada haritası](#harita)). Oyuncu isterse hepsi için tek bir tema seçer. Seçim, açılışın, haritanın ya da oyun ekranının sağ üstündeki palet butonuyla yapılır ve cihazda saklanır. Kaynak: `src/theme.ts`. Bu tablo oradaki değerlerin bir kısmını gösterir.
 
 | Rol | Gece | Depo | Gündüz | Orman | Buz | Maden |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -152,16 +152,35 @@ En iyi skor yanındaki kutularla aynı sıradadır: önce hamle, sonra itme. Bö
 
 Efektler temanın kendi renklerini kullanır: kıvılcım ve halka hedef renginde, toz duvar renginde. Voxel stilinde parçalar küp, low-poly'de küçük dört yüzlüdür.
 
+### Ada haritası {#harita}
+
+Bölümler altı adaya dağılır. Ana yol Çayır'dan Maden'e gider, Buzhane Depo'dan ayrılan bir yan yoldur.
+
+| Ada | Tema | Kalkan | Bölümler |
+| --- | --- | --- | --- |
+| Çayır | Gündüz | 1, Başlangıç | 1–15 |
+| Depo | Depo | 2, Kolay | 16–30 |
+| Orman | Orman | 3, Zor | 31–55 |
+| Kamp | Gece | 4, Çok zor | 56–80 |
+| Maden | Maden | 5, En zor | 81–100 |
+| Buzhane | Buz | Kar tanesi, yeni kural | 101–120 |
+
+- Bütün köprüler düz, aynı uzunlukta ve aynı sayıda tahtadan. Buzhane'ninki buzdan.
+- Ustanın bir adada yürüdüğü yollar boştur. Hiçbir şeyin içinden geçmez, bir test bunu iki stilde ölçer.
+- Ad etiketleri adaların altında durur, adaları ve köprüleri kapatmaz.
+- Kalkan mat ile parlak arasında bir gümüştür ve bütün temalarda aynıdır.
+- Telefonu yan çevirince panel haritanın yanına geçer. Sığmayan harita parmakla kaydırılır.
+
 ### Arka planlar
 
 | Tema | Arka plan |
 | --- | --- |
-| Gece | Parıldayan yıldızlar, dokuz saniyede bir kayan yıldız. Açılışta ve bölüm listesinde |
-| Depo | Hangarın çatı kirişleri, kemerli pencereler ve düşen ışık, uçuşan toz. Açılışta ve bölüm listesinde, bölümde [çevre](#cevre) örter |
-| Gündüz | Sıcak güneş ışığı, süzülen bulut gölgeleri. Açılışta ve bölüm listesinde |
-| Orman | Ağaç silüetleri, yanıp sönen ateş böcekleri. Açılışta ve bölüm listesinde |
-| Buz | Uzakta yumuşak tepeler, yavaşça yağan kar. Açılışta ve bölüm listesinde |
-| Maden | Tavandan sarkan sivri kayalar, parıldayan altın tozu. Açılışta ve bölüm listesinde |
+| Gece | Parıldayan yıldızlar, dokuz saniyede bir kayan yıldız. Açılışta ve haritada |
+| Depo | Hangarın çatı kirişleri, kemerli pencereler ve düşen ışık, uçuşan toz. Açılışta ve haritada, bölümde [çevre](#cevre) örter |
+| Gündüz | Sıcak güneş ışığı, süzülen bulut gölgeleri. Açılışta ve haritada |
+| Orman | Ağaç silüetleri, yanıp sönen ateş böcekleri. Açılışta ve haritada |
+| Buz | Uzakta yumuşak tepeler, yavaşça yağan kar. Açılışta ve haritada |
+| Maden | Tavandan sarkan sivri kayalar, parıldayan altın tozu. Açılışta ve haritada |
 
 Hepsi yavaş ve sönüktür, tahtayla yarışmaz. Üstündeki yazılar gökyüzünün hem üst hem alt rengiyle kontrast testinden geçer. "Hareketi azalt" açıksa arka plan durur, bölüm açılışı oynatılmaz.
 

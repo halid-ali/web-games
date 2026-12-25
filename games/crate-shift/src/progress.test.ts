@@ -56,6 +56,8 @@ describe('progress', () => {
     expect(next({ ...solve(solve(hard, 'v'), 'w'), last: 'w' })).toBe('a');
     // Locked, for example because all levels were open for a test.
     expect(next({ ...EMPTY_PROGRESS, last: 'e' })).toBe('u');
+    // While they are all open he stays at the level he played, however far back it lies.
+    expect(nextLevel({ ...EMPTY_PROGRESS, last: 'e' }, chapters, () => true)).toBe('e');
     expect(next({ ...EMPTY_PROGRESS, last: 'unknown' })).toBe('a');
     expect(next(chapters.flat().reduce(solve, EMPTY_PROGRESS))).toBeNull();
   });
